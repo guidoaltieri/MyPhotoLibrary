@@ -1,0 +1,13 @@
+{
+  "guardiano_lotto": { "realm": 1, "name": "IL GUARDIANO DEL LOTTO", "titles": ["Custode del Portone", "Signore delle Chiavi Altrui"] },
+  "rappresentante_classe": { "realm": 1, "name": "LA RAPPRESENTANTE DI CLASSE", "titles": ["Esattrice delle Quote", "Regina della Chat dei Genitori"] },
+  "motorino_contromano": { "realm": 2, "name": "IL MOTORINO IN CONTROMANO", "titles": ["Flagello dei Marciapiedi", "Colui che Non Mette la Freccia"] },
+  "ora_di_punta": { "realm": 3, "name": "L'ORA DI PUNTA", "titles": ["Divoratrice di Spazio Vitale", "Madre delle Ascelle"] },
+  "sora_del_banco": { "realm": 4, "name": "LA SORA DEL BANCO", "titles": ["Pesatrice Infallibile", "«Che Faccio, Lascio?»"] },
+  "custode_rovine": { "realm": 5, "name": "IL CUSTODE DELLE ROVINE", "titles": ["Vigilante dei Cancelli Chiusi", "Signore del «Qui Non Si Passa»"] },
+  "numeretto": { "realm": 6, "name": "IL NUMERETTO", "titles": ["Sovrano dello Sportello", "Colui che Salta il Tuo Turno"] },
+  "segretaria_medico": { "realm": 7, "name": "LA SEGRETARIA DEL MEDICO", "titles": ["Guardiana dell'Agenda", "Dispensatrice di Ricette"] },
+  "sciame_turisti": { "realm": 8, "name": "LO SCIAME DI TURISTI", "titles": ["Legione dei Selfie", "Muraglia Inarrestabile"] },
+  "il_capo": { "realm": 9, "name": "IL CAPO", "titles": ["Signore del Castello", "Maestro dell'Ultima Cosa Veloce"] },
+  "la_cena": { "realm": 10, "name": "LA CENA", "titles": ["La Prova Finale", "Giudice di Tutte le Giornate"] }
+}

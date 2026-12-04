@@ -1,0 +1,93 @@
+{
+  "parete_n": {
+    "ox": 19,
+    "oy": 70,
+    "w": 12,
+    "d": 0.4,
+    "x": 1,
+    "y": 0.6,
+    "height": 60,
+    "lights": false,
+    "iw": 409,
+    "ih": 275,
+    "wall": true
+  },
+  "parete_o": {
+    "ox": 294,
+    "oy": 70,
+    "w": 0.4,
+    "d": 9,
+    "x": 0.6,
+    "y": 1,
+    "height": 60,
+    "lights": false,
+    "iw": 313,
+    "ih": 227,
+    "wall": true
+  },
+  "divisorio_cucina": {
+    "ox": 70,
+    "oy": 70,
+    "w": 0.3,
+    "d": 2,
+    "x": 6,
+    "y": 1,
+    "height": 60,
+    "lights": false,
+    "iw": 86,
+    "ih": 113,
+    "wall": true
+  },
+  "divisorio_cucina2": {
+    "ox": 38,
+    "oy": 70,
+    "w": 0.3,
+    "d": 1,
+    "x": 6,
+    "y": 4,
+    "height": 60,
+    "lights": false,
+    "iw": 54,
+    "ih": 97,
+    "wall": true
+  },
+  "divisorio_bagno": {
+    "ox": 16,
+    "oy": 70,
+    "w": 2,
+    "d": 0.3,
+    "x": 1,
+    "y": 5.7,
+    "height": 60,
+    "lights": false,
+    "iw": 86,
+    "ih": 113,
+    "wall": true
+  },
+  "divisorio_bagno2": {
+    "ox": 16,
+    "oy": 70,
+    "w": 2.3,
+    "d": 0.3,
+    "x": 4,
+    "y": 5.7,
+    "height": 60,
+    "lights": false,
+    "iw": 96,
+    "ih": 118,
+    "wall": true
+  },
+  "divisorio_bagno3": {
+    "ox": 134,
+    "oy": 70,
+    "w": 0.3,
+    "d": 4,
+    "x": 5,
+    "y": 6,
+    "height": 60,
+    "lights": false,
+    "iw": 150,
+    "ih": 145,
+    "wall": true
+  }
+}

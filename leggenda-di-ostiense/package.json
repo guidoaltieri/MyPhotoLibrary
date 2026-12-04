@@ -1,0 +1,23 @@
+{
+  "name": "leggenda-di-ostiense",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "assets": "node tools/generate-assets/index.mjs && node tools/generate-audio/index.mjs",
+    "maps": "node tools/generate-maps/index.mjs",
+    "osm": "node tools/fetch-osm/index.mjs",
+    "verify": "node tools/verify/screenshots.mjs"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

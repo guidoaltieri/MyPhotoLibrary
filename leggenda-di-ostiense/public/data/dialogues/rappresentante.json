@@ -1,0 +1,20 @@
+{
+  "start": [
+    { "if": { "flag": "figli_a_scuola" }, "goto": "dopo" },
+    { "if": { "notFlag": "figli_fuori" }, "goto": "senza" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "senza": [{ "say": "Lei è un genitore? E i bambini dove sono? La campanella suona alle 8:15!" }],
+    "default": [
+      { "say": "Ah, finalmente! Prima di entrare, devo verificare tre cosine. Come da chat." },
+      { "choice": [
+        { "text": "Mi dica.", "do": [{ "duel": "rappresentante" }] },
+        { "text": "Un attimo, torno subito.", "do": [{ "say": "Un attimo. Certo. Tutti dicono un attimo." }] }
+      ] }
+    ],
+    "dopo": [{ "say": "Le ho aggiunto alla chat della gita. E a quella della recita. E a quella del regalo per la maestra." }, { "pazienza": -2 }],
+    "usa": [{ "say": "Me lo può mandare in chat?" }]
+  },
+  "use": { "*": "usa" }
+}

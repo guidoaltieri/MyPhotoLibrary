@@ -1,0 +1,43 @@
+{
+  "start": [
+    { "if": { "flag": "guardiano_alleato" }, "goto": "alleato" },
+    { "if": { "mode": "realta" }, "goto": "realta" },
+    { "if": { "flag": "guardiano_incontrato" }, "goto": "ancora" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "flag": "guardiano_incontrato" },
+      { "say": "Fermo lì. Er portone è chiuso." },
+      { "me": "Devo uscire, sono in ritardo!" },
+      { "say": "Tutti in ritardo. Tutti c'hanno fretta. Ma qui c'è 'na questione da risolve'." },
+      { "say": "Uno: er pacco tuo che sta qui da ieri. Due: la quota der condominio. E tre... vedemo." },
+      { "goto": "scelta" }
+    ],
+    "ancora": [
+      { "say": "Allora? La questione?" },
+      { "goto": "scelta" }
+    ],
+    "scelta": [
+      { "choice": [
+        { "text": "Risolviamo la questione. Adesso.", "do": [{ "duel": "guardiano" }] },
+        { "text": "Dove sono finite le chiavi del lotto?", "do": [{ "say": "Le chiavi der lotto stanno qui, ar mi' fianco. Quelle tue nun so. Forse. Chissà." }] },
+        { "text": "Torno tra poco.", "do": [{ "say": "Io sto qui. So' sempre qui. Da trent'anni." }] }
+      ] }
+    ],
+    "realta": [
+      { "say": "Buongiorno. C'è un pacco per lei da ieri." },
+      { "if": { "item": "pacco_amazon" }, "then": [
+        { "me": "L'ha già ritirato il Dottore, ce l'ho io." },
+        { "say": "Ah, benissimo. Allora buona giornata." },
+        { "step": "cap01_chiavi_perdute/duello_guardiano" }, { "flag": "guardiano_alleato" }, { "world": "gate_open" }
+      ], "else": [{ "say": "L'ha preso il Dottore, mi sa. Chieda a lui." }] }
+    ],
+    "alleato": [
+      { "say": "Aho, campione! Hai visto domenica? Roma-Fiorentina! Alle diciotto!" },
+      { "if": { "notItem": "chiavi_di_casa" }, "say": "E vai giù dalla Carlotta, va'. Ieri sera c'era 'n luccichio sur bordo che nun me convinceva." }
+    ],
+    "usa": [{ "say": "Nun accetto regali. A parte er panettone. E er caffè." }]
+  },
+  "use": { "*": "usa" }
+}

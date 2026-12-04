@@ -1,0 +1,120 @@
+{
+  "chapter": 1,
+  "title": "Il Risveglio dell'Eroe",
+  "deadline": "08:00",
+  "quests": [
+    {
+      "id": "cap01_moka_vuota", "chapter": 1, "title": "La Moka Vuota",
+      "steps": [
+        { "id": "moka", "text": "Scoprire che il caffè è finito" },
+        { "id": "caffe", "text": "Raggiungere la locanda del Barista Saggio" }
+      ],
+      "reward": { "pazienza": 10 }
+    },
+    {
+      "id": "cap01_chiavi_perdute", "chapter": 1, "title": "Le Chiavi Perdute",
+      "steps": [
+        { "id": "telefono", "text": "Trovare il telefono" },
+        { "id": "portafoglio", "text": "Trovare il portafoglio" },
+        { "id": "finestra", "text": "Uscire dalla finestra sul ballatoio" },
+        { "id": "parla_sora_lella", "text": "Sora Lella: stendere i panni", "optional": true },
+        { "id": "parla_er_dottore", "text": "Er Dottore: ritrovare gli occhiali", "optional": true },
+        { "id": "parla_ragazzino", "text": "Il ragazzino: riprendere il pallone dagli orti", "optional": true },
+        { "id": "parla_studentessa", "text": "La studentessa: spiegarle l'abbonamento Atac", "optional": true },
+        { "id": "duello_guardiano", "text": "Convincere il Guardiano del Lotto" },
+        { "id": "scala", "text": "Scendere la Scala degli Innamorati" },
+        { "id": "prendi_chiavi_fontana", "text": "Ritrovare le chiavi" }
+      ],
+      "reward": { "rep": 1 }
+    },
+    {
+      "id": "cap01_uscita", "chapter": 1, "title": "L'Uscita dal Villaggio",
+      "steps": [
+        { "id": "esci", "text": "Uscire da Via delle Sette Chiese entro le 8:00" }
+      ]
+    },
+    {
+      "id": "cap01_gatto", "chapter": 1, "side": true, "title": "Il Felino Errante",
+      "steps": [
+        { "id": "trova", "text": "Trovare il gatto della Chiesoletta" },
+        { "id": "riporta", "text": "Riportarlo al cortile della Chiesoletta" }
+      ],
+      "reward": { "rep": 2, "pazienza": 10 }
+    },
+    {
+      "id": "cap01_murales", "chapter": 1, "side": true, "title": "I Muri Parlanti",
+      "steps": [
+        { "id": "murale_1", "text": "Fotografare il murale di Piazza Bartolomeo Romano" },
+        { "id": "murale_2", "text": "Fotografare il murale di Via delle Sette Chiese" },
+        { "id": "murale_3", "text": "Fotografare il murale vicino alla Moby Dick" }
+      ],
+      "reward": { "rep": 2, "pazienza": 10 }
+    },
+    {
+      "id": "cap01_pincetto", "chapter": 1, "side": true, "title": "L'Alba dal Pincetto",
+      "steps": [{ "id": "alba", "text": "Guardare l'alba dal Pincetto" }],
+      "reward": { "pazienza": 15 }
+    },
+    {
+      "id": "cap01_lapide", "chapter": 1, "side": true, "title": "La Prima Pietra",
+      "steps": [{ "id": "leggi", "text": "Leggere la lapide di Piazza Brin" }],
+      "reward": { "rep": 1 }
+    },
+    {
+      "id": "cap01_torre", "chapter": 1, "side": true, "title": "La Torre del Tempo Fermo",
+      "steps": [{ "id": "orologio", "text": "Guardare l'orologio dell'Albergo Rosso" }],
+      "reward": { "rep": 1 }
+    },
+    {
+      "id": "cap01_palladium", "chapter": 1, "side": true, "title": "Il Teatro della Leggenda",
+      "steps": [{ "id": "recita", "text": "Ascoltare il Narratore al Palladium" }],
+      "reward": { "pazienza": 5, "rep": 1 }
+    },
+    {
+      "id": "cap01_scorta_reale", "chapter": 1, "activeIf": { "household": "figli" }, "title": "La Scorta Reale",
+      "steps": [
+        { "id": "sveglia_figli", "text": "Svegliare {figlio_1} e {figlio_2}" },
+        { "id": "vesti_figli", "text": "Vestirli" },
+        { "id": "prepara_zaino", "text": "Preparare lo zaino" },
+        { "id": "firma_permesso", "text": "Firmare il permesso della gita" },
+        { "id": "merenda", "text": "Recuperare la merenda dal fornaio" },
+        { "id": "accompagna_scuola_battisti", "text": "Accompagnarli alla Cesare Battisti" },
+        { "id": "duello_rappresentante", "text": "Superare la Rappresentante di Classe" }
+      ],
+      "reward": { "rep": 3, "pazienza": 15 }
+    },
+    {
+      "id": "cap01_patto_mattino", "chapter": 1, "activeIf": { "household": "compagno" }, "title": "Il Patto del Mattino",
+      "steps": [
+        { "id": "patto", "text": "Ascoltare la richiesta di {compagno}" },
+        { "id": "pane", "text": "Comprare il pane dal fornaio" }
+      ],
+      "reward": { "rep": 1, "pazienza": 10 }
+    },
+    {
+      "id": "cap01_lupo_solitario", "chapter": 1, "activeIf": { "household": "solo" }, "title": "Il Lupo Solitario",
+      "steps": [
+        { "id": "frigo", "text": "Constatare che il frigo è vuoto" },
+        { "id": "aiuta_fornaio", "text": "Aiutare il fornaio ad aprire" }
+      ],
+      "reward": { "rep": 2 }
+    },
+    {
+      "id": "cap01_turni", "chapter": 1, "activeIf": { "household": "coinquilini" }, "title": "Il Turno della Differenziata",
+      "steps": [
+        { "id": "turno", "text": "Scoprire di chi è il turno" },
+        { "id": "butta", "text": "Buttare la plastica ai cassonetti di Piazza Ricoldo" }
+      ],
+      "reward": { "rep": 1, "pazienza": 5 }
+    },
+    {
+      "id": "cap01_elisir", "chapter": 1, "activeIf": { "household": "genitore" }, "title": "L'Elisir del Mattino",
+      "steps": [
+        { "id": "medicina", "text": "Trovare la medicina di {genitore}" },
+        { "id": "dai_medicina", "text": "Dargliela dopo colazione" },
+        { "id": "compagnia", "text": "Fargli un po' di compagnia", "optional": true }
+      ],
+      "reward": { "rep": 1, "pazienza": 15 }
+    }
+  ]
+}

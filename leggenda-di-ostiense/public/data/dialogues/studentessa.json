@@ -1,0 +1,53 @@
+{
+  "start": [
+    { "if": { "flag": "favore_studentessa" }, "goto": "dopo" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "La Viandante Fuorisede. Venuta da lontano con una valigia e un sogno: capire l'autobus." },
+      { "say": "Scusa, abiti qui, vero? Ho un problema enorme. Devo fare l'abbonamento Atac e non ci capisco niente." },
+      { "say": "Al mio paese c'è un pullman al giorno, e l'autista è mio zio." },
+      { "choice": [
+        { "text": "Te lo spiego io.", "goto": "q1" },
+        { "text": "Non ho tempo, scusa.", "do": [{ "say": "Ah... certo. Vabbè. Cammino. Roma è piccola, no?" }] }
+      ] }
+    ],
+    "q1": [
+      { "say": "Allora: dove si fa, l'abbonamento?" },
+      { "choice": [
+        { "text": "Alle biglietterie Atac, tipo in metro. O online.", "goto": "q2" },
+        { "text": "Dal giornalaio, insieme alla Settimana Enigmistica.", "do": [{ "say": "Mi ha dato le parole crociate e basta..." }, { "pazienza": -5 }], "goto": "q1" },
+        { "text": "Lo chiedi all'autista del 3.", "do": [{ "say": "L'autista ha fatto finta di non sentirmi. Per sei fermate." }, { "pazienza": -5 }], "goto": "q1" }
+      ] }
+    ],
+    "q2": [
+      { "say": "Ok! E cosa mi serve?" },
+      { "choice": [
+        { "text": "Una raccomandazione.", "do": [{ "say": "...Davvero? Anche per l'autobus?" }, { "me": "No, scherzavo." }, { "pazienza": -5 }], "goto": "q2" },
+        { "text": "Un documento, e la tessera su cui caricarlo.", "goto": "q3" },
+        { "text": "Una foto in costume tipico.", "do": [{ "say": "Ho solo il costume da Carnevale. Da carota." }, { "pazienza": -5 }], "goto": "q2" }
+      ] }
+    ],
+    "q3": [
+      { "say": "Ultima cosa: quando salgo sul bus, cosa faccio?" },
+      { "choice": [
+        { "text": "La mostri all'autista con aria fiera.", "do": [{ "say": "L'autista mi guarda male già adesso, figuriamoci." }, { "pazienza": -5 }], "goto": "q3" },
+        { "text": "Niente, tanto non controllano.", "do": [{ "say": "Ma non è vero! A una mia amica l'hanno multata il primo giorno!" }, { "pazienza": -10 }], "goto": "q3" },
+        { "text": "La passi sul validatore a ogni viaggio.", "goto": "premio" }
+      ] }
+    ],
+    "premio": [
+      { "say": "Ho capito! Grazie! Sei il primo romano che non mi dice «a regazzì, arangiate»." },
+      { "say": "Ah, aspetta. Il portiere ha appena attaccato questa in bacheca. Io sono in affitto, non so cosa farci... ma i conti mi sembrano strani." },
+      { "give": "bolletta_condominiale" },
+      { "say": "Guarda: «pulizia scale» c'è due volte. Studio economia, certe cose le vedo." },
+      { "flag": "favore_studentessa" }, { "rep": 1 },
+      { "step": "cap01_chiavi_perdute/parla_studentessa" },
+      { "diary": "La studentessa: nella bolletta la pulizia delle scale è contata due volte." }
+    ],
+    "dopo": [{ "say": "Biglietteria, documento, validatore. Me lo sono scritto sulla mano." }],
+    "usa": [{ "say": "Carino. Ma non è un abbonamento." }]
+  },
+  "use": { "*": "usa" }
+}

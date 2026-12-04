@@ -1,0 +1,24 @@
+{
+  "start": [
+    { "if": { "flag": "gatto_riportato" }, "goto": "casa" },
+    { "if": { "flag": "segue_gatto" }, "goto": "segue" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "sfx": "cat" },
+      { "me": "Un gatto rosso, con un collarino. C'è scritto: «PALLA — Chiesoletta»." },
+      { "if": { "mode": "sogno" }, "n": "Il Felino Errante squadrò l'Eroe, e decise che era degno di essere seguito. A distanza." },
+      { "choice": [
+        { "text": "Vieni, Palla. Ti riporto a casa.", "do": [
+          { "quest": "cap01_gatto", "silent": true }, { "step": "cap01_gatto/trova" },
+          { "world": "follow", "arg": { "id": "gatto", "on": true } },
+          { "me": "La Chiesoletta è dalle parti di Piazza Sant'Eurosia." }
+        ] },
+        { "text": "Ciao micio.", "do": [{ "sfx": "cat" }] }
+      ] }
+    ],
+    "segue": [{ "sfx": "cat" }, { "me": "Palla mi segue, fermandosi ogni tanto a leccarsi una zampa." }],
+    "casa": [{ "sfx": "cat" }, { "me": "Palla dorme al sole davanti alla Chiesoletta. Missione compiuta." }]
+  }
+}

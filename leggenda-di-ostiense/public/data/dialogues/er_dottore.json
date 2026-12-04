@@ -1,0 +1,35 @@
+{
+  "start": [
+    { "if": { "flag": "favore_er_dottore" }, "goto": "dopo" },
+    { "if": { "item": "occhiali_dottore" }, "goto": "occhiali" },
+    { "if": { "flag": "dottore_chiesto" }, "goto": "ancora" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Er Dottore, Saggio in Pensione. Quarant'anni di medicina di base, e un'opinione su tutto." },
+      { "say": "Chi è? Chi va là? Sei tu? O sei er palo della luce? Nun ce vedo 'na mazza." },
+      { "me": "Sono io, Dottore. Ha perso gli occhiali?" },
+      { "say": "Stamattina, ar lavatoio. Sciacquavo la tazza der latte e... pluf. Ce stanno le lenzuola de la Sora Lella a mollo, nun li trovo più." },
+      { "say": "Se me li ritrovi, c'ho 'na cosa tua. Credo. Se è tua. Nun ce vedo." },
+      { "flag": "dottore_chiesto" }
+    ],
+    "ancora": [
+      { "say": "Gli occhiali, ragazzo mio. Al lavatoio. Tra le lenzuola." }
+    ],
+    "occhiali": [
+      { "take": "occhiali_dottore" },
+      { "say": "Ah! Mo' sì! Mo' ce vedo! Ma guarda che faccia stanca che c'hai. Dormi poco. Bevi troppo caffè." },
+      { "say": "Ecco la cosa tua: 'sto pacco. È arrivato ieri pomeriggio, nun c'eri, l'ho ritirato io." },
+      { "give": "pacco_amazon" },
+      { "say": "Er portiere voleva tenerselo in guardiola, ma io j'ho detto: «Lo prendo io, che so' 'na persona seria»." },
+      { "flag": "favore_er_dottore" }, { "rep": 1 },
+      { "step": "cap01_chiavi_perdute/parla_er_dottore" }
+    ],
+    "dopo": [
+      { "say": "Ricordate: tre sorsi alla Carlotta fanno bene. Quattro, fanno anda' in bagno." }
+    ],
+    "usa": [{ "say": "Nun so che è, ma pure se ce vedessi, nun me serve." }]
+  },
+  "use": { "occhiali_dottore": "occhiali", "*": "usa" }
+}

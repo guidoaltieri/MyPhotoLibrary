@@ -1,0 +1,47 @@
+{
+  "start": [
+    { "if": { "notStep": "cap01_moka_vuota/caffe" }, "goto": "primo" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "primo": [
+      { "if": { "mode": "sogno" }, "n": "E l'Eroe giunse alla Locanda, dove il Barista Saggio distilla da trent'anni l'elisir nero del mattino." },
+      { "say": "Er solito, Gigi! Anzi, doppio!", "who": "vicino_rivale" },
+      { "me": "Ehi! C'ero prima io!" },
+      { "say": "Ah, c'eri? Nun t'avevo visto. Capita.", "who": "vicino_rivale" },
+      { "pazienza": -5 },
+      { "say": "Lascia perde', quello te ruba pure er posto in paradiso. Che te servo?" },
+      { "goto": "menu" }
+    ],
+    "default": [
+      { "say": "Bentornato. Che te servo?" },
+      { "goto": "menu" }
+    ],
+    "menu": [
+      { "choice": [
+        { "text": "Un caffè. Per favore. Subito.", "if": { "notStep": "cap01_moka_vuota/caffe" }, "goto": "caffe" },
+        { "text": "Un cornetto alla crema.", "if": { "all": [{ "notItem": "cornetto" }, { "notFlag": "cornetto_bar" }] }, "do": [{ "say": "Eccolo, l'ultimo caldo. Er Vicino l'aveva puntato." }, { "give": "cornetto" }, { "flag": "cornetto_bar" }, { "time": 1 }] },
+        { "text": "Mi siedo a riprendere fiato.", "do": [{ "say": "Siediti, siediti. Qua er tempo va più piano." }, { "world": "save_point" }] },
+        { "text": "Niente, grazie.", "do": [{ "say": "A dopo. Tanto ripassi, ripassano tutti." }] }
+      ] }
+    ],
+    "caffe": [
+      { "sfx": "coin" },
+      { "say": "Un euro e venti. Ecco: caffè, bicchiere d'acqua, e un minuto de silenzio." },
+      { "sfx": "confirm" }, { "time": 2 }, { "pazienza": 30 },
+      { "step": "cap01_moka_vuota/caffe" }, { "flag": "caffe_bevuto" },
+      { "n": "E l'elisir nero scese nell'Eroe, e il mondo tornò ad avere un senso." },
+      { "say": "E mo' te dico la profezia der giorno, come a tutti quelli che passano de qua." },
+      { "if": { "mode": "sogno" }, "then": [{ "n": "Il Barista Saggio guardò il fondo della tazzina, e vi lesse il destino." }] },
+      { "say": "Oggi te tocca: er bollettino alla posta, er medico, la spesa, un regalo... e er lavoro, ovviamente." },
+      { "say": "Ma la cosa più importante è la sera: arrivacce intero, e cena co' chi te vole bene." },
+      { "give": "lista" },
+      { "todo": ["Pagare il bollettino alla posta", "Passare dal medico", "Fare la spesa", "Comprare un regalo", "Il lavoro", "Stasera: cena con chi mi vuole bene"] },
+      { "diary": "La profezia del Barista Saggio: arrivare a sera, e cenare con chi ti vuole bene." },
+      { "if": { "notItem": "chiavi_di_casa" }, "say": "E trovate 'ste chiavi, che senza nun se torna a cena." },
+      { "save": "auto" }
+    ],
+    "usa": [{ "say": "Qui se paga in euro, no in baratto." }]
+  },
+  "use": { "*": "usa" }
+}

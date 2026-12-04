@@ -1,0 +1,13 @@
+{
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Il Cavaliere della Vespa. Gira il Villaggio senza meta, perché la meta è girare." },
+      { "say": "Sai che anni fa passò di qua uno in Vespa, col casco in mano, a guardare le case? Ne fecero pure un film." },
+      { "say": "Diceva che questo era il quartiere più bello. E aveva ragione." },
+      { "say": "Te do 'na dritta: da Piazza Sant'Eurosia, passi sotto l'arco e arrivi dritto alla Via delle Sette Chiese. È la strada dei pellegrini." },
+      { "diary": "Il Vespista: da Sant'Eurosia, sotto l'arco, si arriva alla Via delle Sette Chiese." }
+    ],
+    "usa": [{ "say": "Nun me serve niente. C'ho la Vespa." }]
+  },
+  "use": { "*": "usa" }
+}

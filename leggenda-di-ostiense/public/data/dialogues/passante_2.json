@@ -1,0 +1,4 @@
+{ "nodes": { "default": [
+  { "say": "Ha sentito? La metro è chiusa. Sciopero. Di nuovo." },
+  { "say": "A piedi fino alla Circonvallazione. Come i pellegrini." }
+] } }

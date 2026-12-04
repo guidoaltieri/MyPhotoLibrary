@@ -1,0 +1,64 @@
+{
+  "narratore": { "name": "Il Narratore", "voice": { "base": 110, "wave": "triangle" } },
+  "protagonista": { "name": "L'Eroe", "voice": { "base": 330, "wave": "square" } },
+  "sora_lella": {
+    "name": "Sora Lella", "epic": "Sora Lella del Terzo Piano", "voice": { "base": 520, "wave": "square" }, "bg": "#5a3a4a",
+    "look": { "genere": "donna", "eta": "anziano", "altezza": 0, "corporatura": "in_carne", "pelle": 1, "viso": "tonda", "capelli": { "taglio": "raccolti", "colore": "grigio" }, "sopra": { "tipo": "blusa", "colore": "#8a5aa0" }, "sotto": { "tipo": "gonna", "colore": "#3a3a4a" }, "scarpe": { "tipo": "scarpe", "colore": "#3a2a2a" }, "giacca": { "tipo": "nessuna" }, "grembiule": "#e8d8b0", "accessori": {}, "occhiali": "tondi", "espressione": "sorriso", "naso": "patata", "bocca": "media" }
+  },
+  "er_dottore": {
+    "name": "Er Dottore", "epic": "Er Dottore, Saggio in Pensione", "voice": { "base": 260, "wave": "triangle" }, "bg": "#2a4a5a",
+    "look": { "genere": "uomo", "eta": "anziano", "altezza": 3, "corporatura": "magra", "pelle": 2, "viso": "allungata", "capelli": { "taglio": "stempiato", "colore": "bianco" }, "sopra": { "tipo": "camicia", "colore": "#e8e8f0" }, "sotto": { "tipo": "pantaloni", "colore": "#6a5a4a" }, "scarpe": { "tipo": "scarpe", "colore": "#4a2a1a" }, "giacca": { "tipo": "blazer", "colore": "#7a6a50" }, "accessori": { "cappello": "coppola", "cappelloColore": "#6a5a4a" }, "baffi": true, "naso": "aquilino", "espressione": "seria", "bastone": true }
+  },
+  "ragazzino": {
+    "name": "Il Ragazzino", "epic": "Il Piccolo Campione del Cortile", "voice": { "base": 700, "wave": "square" }, "bg": "#3a5a2a",
+    "look": { "genere": "uomo", "eta": "bambino", "altezza": 1, "pelle": 3, "viso": "tonda", "capelli": { "taglio": "corti", "colore": "castano_scuro" }, "sopra": { "tipo": "tshirt", "colore": "#c8202a" }, "sotto": { "tipo": "pantaloncini", "colore": "#f4c030" }, "scarpe": { "tipo": "sneakers", "colore": "#2a2a2a" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "espressione": "sorriso" }
+  },
+  "studentessa": {
+    "name": "La Studentessa", "epic": "La Viandante Fuorisede", "voice": { "base": 600, "wave": "square" }, "bg": "#4a3a6a",
+    "look": { "genere": "donna", "altezza": 2, "corporatura": "magra", "pelle": 4, "viso": "ovale", "capelli": { "taglio": "ricci", "colore": "nero" }, "sopra": { "tipo": "felpa", "colore": "#7ab0a0" }, "sotto": { "tipo": "jeans", "colore": "#2a3a5a" }, "scarpe": { "tipo": "sneakers", "colore": "#e8e8e8" }, "giacca": { "tipo": "nessuna" }, "accessori": { "zaino": true, "zainoColore": "#c8a040" }, "occhiali": "squadrati", "occhi": { "forma": "tondi", "dim": "grandi", "colore": "nero" } }
+  },
+  "portiera": {
+    "name": "Sora Gina", "epic": "La Portiera Oracolo", "voice": { "base": 440, "wave": "sawtooth" }, "bg": "#5a2a5a",
+    "look": { "genere": "donna", "eta": "anziano", "altezza": 1, "corporatura": "robusta", "pelle": 2, "viso": "squadrata", "capelli": { "taglio": "caschetto", "colore": "rosso" }, "sopra": { "tipo": "maglione", "colore": "#3a6a5a" }, "sotto": { "tipo": "gonna", "colore": "#2a2a3a" }, "scarpe": { "tipo": "scarpe", "colore": "#2a2a2a" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "occhiali": "tondi", "espressione": "seria", "naso": "pronunciato" }
+  },
+  "guardiano": {
+    "name": "Il Portiere", "epic": "Il Guardiano del Lotto", "voice": { "base": 180, "wave": "sawtooth" }, "bg": "#5a2a1a",
+    "look": { "genere": "uomo", "eta": "anziano", "altezza": 2, "corporatura": "in_carne", "pelle": 3, "viso": "squadrata", "capelli": { "taglio": "stempiato", "colore": "grigio" }, "sopra": { "tipo": "camicia", "colore": "#d8e0e8" }, "sotto": { "tipo": "pantaloni", "colore": "#4a4a52" }, "scarpe": { "tipo": "scarpe", "colore": "#3a2a1a" }, "giacca": { "tipo": "gilet", "colore": "#6a4a3a" }, "accessori": {}, "chiavi": true, "radiolina": true, "occhialiFronte": true, "baffi": true, "espressione": "seria", "naso": "patata" }
+  },
+  "ortolano": {
+    "name": "L'Ortolano", "epic": "Il Custode dei Giardini degli Anziani", "voice": { "base": 220, "wave": "triangle" }, "bg": "#3a5a2a",
+    "look": { "genere": "uomo", "eta": "anziano", "altezza": 1, "corporatura": "robusta", "pelle": 5, "viso": "tonda", "capelli": { "taglio": "calvo", "colore": "grigio" }, "sopra": { "tipo": "camicia", "colore": "#a8b878" }, "sotto": { "tipo": "pantaloni", "colore": "#4a5a7a" }, "scarpe": { "tipo": "stivali", "colore": "#3a4a2a" }, "giacca": { "tipo": "nessuna" }, "accessori": { "cappello": "cappellino", "cappelloColore": "#e8d8a0" }, "barba": "corta", "espressione": "neutra" }
+  },
+  "barista": {
+    "name": "Il Barista", "epic": "Il Barista Saggio", "voice": { "base": 300, "wave": "square" }, "bg": "#5a3a1a",
+    "look": { "genere": "uomo", "altezza": 3, "corporatura": "media", "pelle": 2, "viso": "ovale", "capelli": { "taglio": "corti", "colore": "nero" }, "sopra": { "tipo": "camicia", "colore": "#f4f4f4" }, "sotto": { "tipo": "pantaloni", "colore": "#2a2a2a" }, "scarpe": { "tipo": "scarpe", "colore": "#1a1a1a" }, "giacca": { "tipo": "gilet", "colore": "#8a1a1a" }, "grembiule": "#2a2a2a", "accessori": {}, "baffi": true, "espressione": "sorriso" }
+  },
+  "vicino_rivale": {
+    "name": "Er Vicino", "epic": "Il Vicino Rivale", "voice": { "base": 280, "wave": "sawtooth" }, "bg": "#2a2a5a",
+    "look": { "genere": "uomo", "altezza": 4, "corporatura": "atletica", "pelle": 1, "viso": "squadrata", "capelli": { "taglio": "rasati", "colore": "biondo" }, "sopra": { "tipo": "polo", "colore": "#3a8ac8" }, "sotto": { "tipo": "jeans", "colore": "#3a4a6a" }, "scarpe": { "tipo": "sneakers", "colore": "#f4f4f4" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "occhiali": "da_sole", "espressione": "seria" }
+  },
+  "fornaio": {
+    "name": "Il Fornaio", "epic": "Il Fornaio dell'Alba", "voice": { "base": 240, "wave": "triangle" }, "bg": "#6a4a2a",
+    "look": { "genere": "uomo", "altezza": 2, "corporatura": "in_carne", "pelle": 2, "viso": "tonda", "capelli": { "taglio": "corti", "colore": "castano" }, "sopra": { "tipo": "tshirt", "colore": "#f4f4f4" }, "sotto": { "tipo": "pantaloni", "colore": "#e8e8e8" }, "scarpe": { "tipo": "scarpe", "colore": "#e8e8e8" }, "giacca": { "tipo": "nessuna" }, "grembiule": "#f4f0e8", "accessori": { "cappello": "berretto", "cappelloColore": "#f4f4f4" }, "baffi": true, "espressione": "sorriso" }
+  },
+  "vespista": {
+    "name": "Il Vespista", "epic": "Il Cavaliere della Vespa", "voice": { "base": 360, "wave": "square" }, "bg": "#2a4a6a",
+    "look": { "genere": "uomo", "altezza": 3, "corporatura": "magra", "pelle": 2, "viso": "allungata", "capelli": { "taglio": "medi", "colore": "castano_scuro" }, "sopra": { "tipo": "camicia", "colore": "#e8e0d0" }, "sotto": { "tipo": "pantaloni", "colore": "#3a3a3a" }, "scarpe": { "tipo": "scarpe", "colore": "#2a1a1a" }, "giacca": { "tipo": "blazer", "colore": "#3a3a4a" }, "accessori": {}, "occhiali": "tondi", "naso": "pronunciato", "espressione": "neutra" }
+  },
+  "rappresentante": {
+    "name": "La Rappresentante", "epic": "La Rappresentante di Classe", "voice": { "base": 560, "wave": "sawtooth" }, "bg": "#6a2a4a",
+    "look": { "genere": "donna", "altezza": 3, "corporatura": "media", "pelle": 1, "viso": "cuore", "capelli": { "taglio": "lunghi", "colore": "biondo" }, "sopra": { "tipo": "blusa", "colore": "#f4f0e8" }, "sotto": { "tipo": "pantaloni", "colore": "#c84a6a" }, "scarpe": { "tipo": "scarpe", "colore": "#c84a6a" }, "giacca": { "tipo": "cappotto", "colore": "#e8c8a0" }, "accessori": { "borsa": true, "borsaColore": "#c84a6a" }, "occhiali": "da_sole", "espressione": "seria" }
+  },
+  "bimbo_scoletta": { "name": "Bimbo", "voice": { "base": 760, "wave": "square" }, "look": { "eta": "bambino", "altezza": 0, "pelle": 6, "capelli": { "taglio": "ricci", "colore": "nero" }, "sopra": { "tipo": "tshirt", "colore": "#4ac860" }, "sotto": { "tipo": "pantaloncini", "colore": "#3a5a8a" }, "giacca": { "tipo": "nessuna" }, "accessori": { "zaino": true, "zainoColore": "#e84a8a" } } },
+  "ragazzo_oratorio": { "name": "Ragazzo dell'oratorio", "voice": { "base": 520, "wave": "square" }, "look": { "eta": "bambino", "altezza": 2, "pelle": 2, "capelli": { "taglio": "corti", "colore": "biondo" }, "sopra": { "tipo": "tshirt", "colore": "#8a1a2a" }, "sotto": { "tipo": "pantaloncini", "colore": "#e8b830" }, "giacca": { "tipo": "nessuna" }, "accessori": {} } },
+  "ragazza_oratorio": { "name": "Ragazza dell'oratorio", "voice": { "base": 640, "wave": "square" }, "look": { "genere": "donna", "eta": "bambino", "altezza": 2, "pelle": 5, "capelli": { "taglio": "coda", "colore": "castano" }, "sopra": { "tipo": "tshirt", "colore": "#e8b830" }, "sotto": { "tipo": "pantaloncini", "colore": "#8a1a2a" }, "giacca": { "tipo": "nessuna" }, "accessori": {} } },
+  "anziana_brin": { "name": "Signora a passeggio", "voice": { "base": 480, "wave": "triangle" }, "look": { "genere": "donna", "eta": "anziano", "altezza": 0, "corporatura": "media", "pelle": 1, "capelli": { "taglio": "raccolti", "colore": "bianco" }, "sopra": { "tipo": "maglione", "colore": "#a87aa0" }, "sotto": { "tipo": "gonna", "colore": "#4a4a5a" }, "giacca": { "tipo": "cappotto", "colore": "#6a5a7a" }, "accessori": { "borsa": true } } },
+  "passante_1": { "name": "Passante", "voice": { "base": 300, "wave": "square" }, "look": { "genere": "uomo", "altezza": 2, "pelle": 4, "capelli": { "taglio": "corti", "colore": "nero" }, "sopra": { "tipo": "maglione", "colore": "#5a6a8a" }, "sotto": { "tipo": "jeans", "colore": "#2a3a5a" }, "giacca": { "tipo": "giubbotto", "colore": "#2a2a2a" }, "accessori": {}, "barba": "corta" } },
+  "passante_2": { "name": "Passante", "voice": { "base": 520, "wave": "square" }, "look": { "genere": "donna", "altezza": 2, "pelle": 7, "capelli": { "taglio": "raccolti", "colore": "nero" }, "sopra": { "tipo": "blusa", "colore": "#e8a040" }, "sotto": { "tipo": "pantaloni", "colore": "#3a3a3a" }, "giacca": { "tipo": "nessuna" }, "accessori": { "borsa": true, "borsaColore": "#3a5a3a" } } },
+  "passante_3": { "name": "Passante", "voice": { "base": 260, "wave": "square" }, "look": { "genere": "uomo", "eta": "anziano", "altezza": 1, "pelle": 2, "capelli": { "taglio": "calvo", "colore": "grigio" }, "sopra": { "tipo": "camicia", "colore": "#c8d8a8" }, "sotto": { "tipo": "pantaloni", "colore": "#6a5a4a" }, "giacca": { "tipo": "nessuna" }, "accessori": { "cappello": "coppola", "cappelloColore": "#5a4a3a" }, "bastone": true } },
+  "compagno": { "name": "Amore", "household": "compagno", "voice": { "base": 420, "wave": "triangle" }, "bg": "#6a3a4a", "look": { "genere": "donna", "altezza": 2, "pelle": 2, "viso": "ovale", "capelli": { "taglio": "medi", "colore": "castano" }, "sopra": { "tipo": "maglione", "colore": "#c86a6a" }, "sotto": { "tipo": "tuta", "colore": "#4a4a5a" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "espressione": "sorriso" } },
+  "figlio_1": { "name": "Figlio", "household": "figli", "voice": { "base": 720, "wave": "square" }, "bg": "#3a5a6a", "look": { "eta": "bambino", "altezza": 2, "pelle": 2, "capelli": { "taglio": "medi", "colore": "castano" }, "sopra": { "tipo": "tshirt", "colore": "#4a8ae0" }, "sotto": { "tipo": "jeans", "colore": "#3a4a6a" }, "giacca": { "tipo": "nessuna" }, "accessori": {} } },
+  "figlio_2": { "name": "Figlia", "household": "figli", "voice": { "base": 820, "wave": "square" }, "bg": "#6a3a6a", "look": { "genere": "donna", "eta": "bambino", "altezza": 0, "pelle": 2, "capelli": { "taglio": "coda", "colore": "castano" }, "sopra": { "tipo": "tshirt", "colore": "#e86aa0" }, "sotto": { "tipo": "gonna", "colore": "#8a6ac8" }, "giacca": { "tipo": "nessuna" }, "accessori": {} } },
+  "coinquilino": { "name": "Coinquilino", "household": "coinquilini", "voice": { "base": 340, "wave": "square" }, "bg": "#4a4a2a", "look": { "genere": "uomo", "altezza": 3, "corporatura": "magra", "pelle": 5, "capelli": { "taglio": "lunghi", "colore": "nero" }, "sopra": { "tipo": "tshirt", "colore": "#2a2a2a" }, "sotto": { "tipo": "pantaloncini", "colore": "#5a5a5a" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "barba": "lunga", "espressione": "stanca" } },
+  "genitore": { "name": "Papà", "household": "genitore", "voice": { "base": 200, "wave": "triangle" }, "bg": "#4a3a2a", "look": { "genere": "uomo", "eta": "anziano", "altezza": 1, "corporatura": "media", "pelle": 2, "capelli": { "taglio": "stempiato", "colore": "bianco" }, "sopra": { "tipo": "maglione", "colore": "#8a7a5a" }, "sotto": { "tipo": "pantaloni", "colore": "#5a5a5a" }, "giacca": { "tipo": "nessuna" }, "accessori": {}, "occhiali": "squadrati", "baffi": true, "bastone": true } }
+}

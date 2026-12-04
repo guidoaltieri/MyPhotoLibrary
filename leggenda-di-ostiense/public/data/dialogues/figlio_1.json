@@ -1,0 +1,34 @@
+{
+  "start": [
+    { "if": { "flag": "figli_fuori" }, "goto": "fuori" },
+    { "if": { "notFlag": "svegli_figlio_1" }, "goto": "sveglia" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "sveglia": [
+      { "me": "{figlio_1}... sveglia. È tardi." },
+      { "say": "Mmmh... altri cinque minuti..." },
+      { "me": "Niente cinque minuti. Oggi c'è la gita da firmare." },
+      { "world": "npc_wake", "arg": "figlio_1" },
+      { "say": "La gita! Il Bioparco! Le giraffe!" },
+      { "if": { "all": [{ "flag": "svegli_figlio_1" }, { "flag": "svegli_figlio_2" }] }, "step": "cap01_scorta_reale/sveglia_figli" },
+      { "if": { "notFlag": "svegli_figlio_2" }, "me": "Uno. Ora {figlio_2}." },
+      { "goto": "check" }
+    ],
+    "check": [
+      { "if": { "all": [{ "step": "cap01_scorta_reale/sveglia_figli" }, { "step": "cap01_scorta_reale/vesti_figli" }, { "step": "cap01_scorta_reale/prepara_zaino" }] }, "then": [{ "event": "scorta_pronta" }] }
+    ],
+    "default": [
+      { "if": { "notStep": "cap01_scorta_reale/vesti_figli" }, "then": [{ "say": "Che mi metto? I vestiti sono nell'armadio!" }, { "end": true }] },
+      { "if": { "notStep": "cap01_scorta_reale/prepara_zaino" }, "then": [{ "say": "Lo zaino è vicino al letto! C'è il foglio della gita dentro!" }, { "end": true }] },
+      { "say": "Andiamo, andiamo!" }
+    ],
+    "fuori": [
+      { "if": { "notItem": "merenda" }, "then": [{ "say": "Ho fame. La merenda? Oggi la maestra controlla!" }, { "end": true }] },
+      { "if": { "notItem": "permesso_firmato" }, "then": [{ "say": "Il permesso l'hai firmato? Senza permesso niente giraffe!" }, { "end": true }] },
+      { "say": "La scuola è in Piazza Damiano Sauli! Di là, di là!" }
+    ],
+    "usa": [{ "say": "Me lo regali? No? Uffa." }]
+  },
+  "use": { "*": "usa" }
+}

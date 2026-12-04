@@ -1,0 +1,492 @@
+{
+  "sveglia": {
+    "name": "Sveglia", "epicName": "Il Corno Traditore", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Le {ora}. La sveglia è puntata alle 6:30... di pomeriggio. Complimenti." },
+      { "n": "Il Corno Traditore, che tante volte aveva salvato l'Eroe, quella mattina tacque." }
+    ] }
+  },
+  "letto": {
+    "name": "Letto", "epicName": "Il Giaciglio dell'Eroe", "speaker": "protagonista",
+    "start": [{ "if": { "notItem": "telefono" }, "goto": "telefono" }, { "goto": "default" }],
+    "nodes": {
+      "telefono": [
+        { "me": "Sotto il cuscino c'è qualcosa che vibra..." },
+        { "give": "telefono" }, { "step": "cap01_chiavi_perdute/telefono" },
+        { "me": "Il telefono! Batteria al 23%. Quarantadue messaggi nella chat del condominio." },
+        { "if": { "notItem": "portafoglio" }, "me": "Ora il portafoglio. Di solito sta nella giacca." }
+      ],
+      "default": [{ "me": "È ancora caldo. Cinque minuti... No. Niente cinque minuti." }, { "pazienza": -2 }]
+    }
+  },
+  "appendiabiti": {
+    "name": "Appendiabiti", "epicName": "L'Albero dei Mantelli", "speaker": "protagonista",
+    "start": [{ "if": { "notItem": "portafoglio" }, "goto": "portafoglio" }, { "goto": "default" }],
+    "nodes": {
+      "portafoglio": [
+        { "me": "La giacca di ieri. Nella tasca interna..." },
+        { "give": "portafoglio" }, { "step": "cap01_chiavi_perdute/portafoglio" },
+        { "me": "Il portafoglio. Diciassette euro, la tessera sanitaria e uno scontrino del 2019." },
+        { "me": "Le chiavi però non ci sono. Nemmeno nell'altra tasca. Nemmeno nella fodera." },
+        { "say": "Tutorial: apri l'inventario con I. Puoi usare, combinare ed esaminare gli oggetti.", "who": "narratore" }
+      ],
+      "default": [{ "me": "Una sciarpa, un ombrello rotto e un sacchetto del mercato. Niente chiavi." }]
+    }
+  },
+  "moka": {
+    "name": "Moka", "epicName": "Il Calderone del Risveglio", "speaker": "protagonista",
+    "start": [{ "if": { "notStep": "cap01_moka_vuota/moka" }, "goto": "vuota" }, { "goto": "default" }],
+    "nodes": {
+      "vuota": [
+        { "me": "Il caffè. Prima di tutto, il caffè." },
+        { "sfx": "error" },
+        { "me": "...La moka è vuota. Il barattolo è vuoto. Anche la speranza, un po'." },
+        { "setPazienza": 60 },
+        { "n": "E il Calderone del Risveglio si rivelò vuoto. La Pazienza dell'Eroe vacillò." },
+        { "quest": "cap01_moka_vuota" }, { "step": "cap01_moka_vuota/moka" },
+        { "me": "Va bene. Il bar sotto. Piazza Giovanni da Triora. Il Barista mi salverà." }
+      ],
+      "default": [{ "me": "Vuota. La guardo, ma non si riempie." }]
+    }
+  },
+  "frigo": {
+    "name": "Frigorifero", "epicName": "Lo Scrigno del Gelo", "speaker": "protagonista",
+    "start": [
+      { "if": { "all": [{ "household": "solo" }, { "notStep": "cap01_lupo_solitario/frigo" }] }, "goto": "solo" },
+      { "if": { "all": [{ "household": "figli" }, { "notItem": "merenda" }, { "notStep": "cap01_scorta_reale/merenda" }] }, "goto": "figli" },
+      { "goto": "default" }
+    ],
+    "nodes": {
+      "solo": [
+        { "me": "Un limone. Un barattolo di capperi. Una birra sola, triste." },
+        { "n": "Lo Scrigno del Gelo custodiva solo il vuoto. Così vivono i Lupi Solitari." },
+        { "quest": "cap01_lupo_solitario" }, { "step": "cap01_lupo_solitario/frigo" },
+        { "me": "Il fornaio di Piazza Ricoldo apre adesso. Magari gli serve una mano..." }
+      ],
+      "figli": [
+        { "me": "La merenda dei ragazzi... Non c'è. Ieri sera dovevo comprarla. Ieri sera." },
+        { "me": "Il fornaio vicino alla Carlotta fa la pizza bianca. Ci passo prima della campanella." }
+      ],
+      "default": [{ "me": "Latte, uova, mezza mozzarella. Tutto tranne il caffè." }]
+    }
+  },
+  "tavolo": {
+    "name": "Tavolo", "epicName": "La Tavola Rotonda", "speaker": "protagonista",
+    "start": [{ "if": { "notItem": "penna" }, "goto": "penna" }, { "goto": "default" }],
+    "nodes": {
+      "penna": [
+        { "me": "Bollette, volantini della pizzeria, un sottobicchiere... e una penna." },
+        { "give": "penna" },
+        { "me": "Una biro mordicchiata. Nel dubbio, la prendo. Una penna serve sempre." }
+      ],
+      "default": [{ "me": "Briciole di ieri sera. Una sola tazza nel lavello: la tua." }]
+    }
+  },
+  "porta_bagno": {
+    "name": "Porta del bagno", "epicName": "La Porta Sigillata", "speaker": "protagonista",
+    "start": [
+      { "if": { "household": "coinquilini" }, "goto": "coinquilini" },
+      { "if": { "household": "figli" }, "goto": "figli" },
+      { "if": { "household": "compagno" }, "goto": "compagno" },
+      { "goto": "default" }
+    ],
+    "nodes": {
+      "coinquilini": [{ "me": "Bussi." }, { "say": "OCCUPATOOO! Cinque minuti! ...Dieci!", "who": "coinquilino" }, { "pazienza": -3 }],
+      "figli": [{ "me": "Bussi." }, { "say": "C'è il mostro! Il bagno è del mostro!", "who": "figlio_2" }, { "me": "Il mostro deve lavarsi i denti." }],
+      "compagno": [{ "me": "Occupato. Dal rumore, sta cantando. Male." }],
+      "default": [{ "me": "Il bagno è libero. Lusso dei solitari. Ma non c'è tempo per una doccia." }]
+    }
+  },
+  "lavandino": {
+    "name": "Lavandino", "epicName": "La Fonte Domestica", "speaker": "protagonista",
+    "start": [{ "if": { "all": [{ "household": "genitore" }, { "notItem": "medicina" }, { "notStep": "cap01_elisir/dai_medicina" }] }, "goto": "medicina" }, { "goto": "default" }],
+    "nodes": {
+      "medicina": [
+        { "me": "Nell'armadietto sopra il lavandino: la pillola della pressione di {genitore}." },
+        { "give": "medicina" }, { "quest": "cap01_elisir" }, { "step": "cap01_elisir/medicina" },
+        { "me": "Dopo colazione, con un bicchiere d'acqua. Lo dice il bugiardino, e lo dice {genitore} ogni mattina." }
+      ],
+      "default": [
+        { "me": "Ti guardi allo specchio." },
+        { "if": { "mode": "sogno" }, "then": [{ "me": "Leggendario. Più o meno." }], "else": [{ "me": "Occhiaie. Normale." }] },
+        { "pazienza": 2 }
+      ]
+    }
+  },
+  "porta_casa": {
+    "name": "Porta di casa", "epicName": "Il Portale di Casa", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "if": { "item": "chiavi_di_casa" }, "then": [{ "me": "Con le chiavi si apre. Ma ormai la strada è la finestra." }], "else": [
+        { "sfx": "error" },
+        { "me": "Chiusa. La serratura vecchia non si apre da dentro senza chiavi." },
+        { "me": "E le chiavi... dove sono le chiavi?" },
+        { "quest": "cap01_chiavi_perdute" },
+        { "n": "Così cominciò la Cerca delle Chiavi Perdute, che i cantastorie del Lotto ricordano ancora." },
+        { "me": "C'è sempre la finestra sul ballatoio. Da lì si scende in cortile." }
+      ] }
+    ] }
+  },
+  "finestra": {
+    "name": "Finestra sul ballatoio", "epicName": "La Porta di Servizio", "speaker": "protagonista",
+    "start": [
+      { "if": { "any": [{ "notItem": "telefono" }, { "notItem": "portafoglio" }] }, "goto": "manca" },
+      { "if": { "all": [{ "household": "figli" }, { "notFlag": "figli_pronti" }] }, "goto": "figli" },
+      { "goto": "default" }
+    ],
+    "nodes": {
+      "manca": [
+        { "me": "Uscire senza telefono e portafoglio? Neanche in un sogno." },
+        { "if": { "notItem": "telefono" }, "me": "Il telefono... l'ho sentito vibrare vicino al letto." },
+        { "if": { "notItem": "portafoglio" }, "me": "Il portafoglio sarà nella giacca, sull'appendiabiti." }
+      ],
+      "figli": [{ "me": "E i ragazzi? Non posso lasciarli qui. Prima la Scorta Reale: svegli, vestiti, zaino pronto." }],
+      "default": [
+        { "quest": "cap01_chiavi_perdute", "silent": true },
+        { "me": "Va bene. La finestra." },
+        { "if": { "household": "genitore" }, "then": [{ "say": "Ma 'ndo vai dalla finestra?! Come tu' nonno!", "who": "genitore" }] },
+        { "if": { "household": "figli" }, "then": [{ "say": "Dalla finestra! Fortissimo!", "who": "figlio_1" }, { "flag": "figli_fuori" }] },
+        { "n": "E l'Eroe varcò la Porta di Servizio, come gli antichi prima di lui, quando le chiavi non c'erano neanche allora." },
+        { "sfx": "whoosh" }, { "step": "cap01_chiavi_perdute/finestra" },
+        { "world": "goto_map", "arg": { "map": "map01_garbatella_alba", "spawn": "finestra" } }
+      ]
+    }
+  },
+  "libreria": {
+    "name": "Libreria", "epicName": "La Biblioteca dell'Eroe", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "«Garbatella, storia di un quartiere». Sottolineato a matita: «la prima pietra fu posata il 18 febbraio 1920»." },
+      { "me": "Accanto, una guida di Roma mai aperta e tre gialli finiti a metà." }
+    ] }
+  },
+  "zaino_figli": {
+    "name": "Zaino di scuola", "epicName": "Lo Zaino del Giovane Eroe", "speaker": "protagonista",
+    "start": [{ "if": { "notStep": "cap01_scorta_reale/prepara_zaino" }, "goto": "prepara" }, { "goto": "default" }],
+    "nodes": {
+      "prepara": [
+        { "if": { "notStep": "cap01_scorta_reale/sveglia_figli" }, "then": [{ "me": "Prima svegliamo i proprietari dello zaino." }, { "end": true }] },
+        { "sfx": "pickup" },
+        { "me": "Quaderni, astuccio, il diario... e un foglio piegato in quattro." },
+        { "give": "permesso_gita" }, { "step": "cap01_scorta_reale/prepara_zaino" },
+        { "me": "Il permesso per la gita al Bioparco. Da firmare. Oggi." },
+        { "if": { "item": "penna" }, "then": [{ "me": "Ho la penna. Posso firmarlo dall'inventario: Combina." }], "else": [{ "me": "Mi serve una penna. Sul tavolo della cucina ce n'era una." }] },
+        { "goto": "check" }
+      ],
+      "check": [
+        { "if": { "all": [{ "step": "cap01_scorta_reale/sveglia_figli" }, { "step": "cap01_scorta_reale/vesti_figli" }, { "step": "cap01_scorta_reale/prepara_zaino" }] }, "then": [{ "event": "scorta_pronta" }] }
+      ],
+      "default": [{ "me": "Lo zaino è pronto. Pesa più dei bambini." }]
+    }
+  },
+  "armadio_figli": {
+    "name": "Armadio dei ragazzi", "epicName": "L'Armeria dei Giovani Eroi", "speaker": "protagonista",
+    "start": [{ "if": { "notStep": "cap01_scorta_reale/vesti_figli" }, "goto": "vesti" }, { "goto": "default" }],
+    "nodes": {
+      "vesti": [
+        { "if": { "notStep": "cap01_scorta_reale/sveglia_figli" }, "then": [{ "me": "Vestire chi dorme è un'impresa che neanche gli eroi tentano." }, { "end": true }] },
+        { "me": "Pantaloni, felpa, calzini..." },
+        { "choice": [
+          { "text": "Calzini spaiati, chi se ne accorge.", "do": [{ "say": "Uno è di Spiderman e uno è a righe!", "who": "figlio_2" }, { "me": "Esatto. Moda." }, { "time": 1 }] },
+          { "text": "Cerco quelli giusti.", "do": [{ "me": "Trovati. In fondo al cassetto, ovviamente." }, { "time": 3 }, { "rep": 1 }] }
+        ] },
+        { "step": "cap01_scorta_reale/vesti_figli" },
+        { "n": "E i Giovani Eroi indossarono le loro armature di cotone." },
+        { "goto": "check" }
+      ],
+      "check": [
+        { "if": { "all": [{ "step": "cap01_scorta_reale/sveglia_figli" }, { "step": "cap01_scorta_reale/vesti_figli" }, { "step": "cap01_scorta_reale/prepara_zaino" }] }, "then": [{ "event": "scorta_pronta" }] }
+      ],
+      "default": [{ "me": "L'armadio dei ragazzi. Un mistero di calzini spaiati." }]
+    }
+  },
+
+  "portone_casa": {
+    "name": "Portone della palazzina", "epicName": "Il Portale della Torre Natale", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Il portone della mia palazzina. Senza chiavi resta chiuso." },
+      { "choice": [
+        { "text": "Risalgo dalla finestra del ballatoio.", "do": [{ "sfx": "whoosh" }, { "world": "goto_map", "arg": { "map": "map01_casa", "spawn": "finestra" } }] },
+        { "text": "Lascia stare." }
+      ] }
+    ] }
+  },
+  "lapide_brin": {
+    "name": "Lapide di Piazza Brin", "epicName": "La Pietra della Fondazione", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Una lapide sul muro del lotto. Ricorda la prima pietra della Garbatella, posata qui nel 1920." },
+      { "n": "Era il 18 febbraio dell'anno 1920, e il Re in persona posò la prima pietra del Villaggio." },
+      { "n": "Doveva essere una città giardino per gli operai del porto fluviale. Divenne qualcosa di più: un rione con un'anima." },
+      { "n": "Case basse, cortili aperti, orti e lavatoi in comune. Perché qui, si disse, nessuno avrebbe vissuto da solo." },
+      { "quest": "cap01_lapide", "silent": true }, { "step": "cap01_lapide/leggi" },
+      { "diary": "La Prima Pietra: la Garbatella nacque in Piazza Brin, nel 1920." }
+    ] }
+  },
+  "pincetto": {
+    "name": "Il Pincetto", "epicName": "La Terrazza dell'Alba", "speaker": "protagonista",
+    "start": [{ "if": { "notStep": "cap01_pincetto/alba" }, "goto": "alba" }, { "goto": "default" }],
+    "nodes": {
+      "alba": [
+        { "me": "Dal Pincetto si vede tutto il quartiere." },
+        { "world": "lock" },
+        { "world": "panorama", "arg": { "hold": 3500 } },
+        { "n": "E dall'alto della Terrazza, l'Eroe vide il Villaggio delle Origini svegliarsi: i tetti rosa, le logge, il campanile di San Francesco." },
+        { "n": "E in fondo, oltre i binari, la Pianura dell'Attesa lo aspettava." },
+        { "world": "unlock" },
+        { "quest": "cap01_pincetto", "silent": true }, { "step": "cap01_pincetto/alba" },
+        { "diary": "Un ricordo: da bambino salivo al Pincetto la domenica, con il nonno." },
+        { "pazienza": 5 }
+      ],
+      "default": [{ "me": "Il sole è già più alto. Bello uguale." }]
+    }
+  },
+  "dar_moschino": {
+    "name": "Trattoria Dar Moschino", "epicName": "La Locanda Dormiente", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Dar Moschino. Chiuso: apre a pranzo." },
+      { "if": { "mode": "sogno" }, "n": "La Locanda Dormiente riaprirà le sue porte solo quando le stelle saranno alte sul Villaggio." }
+    ] }
+  },
+  "lavatoio": {
+    "name": "Lavatoio comune", "epicName": "La Vasca delle Abluzioni", "speaker": "protagonista",
+    "start": [{ "if": { "all": [{ "flag": "dottore_chiesto" }, { "notFlag": "occhiali_trovati" }] }, "goto": "occhiali" }, { "goto": "default" }],
+    "nodes": {
+      "occhiali": [
+        { "me": "Tra le lenzuola in ammollo c'è qualcosa che luccica..." },
+        { "sfx": "splash" },
+        { "me": "Brrr. Gelata. Ma eccoli: gli occhiali del Dottore!" },
+        { "give": "occhiali_dottore" }, { "flag": "occhiali_trovati" }, { "pazienza": -3 }
+      ],
+      "default": [{ "me": "Il lavatoio comune. L'acqua è gelida, e ci sono lenzuola in ammollo." }]
+    }
+  },
+  "radiolina": {
+    "name": "Radiolina della guardiola", "epicName": "La Voce del Guardiano", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "sfx": "radio" },
+      { "say": "«...e ricordiamo agli ascoltatori: domenica alle 18, all'Olimpico, Roma-Fiorentina! Biglietti quasi esauriti...»", "who": "narratore" },
+      { "if": { "mode": "realta" }, "me": "«...domenica alle 18, Roma-Fiorentina...»" },
+      { "me": "La radio del portiere, sempre sintonizzata sulla Roma. Domenica, ore 18, Roma-Fiorentina. Me lo segno." },
+      { "flag": "radio_ascoltata" },
+      { "diary": "La radiolina: domenica alle 18, Roma-Fiorentina all'Olimpico." }
+    ] }
+  },
+  "stenditoio": {
+    "name": "Stenditoio", "epicName": "I Fili del Destino", "speaker": "protagonista",
+    "start": [{ "if": { "all": [{ "flag": "lella_chiesto" }, { "notFlag": "panni_stesi" }] }, "goto": "stendi" }, { "goto": "default" }],
+    "nodes": {
+      "stendi": [
+        { "me": "Il cesto della Sora Lella. Tre fili, otto panni. Vediamo." },
+        { "minigame": "stendere" },
+        { "if": { "flag": "panni_stesi" }, "then": [{ "me": "Fatto. Ogni filo pieno, nemmeno una molletta sprecata." }, { "say": "Bravo! Mo' vie' qua che te dico 'na cosa.", "who": "sora_lella" }], "else": [{ "me": "Lo finisco dopo." }] }
+      ],
+      "default": [{ "if": { "flag": "panni_stesi" }, "then": [{ "me": "I panni della Sora Lella sventolano. Opera mia." }], "else": [{ "me": "Fili vuoti e mollette colorate." }] }]
+    }
+  },
+  "fico_orto": {
+    "name": "Albero di fico", "epicName": "L'Albero dei Frutti Dolci", "speaker": "protagonista",
+    "start": [{ "if": { "all": [{ "flag": "ortolano_fichi" }, { "notFlag": "fichi_raccolti" }] }, "goto": "raccogli" }, { "goto": "default" }],
+    "nodes": {
+      "raccogli": [
+        { "me": "I rami bassi sono carichi. Uno, due, tre... una cassetta piena." },
+        { "sfx": "pickup" }, { "flag": "fichi_raccolti" }, { "time": 4 },
+        { "me": "Li porto all'Ortolano." }
+      ],
+      "default": [{ "me": "Un fico enorme. Profuma di estate, anche all'alba." }]
+    }
+  },
+  "panchina_cortile": {
+    "name": "Panchina del cortile", "epicName": "Il Seggio del Riposo", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Sedersi a riprendere fiato." }, { "world": "save_point" }] }
+  },
+  "panchina_brin": {
+    "name": "Panchina di Piazza Brin", "epicName": "Il Seggio del Riposo", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Sedersi a riprendere fiato." }, { "world": "save_point" }] }
+  },
+  "panchina_romano": {
+    "name": "Panchina di Piazza Bartolomeo Romano", "epicName": "Il Seggio del Riposo", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Sedersi a riprendere fiato." }, { "world": "save_point" }] }
+  },
+  "panchina_sauli": {
+    "name": "Panchina di Piazza Sauli", "epicName": "Il Seggio del Riposo", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Sedersi a riprendere fiato." }, { "world": "save_point" }] }
+  },
+  "carlotta": {
+    "name": "Fontana della Carlotta", "epicName": "La Fonte della Carlotta", "speaker": "protagonista",
+    "start": [
+      { "if": { "notItem": "chiavi_di_casa" }, "goto": "chiavi" },
+      { "if": { "notFlag": "sorso_3" }, "goto": "sorsi" },
+      { "goto": "default" }
+    ],
+    "nodes": {
+      "chiavi": [
+        { "me": "Appese al bordo dell'orcio, tra le gocce..." },
+        { "world": "sparkle_off", "arg": "chiavi" },
+        { "me": "LE MIE CHIAVI! Ieri sera, il sorso alla fontana... le avevo appoggiate qui!" },
+        { "give": "chiavi_di_casa", "silent": true },
+        { "world": "fanfare", "arg": "chiavi_di_casa" },
+        { "step": "cap01_chiavi_perdute/prendi_chiavi_fontana" },
+        { "n": "E l'Eroe riebbe le Chiavi di Casa, primo dei Sacri Oggetti del Giorno Leggendario." },
+        { "save": "auto" },
+        { "me": "Dicono che chi beve tre sorsi dalla Carlotta torna sempre alla Garbatella. E che il desiderio si avvera." },
+        { "goto": "sorsi" }
+      ],
+      "sorsi": [
+        { "if": { "notFlag": "sorso_1" }, "then": [
+          { "choice": [{ "text": "Bevo il primo sorso.", "do": [{ "sfx": "splash" }, { "flag": "sorso_1" }, { "pazienza": 10 }, { "me": "Fresca. Sa di ferro e di mattina." }] }, { "text": "Dopo." , "do": [{ "end": true }] }] }
+        ] },
+        { "if": { "notFlag": "sorso_2" }, "then": [
+          { "choice": [{ "text": "Il secondo sorso.", "do": [{ "sfx": "splash" }, { "flag": "sorso_2" }, { "pazienza": 10 }, { "me": "Il secondo è sempre il più difficile. Non si sa perché." }] }, { "text": "Basta così.", "do": [{ "end": true }] }] }
+        ] },
+        { "if": { "notFlag": "sorso_3" }, "then": [
+          { "choice": [{ "text": "Il terzo sorso, ed esprimo un desiderio.", "do": [
+            { "sfx": "splash" }, { "flag": "sorso_3" },
+            { "choice": [
+              { "text": "Arrivare a stasera senza crollare.", "record": "desiderio", "recordValue": "sera" },
+              { "text": "Una cena con chi mi vuole bene.", "record": "desiderio", "recordValue": "cena" },
+              { "text": "Che il bollettino si paghi da solo.", "record": "desiderio", "recordValue": "bollettino" }
+            ] },
+            { "world": "flash" }, { "sfx": "bell" },
+            { "setPazienza": 100 },
+            { "n": "E la Carlotta concesse all'Eroe la sua Benedizione. La Pazienza tornò piena, come la brocca dell'orcio." },
+            { "diary": "La Benedizione della Carlotta: tre sorsi e un desiderio." }
+          ] }, { "text": "Più tardi.", "do": [{ "end": true }] }] }
+        ] }
+      ],
+      "default": [{ "me": "La Carlotta, con il suo orcio e le bugne a punta di diamante. Ho già bevuto i miei tre sorsi." }]
+    }
+  },
+  "orologio_rosso": {
+    "name": "Torre dell'Albergo Rosso", "epicName": "La Torre del Tempo Fermo", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "L'orologio della torre segna le 11:25. Sempre le 11:25." },
+      { "n": "Si fermò in un giorno del 1944, all'ora in cui caddero le bombe. Da allora la Torre ricorda, e non va avanti." },
+      { "me": "C'è chi dice che non l'abbiano mai voluto aggiustare. Per non dimenticare." },
+      { "quest": "cap01_torre", "silent": true }, { "step": "cap01_torre/orologio" },
+      { "diary": "La Torre del Tempo Fermo: l'Albergo Rosso segna ancora le 11:25." }
+    ] }
+  },
+  "moby_dick": {
+    "name": "Biblioteca Moby Dick", "epicName": "La Biblioteca del Saggio", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Erano i Bagni Pubblici del quartiere, negli anni Venti. Oggi è la biblioteca Moby Dick." },
+      { "n": "Qui, dicono, il Saggio del Villaggio conserva i rotoli della leggenda." },
+      { "me": "Sulla bacheca, un foglio: «I murales del quartiere sono tre. Chi li trova tutti conosce il Villaggio»." },
+      { "if": { "item": "telefono" }, "quest": "cap01_murales" }
+    ] }
+  },
+  "palladium": {
+    "name": "Teatro Palladium", "epicName": "Il Teatro della Leggenda", "speaker": "protagonista",
+    "start": [{ "if": { "notStep": "cap01_palladium/recita" }, "goto": "recita" }, { "goto": "default" }],
+    "nodes": {
+      "recita": [
+        { "me": "Il vecchio Cinema Teatro Garbatella. La porta è socchiusa..." },
+        { "if": { "mode": "realta" }, "then": [{ "me": "Prove di uno spettacolo. Meglio non disturbare." }, { "end": true }] },
+        { "world": "lock" }, { "world": "music", "arg": "title" },
+        { "n": "Signore e signori! Stasera, sul palco del Palladium: LA LEGGENDA DEL VILLAGGIO!", "center": true },
+        { "n": "C'era una volta una collina di vigne e di canneti, fuori le mura di Roma...", "center": true },
+        { "n": "...e su quella collina gli uomini costruirono case con le logge e i cortili, perché nessuno restasse solo.", "center": true },
+        { "n": "Da allora, ogni mattina, un Eroe si sveglia tardi. È tradizione.", "center": true },
+        { "world": "music_back" }, { "world": "unlock" },
+        { "me": "...Ha appena detto che sono tradizione?" },
+        { "quest": "cap01_palladium", "silent": true }, { "step": "cap01_palladium/recita" }
+      ],
+      "default": [{ "me": "Il Palladium. Le colonne e le forme della Roma antica, in mattoni e intonaco." }]
+    }
+  },
+  "murale_1": {
+    "name": "Murale", "epicName": "Il Muro Parlante", "speaker": "protagonista",
+    "nodes": { "default": [{ "event": "murale_foto" }, { "if": { "item": "telefono" }, "step": "cap01_murales/murale_1" }] }
+  },
+  "murale_2": {
+    "name": "Murale", "epicName": "Il Muro Parlante", "speaker": "protagonista",
+    "nodes": { "default": [{ "event": "murale_foto" }, { "if": { "item": "telefono" }, "step": "cap01_murales/murale_2" }] }
+  },
+  "murale_3": {
+    "name": "Murale", "epicName": "Il Muro Parlante", "speaker": "protagonista",
+    "nodes": { "default": [{ "event": "murale_foto" }, { "if": { "item": "telefono" }, "step": "cap01_murales/murale_3" }] }
+  },
+  "chiesoletta": {
+    "name": "Chiesoletta dei Santi Teodoro ed Eurosia", "epicName": "Il Piccolo Santuario", "speaker": "protagonista",
+    "start": [{ "if": { "flag": "segue_gatto" }, "goto": "gatto" }, { "goto": "default" }],
+    "nodes": {
+      "gatto": [
+        { "me": "Eccoci. Questo è il tuo cortile, micio." },
+        { "world": "follow", "arg": { "id": "gatto", "on": false, "x": 45, "y": 41 } },
+        { "sfx": "cat" },
+        { "say": "Il gatto! È tornato! Grazie!", "who": "ragazzo_oratorio" },
+        { "step": "cap01_gatto/riporta" }, { "flag": "gatto_riportato" },
+        { "n": "E il Felino Errante tornò al suo Santuario, e si addormentò al sole come se nulla fosse." }
+      ],
+      "default": [
+        { "me": "La Chiesoletta, piccola piccola, con l'oratorio dietro. Si sentono i ragazzi giocare al campetto." },
+        { "if": { "notFlag": "gatto_riportato" }, "me": "Sulla porta, un foglio: «HAI VISTO IL NOSTRO GATTO? È ROSSO E SI CHIAMA PALLA»." }
+      ]
+    }
+  },
+  "san_francesco": {
+    "name": "San Francesco Saverio", "epicName": "Il Campanile dell'Orientamento", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "San Francesco Saverio, col suo campanile. Lo vedi da tutto il quartiere: se ti perdi, cerca il campanile." },
+      { "world": "bells" }
+    ] }
+  },
+  "scuola": {
+    "name": "Scuola Cesare Battisti", "epicName": "L'Accademia dei Giovani Eroi", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "La Cesare Battisti, su Piazza Damiano Sauli. Un edificio enorme, pieno di zaini e di genitori in corsa." },
+      { "if": { "mode": "sogno" }, "n": "L'Accademia dei Giovani Eroi, dove si forgiano le menti e si perdono le merende." }
+    ] }
+  },
+  "forno": {
+    "name": "Forno", "epicName": "Il Forno dell'Alba", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Profumo di pizza bianca e di cornetti. Il fornaio è fuori, a sistemare." }] }
+  },
+  "sacchi_forno": {
+    "name": "Sacchi di farina", "epicName": "I Sacchi del Granaio", "speaker": "protagonista",
+    "start": [{ "if": { "all": [{ "flag": "fornaio_chiesto" }, { "notStep": "cap01_lupo_solitario/aiuta_fornaio" }] }, "goto": "porta" }, { "goto": "default" }],
+    "nodes": {
+      "porta": [
+        { "me": "Su, uno alla volta..." },
+        { "sfx": "hit" }, { "time": 5 }, { "pazienza": -5 },
+        { "me": "Pesano come un lunedì. Ma ce l'ho fatta." },
+        { "flag": "sacchi_portati" },
+        { "say": "Grazie! Vie' qua, che te devo 'na colazione.", "who": "fornaio" }
+      ],
+      "default": [{ "me": "Sacchi di farina da venticinque chili." }]
+    }
+  },
+  "cassonetti_ricoldo": {
+    "name": "Cassonetti", "epicName": "Le Bocche dell'Oblio", "speaker": "protagonista",
+    "start": [{ "if": { "item": "secchio" }, "goto": "butta" }, { "goto": "default" }],
+    "nodes": {
+      "butta": [
+        { "me": "Plastica e metalli nel giallo. Fatto." },
+        { "sfx": "hit" }, { "take": "secchio" }, { "step": "cap01_turni/butta" },
+        { "n": "E il Calice dei Rifiuti fu svuotato nelle Bocche dell'Oblio. La Casa dei Coinquilini era salva, fino a martedì." },
+        { "say": "Ha buttato la plastica! Grazie! Stasera ti offro una birra.", "who": "coinquilino" }
+      ],
+      "default": [{ "me": "I cassonetti. Il giallo è pieno, come sempre." }]
+    }
+  },
+  "metro": {
+    "name": "Metro Garbatella", "epicName": "Il Varco Sotterraneo", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "La fermata Garbatella della linea B. Cancelli abbassati." },
+      { "if": { "mode": "sogno" }, "then": [{ "n": "Il Varco Sotterraneo era sigillato da un antico incantesimo chiamato SCIOPERO." }], "else": [{ "me": "Sciopero fino alle 8:30. Ovviamente." }] }
+    ] }
+  },
+  "ponte": {
+    "name": "Ponte Settimia Spizzichino", "epicName": "Il Ponte sui Binari", "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Il ponte Settimia Spizzichino, sopra i binari verso l'Ostiense. Da qui si vede il Gazometro." },
+      { "n": "Oltre il Ponte, le Rovine dei Giganti. Ma non è ancora il loro tempo." }
+    ] }
+  },
+  "scoletta": {
+    "name": "La Scoletta", "epicName": "La Villa dei Piccoli", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "La Scoletta: un asilo in una villa del Cinquecento. I bimbi entrano trascinando i genitori." }] }
+  },
+  "campetto": {
+    "name": "Campetto dell'oratorio", "epicName": "L'Arena dei Giovani", "speaker": "protagonista",
+    "nodes": { "default": [{ "me": "Il campetto dell'oratorio. Porte senza rete e un canestro storto." }] }
+  }
+}

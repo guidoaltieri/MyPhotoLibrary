@@ -1,0 +1,122 @@
+{
+  "guardiano": {
+    "id": "guardiano_duello", "type": "duel", "boss": "guardiano_lotto", "npc": "guardiano", "ostinazione": 3,
+    "intro": [
+      { "n": "E il Guardiano del Lotto si levò davanti al Portone, con le chiavi di tutto il mondo appese alla cintura." },
+      { "say": "Alt! Da qui nun se passa finché nun se risolve la questione." },
+      { "me": "Quale questione?" },
+      { "say": "La questione! Quella che c'è sempre!" }
+    ],
+    "attacks": {
+      "ai_miei_tempi": { "text": "Ai miei tempi... ai miei tempi se rispettava er portiere! Se portava er panettone a Natale!", "damage": 10 },
+      "regolamento": { "text": "Er regolamento parla chiaro. Articolo dodici, comma tre: «er portiere ha sempre ragione».", "damage": 10 },
+      "amministratore": { "text": "Mo' chiamo l'amministratore. Guarda che lo chiamo. Ce l'ho in rubrica, eh.", "damage": 15 }
+    },
+    "turns": [
+      {
+        "line": "Ce sta 'n pacco pe' te da ieri, e io nun so' er magazzino de nessuno!",
+        "choices": [
+          { "text": "Il pacco ce l'ho io, l'ha ritirato Er Dottore.", "requires": { "item": "pacco_amazon" }, "correct": true,
+            "reply": [{ "say": "Ah. Er Dottore. Vabbè, er Dottore è 'na persona seria." }] },
+          { "text": "Mi scusi, ha ragione.", "correct": false, "attack": "ai_miei_tempi", "reply": [{ "say": "Certo che c'ho ragione! E le scuse nun se mettono in magazzino!" }] },
+          { "text": "Non è mio.", "correct": false, "attack": "regolamento", "reply": [{ "say": "C'è scritto er nome tuo! In stampatello!" }] },
+          { "text": "Lo possiamo aprire insieme?", "correct": false, "attack": "amministratore", "reply": [{ "say": "Apri' 'a posta dell'artri? Ma che, sei matto?" }] }
+        ]
+      },
+      {
+        "line": "E la quota de 'sto mese? Centoventi euro! Sta affissa in bacheca da stamattina.",
+        "choices": [
+          { "text": "Ha contato due volte la pulizia delle scale: sono 95.", "requires": { "any": [{ "item": "bolletta_condominiale" }, { "item": "bolletta_corretta" }] }, "correct": true,
+            "reply": [{ "say": "Due volte? Fa' vede'... Mannaggia. L'ho scritta io, la bolletta. Co' 'sti occhiali..." }] },
+          { "text": "Pago domani, giuro.", "correct": false, "attack": "ai_miei_tempi", "reply": [{ "say": "Domani! Tutti domani! Er condominio campa de domani!" }] },
+          { "text": "Non ho contanti.", "correct": false, "attack": "regolamento", "reply": [{ "say": "E io c'ho er bancomat? C'ho 'na radiolina, c'ho." }] },
+          { "text": "È colpa dell'amministratore!", "correct": false, "attack": "amministratore", "reply": [{ "say": "Dell'amministratore? Allora je telefono e glielo dici tu." }] }
+        ]
+      },
+      {
+        "line": "Tanto voi giovani nun sapete manco chi gioca domenica.",
+        "choices": [
+          { "text": "Domenica alle 18, Roma-Fiorentina. All'Olimpico.", "requires": { "flag": "radio_ascoltata" }, "correct": true,
+            "reply": [{ "say": "...Roma-Fiorentina. Alle diciotto. Ahahah! Bravo! Bravo, regazzì! Allora quarcosa ve la insegnamo!" }] },
+          { "text": "La Lazio?", "correct": false, "attack": "ai_miei_tempi", "reply": [{ "say": "LA LAZIO?! Qui? Ner Lotto ventiquattro?!" }] },
+          { "text": "Non seguo il calcio.", "correct": false, "attack": "regolamento", "reply": [{ "say": "E allora de che parli la domenica? Der tempo?" }] },
+          { "text": "Gioca... il Milan, contro qualcuno.", "correct": false, "attack": "amministratore", "reply": [{ "say": "Er Milan contro quarcuno. Ammazza che competenza." }] }
+        ]
+      }
+    ],
+    "special": {
+      "if": { "count": 4, "flags": ["favore_sora_lella", "favore_er_dottore", "favore_ragazzino", "favore_studentessa"] },
+      "text": "Le ho portato un caffè.",
+      "reply": [
+        { "n": "E l'Eroe porse la tazzina che la Sora Lella gli aveva messo in mano: «Portaje 'n caffè, che s'addolcisce»." },
+        { "say": "...Un caffè. Pe' me. Ma lo sai che da trent'anni nessuno me porta 'n caffè?" },
+        { "say": "Ho visto che hai aiutato tutto er lotto, stamattina. Er Dottore, la regazzina, er pupo, la Sora Lella..." },
+        { "say": "La questione è risolta. Vai, va'." }
+      ]
+    },
+    "retreat": "Ci penso un attimo e torno.",
+    "lose": [{ "say": "Brava, pensace. Io sto qui. So' sempre qui." }],
+    "win": [
+      { "n": "E il Guardiano rise, e il riso aprì ciò che le chiavi non avevano aperto." },
+      { "say": "Va bene, va bene. Passa. Da oggi, se te serve quarcosa, chiedi a me." },
+      { "flag": "guardiano_alleato" }, { "rep": 2 }, { "step": "cap01_chiavi_perdute/duello_guardiano" },
+      { "world": "gate_open" },
+      { "say": "E salutame la Carlotta, laggiù." },
+      { "save": "auto" }
+    ]
+  },
+  "rappresentante": {
+    "id": "rappresentante_duello", "type": "duel", "boss": "rappresentante_classe", "npc": "rappresentante", "ostinazione": 3,
+    "intro": [
+      { "n": "Davanti ai cancelli dell'Accademia dei Giovani Eroi, una figura col telefono in mano sbarrava il passo." },
+      { "say": "Buongiorno! Sono la rappresentante. Ho scritto in chat. Tre volte. Lei ha visualizzato?" }
+    ],
+    "attacks": {
+      "vocale": { "text": "Le mando un vocale. Di sei minuti. Riassuntivo.", "damage": 10 },
+      "sondaggio": { "text": "Facciamo un sondaggio! Chi è d'accordo che lei è in ritardo? Ventisei voti su ventisei.", "damage": 10 },
+      "maestra": { "text": "Ne parlerò con la maestra. E con la preside. E con la chat.", "damage": 15 }
+    },
+    "turns": [
+      {
+        "line": "La quota per la gita al Bioparco. Dodici euro. Contanti, che il PayPal della classe è bloccato.",
+        "choices": [
+          { "text": "Eccoli, contati.", "requires": { "item": "portafoglio" }, "correct": true, "reply": [{ "say": "Contati! Precisi! Lei è il primo genitore che... Va be', andiamo avanti." }] },
+          { "text": "Glieli do domani.", "correct": false, "attack": "vocale" },
+          { "text": "Il Bioparco? Ma non ci sono andati l'anno scorso?", "correct": false, "attack": "sondaggio" }
+        ]
+      },
+      {
+        "line": "E il permesso firmato? Senza permesso, niente giraffe.",
+        "choices": [
+          { "text": "Firmato. Un po' storto, ma firmato.", "requires": { "item": "permesso_firmato" }, "correct": true, "reply": [{ "say": "Mh. La firma pare un elettrocardiogramma. Però vale." }] },
+          { "text": "Lo firmo adesso... qualcuno ha una penna?", "requires": { "item": "permesso_gita" }, "correct": false, "attack": "maestra", "reply": [{ "say": "Una penna? Io? Le sembro una cartoleria?" }] },
+          { "text": "Quale permesso?", "correct": false, "attack": "maestra" }
+        ]
+      },
+      {
+        "line": "Ultima cosa: la merenda. Oggi la maestra controlla. Niente merenda, niente intervallo.",
+        "choices": [
+          { "text": "Pizza bianca con la mortazza, fresca di forno.", "requires": { "item": "merenda" }, "correct": true, "reply": [{ "say": "Con la mortazza... Va bene. Va bene! Ci vediamo in chat." }] },
+          { "text": "Mangeranno a pranzo.", "correct": false, "attack": "sondaggio" },
+          { "text": "Si dividono quella dei compagni.", "correct": false, "attack": "vocale" }
+        ]
+      }
+    ],
+    "retreat": "Torno subito, giuro.",
+    "lose": [{ "say": "La campanella non aspetta! Ma io sì. Sono qui. Sempre." }],
+    "win": [
+      { "n": "E la Rappresentante abbassò il telefono. Per la prima volta in tutto l'anno scolastico." },
+      { "say": "Prego, i Giovani Eroi possono entrare." },
+      { "take": "merenda" }, { "take": "permesso_firmato" },
+      { "say": "Ciao! Ciao! A dopo!", "who": "figlio_1" },
+      { "world": "follow", "arg": { "id": "figlio_1", "on": false, "x": 64, "y": 59 } },
+      { "world": "npc_hide", "arg": "figlio_1" },
+      { "world": "follow", "arg": { "id": "figlio_2", "on": false, "x": 65, "y": 59 } },
+      { "world": "npc_hide", "arg": "figlio_2" },
+      { "world": "bells" },
+      { "flag": "figli_a_scuola" }, { "rep": 2 },
+      { "step": ["cap01_scorta_reale/accompagna_scuola_battisti", "cap01_scorta_reale/duello_rappresentante"] },
+      { "n": "E i Giovani Eroi varcarono la soglia dell'Accademia. Uno dei due si girò a salutare. L'altro no. È normale." }
+    ]
+  }
+}

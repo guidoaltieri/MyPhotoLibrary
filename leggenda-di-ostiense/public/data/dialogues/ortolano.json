@@ -1,0 +1,43 @@
+{
+  "start": [
+    { "if": { "all": [{ "flag": "ragazzino_chiesto" }, { "flag": "fichi_raccolti" }, { "notFlag": "pallone_reso" }] }, "goto": "scambio" },
+    { "if": { "all": [{ "flag": "ragazzino_chiesto" }, { "notFlag": "pallone_reso" }, { "flag": "ortolano_fichi" }] }, "goto": "aspetta" },
+    { "if": { "all": [{ "flag": "ragazzino_chiesto" }, { "notFlag": "pallone_reso" }] }, "goto": "trattativa" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Il Custode dei Giardini degli Anziani. Conosce ogni foglia per nome, e ogni ladro di pomodori per cognome." },
+      { "say": "Bongiorno. Guarda ma nun tocca'. Qui ogni zucchina c'ha 'n padrone." }
+    ],
+    "trattativa": [
+      { "say": "Se sei venuto pe' er pallone der regazzino, sappi che m'ha sfonnato du' lattughe e 'na fila de basilico." },
+      { "choice": [
+        { "text": "Le pago le lattughe.", "do": [{ "say": "Nun vojo sordi! Vojo rispetto pe' le lattughe!" }, { "pazienza": -5 }], "goto": "trattativa2" },
+        { "text": "Me lo ridia, o chiamo i vigili.", "do": [{ "say": "Li vigili? A quest'ora? Ahahah. Aspetta e spera." }, { "pazienza": -10 }], "goto": "trattativa2" },
+        { "text": "Posso darle una mano nell'orto, in cambio?", "goto": "accordo" }
+      ] }
+    ],
+    "trattativa2": [
+      { "say": "Allora? Che famo?" },
+      { "choice": [
+        { "text": "Posso darle una mano, in cambio?", "goto": "accordo" },
+        { "text": "Torno dopo.", "do": [{ "say": "Er pallone resta qui. Come ostaggio." }] }
+      ] }
+    ],
+    "accordo": [
+      { "say": "Ecco, così se ragiona. Vedi quel fico? È pieno, e io co' 'sta schiena nun ce arrivo." },
+      { "say": "Raccojeme i fichi bassi e er pallone è tuo." },
+      { "flag": "ortolano_fichi" }
+    ],
+    "aspetta": [{ "say": "Er fico sta là, all'angolo dell'orto. I fichi nun se raccolgono da soli." }],
+    "scambio": [
+      { "say": "Ammazza, 'na cassetta piena! Bravo." },
+      { "say": "Tie', er pallone. E pijate 'n fico, che è pe' la Pazienza." },
+      { "give": "pallone" }, { "flag": "pallone_reso" }, { "pazienza": 5 }, { "rep": 1 },
+      { "n": "E l'Eroe ottenne la Sfera del Campione, pagando il riscatto in fichi, come si usava un tempo." }
+    ],
+    "usa": [{ "say": "Che è, 'n concime? No? Allora nun m'interessa." }]
+  },
+  "use": { "*": "usa" }
+}

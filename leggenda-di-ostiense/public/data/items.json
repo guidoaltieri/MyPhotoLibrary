@@ -1,0 +1,21 @@
+{
+  "telefono": { "name": "Telefono", "epic": "Lo Specchio Parlante", "desc": "Batteria al 23%. Quarantadue notifiche della chat del condominio.", "icon": "telefono" },
+  "portafoglio": { "name": "Portafoglio", "epic": "La Borsa delle Monete", "desc": "Dentro: 17 euro, la tessera sanitaria e uno scontrino del 2019.", "icon": "portafoglio" },
+  "chiavi_di_casa": { "name": "Chiavi di Casa", "epic": "Le Chiavi di Casa", "desc": "Il primo oggetto leggendario. Aprono la porta, e con lei la giornata.", "icon": "chiavi_di_casa", "legendary": true },
+  "pacco_amazon": { "name": "Pacco", "epic": "Il Pacco del Mercante Lontano", "desc": "Un pacco arrivato ieri. Er Dottore l'ha ritirato per te.", "icon": "pacco_amazon" },
+  "bolletta_condominiale": { "name": "Bolletta condominiale", "epic": "La Pergamena delle Quote", "desc": "Centoventi euro. La pulizia delle scale compare... due volte?", "icon": "bolletta_condominiale" },
+  "bolletta_corretta": { "name": "Bolletta corretta", "epic": "La Pergamena Emendata", "desc": "Hai cerchiato a penna la voce contata due volte. Ora fa 95 euro.", "icon": "bolletta_corretta" },
+  "penna": { "name": "Penna", "epic": "La Penna dell'Araldo", "desc": "Una biro blu mordicchiata. Scrive, se la scaldi un po'.", "icon": "penna" },
+  "occhiali_dottore": { "name": "Occhiali del Dottore", "epic": "Le Lenti del Saggio", "desc": "Occhiali da lettura, un po' bagnati. Erano nel lavatoio.", "icon": "occhiali" },
+  "pallone": { "name": "Pallone", "epic": "La Sfera del Campione", "desc": "Un Super Santos un po' sgonfio. Profuma di basilico.", "icon": "pallone" },
+  "permesso_gita": { "name": "Permesso della gita", "epic": "Il Lasciapassare non Firmato", "desc": "Gita al Bioparco. Va firmato da un genitore.", "icon": "permesso_gita" },
+  "permesso_firmato": { "name": "Permesso firmato", "epic": "Il Lasciapassare Sigillato", "desc": "Firmato. La firma è un po' storta, ma è tua.", "icon": "permesso_firmato" },
+  "merenda": { "name": "Merenda", "epic": "La Razione del Giovane Eroe", "desc": "Pizza bianca con la mortazza, fresca di forno.", "icon": "merenda" },
+  "pane": { "name": "Pane", "epic": "Il Pane del Patto", "desc": "Una ciriola ancora calda. Promessa mantenuta.", "icon": "pane" },
+  "sacco_farina": { "name": "Sacco di farina", "epic": "Il Sacco del Granaio", "desc": "Pesa come un lunedì.", "icon": "sacco_farina" },
+  "medicina": { "name": "Medicina", "epic": "L'Elisir del Mattino", "desc": "La pillola della pressione. Dopo colazione, con un bicchiere d'acqua.", "icon": "medicina" },
+  "secchio": { "name": "Secchio della differenziata", "epic": "Il Calice dei Rifiuti", "desc": "Plastica e metalli. Il turno, stavolta, è tuo.", "icon": "secchio" },
+  "cornetto": { "name": "Cornetto", "epic": "La Mezzaluna Dorata", "desc": "Caldo, alla crema. Ridà 25 di Pazienza.", "icon": "cornetto", "use": { "pazienza": 25, "consume": true } },
+  "lista": { "name": "Lista delle cose da fare", "epic": "La Profezia", "desc": "Il foglietto della giornata. Si apre con Tab.", "icon": "lista" },
+  "gatto": { "name": "Gatto della Chiesoletta", "epic": "Il Felino Errante", "desc": "Ti segue a distanza di sicurezza. Ogni tanto si lecca una zampa.", "icon": "gatto", "noInventory": true }
+}

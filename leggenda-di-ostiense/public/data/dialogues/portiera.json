@@ -1,0 +1,28 @@
+{
+  "start": [
+    { "if": { "notFlag": "gina_conosciuta" }, "goto": "default" },
+    { "if": { "item": "chiavi_di_casa" }, "goto": "fine" },
+    { "if": { "flag": "guardiano_alleato" }, "goto": "fonte" },
+    { "goto": "profezia" }
+  ],
+  "nodes": {
+    "default": [
+      { "flag": "gina_conosciuta" },
+      { "if": { "mode": "sogno" }, "n": "La Portiera Oracolo. Nulla accade nel Lotto 24 che Sora Gina non abbia già previsto. O sentito dalla finestra." },
+      { "say": "Buongiorno, tesoro. Er portiere è mi' marito: lui guarda er portone, io guardo er resto." },
+      { "say": "E so già che cerchi le chiavi. Te lo leggo in faccia. E pure ne la chat der condominio." },
+      { "goto": "profezia" }
+    ],
+    "profezia": [
+      { "if": { "mode": "sogno" }, "then": [{ "say": "Ascolta la Portiera Oracolo, che vede ciò che è stato e ciò che sarà..." }] },
+      { "if": { "notItem": "pacco_amazon" }, "then": [{ "say": "Vedo... un pacco. Un pacco nelle mani di un uomo che non ci vede." }, { "end": true }] },
+      { "if": { "all": [{ "notItem": "bolletta_condominiale" }, { "notItem": "bolletta_corretta" }] }, "then": [{ "say": "Vedo una fanciulla venuta da lontano, che non sa prendere l'autobus. Ella custodisce una pergamena coi conti sbagliati." }, { "end": true }] },
+      { "if": { "notFlag": "radio_ascoltata" }, "then": [{ "say": "Vedo una voce che esce da una scatoletta, ne la guardiola. Ascolta la voce, e saprai chi gioca domenica." }, { "end": true }] },
+      { "say": "Vedo... che sei pronto. Va' da mi' marito. E se nun basta, portaje 'n caffè." }
+    ],
+    "fonte": [{ "say": "Vedo una fonte, e un'acqua che restituisce ciò che si è perso. Giù pe' la Scala, tesoro." }],
+    "fine": [{ "say": "Visto? L'avevo detto io. L'acqua restituisce. Sempre." }],
+    "usa": [{ "say": "Me lo fai vede'? Uhm. Lo sapevo già." }]
+  },
+  "use": { "*": "usa" }
+}

@@ -1,0 +1,36 @@
+{
+  "start": [
+    { "if": { "item": "medicina" }, "goto": "dai" },
+    { "if": { "all": [{ "step": "cap01_elisir/dai_medicina" }, { "notStep": "cap01_elisir/compagnia" }, { "notFlag": "compagnia_rifiutata" }] }, "goto": "compagnia" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "say": "Buongiorno. La medicina della pressione me la dai tu? L'armadietto è nel bagno, sopra il lavandino." },
+      { "quest": "cap01_elisir", "silent": true }
+    ],
+    "dai": [
+      { "me": "Ecco la pillola, {genitore}. E un bicchiere d'acqua." },
+      { "take": "medicina" }, { "step": "cap01_elisir/dai_medicina" },
+      { "say": "Grazie. Sei bravo. Più bravo de tu' fratello, ma nun je lo di'." },
+      { "if": { "notItem": "chiavi_di_casa" }, "say": "E le chiavi? Ieri sera t'ho sentito usci' tardi. Andavi a beve' alla fontana, come da regazzino." },
+      { "goto": "compagnia" }
+    ],
+    "compagnia": [
+      { "say": "Te siedi 'n attimo co' me? Cinque minuti. Poi vai." },
+      { "choice": [
+        { "text": "Mi siedo cinque minuti con te.", "do": [
+          { "time": 5 }, { "pazienza": 10 }, { "step": "cap01_elisir/compagnia" }, { "record": "compagnia_genitore", "recordValue": true },
+          { "n": "E l'Eroe sedette accanto all'Anziano, che gli raccontò di quando il Villaggio aveva ancora le vigne. Cinque minuti, che valsero un'ora." },
+          { "say": "Vai, vai. E torna presto." }
+        ] },
+        { "text": "Devo scappare, scusa. Stasera, promesso.", "do": [
+          { "flag": "compagnia_rifiutata" }, { "record": "compagnia_genitore", "recordValue": false },
+          { "say": "Stasera. Va bene. Te aspetto." }, { "todo": "Stasera: passare del tempo con {genitore}" }
+        ] }
+      ] }
+    ],
+    "usa": [{ "say": "E che me ne faccio? Io c'ho er televisore." }]
+  },
+  "use": { "*": "usa", "medicina": "dai" }
+}

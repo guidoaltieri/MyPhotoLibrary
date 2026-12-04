@@ -1,0 +1,1 @@
+{"id":"victory","bpm":132,"stepsPerBeat":4,"length":32,"loop":false,"tracks":[{"wave":"pulse25","gain":0.1,"env":"lead","notes":[[0,72,2,1],[2,76,2,1],[4,79,2,1],[6,84,6,1],[16,79,2,1],[18,84,2,1],[20,88,12,1]]},{"wave":"triangle","gain":0.16,"env":"bass","notes":[[0,48,8,1],[8,43,8,1],[16,48,16,1]]}]}

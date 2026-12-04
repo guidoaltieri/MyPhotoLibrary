@@ -1,0 +1,3 @@
+{ "nodes": { "default": [
+  { "if": { "mode": "sogno" }, "then": [{ "say": "Non posso fermarmi! Il Tram dell'Alba non attende nessuno!" }], "else": [{ "say": "Scusi, vado di fretta." }] }
+] } }

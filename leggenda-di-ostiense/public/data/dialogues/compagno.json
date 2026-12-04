@@ -1,0 +1,23 @@
+{
+  "start": [{ "if": { "notStep": "cap01_patto_mattino/patto" }, "goto": "patto" }, { "goto": "default" }],
+  "nodes": {
+    "patto": [
+      { "say": "Buongiorno! Hai una faccia... La sveglia, vero?" },
+      { "say": "Senti, mi fai un favore? Passi dal forno vicino alla Carlotta e prendi il pane?" },
+      { "say": "E ricordati che stasera ceniamo dai miei. Mia madre ha detto «alle otto». Che vuol dire alle sette e mezza." },
+      { "choice": [
+        { "text": "Certo, amore. Pane e cena, segnato.", "record": "patto_tono", "recordValue": "gentile", "do": [{ "say": "Grazie. Sei un eroe." }, { "rep": 1 }] },
+        { "text": "Sono in ritardissimo... va bene, va bene.", "record": "patto_tono", "recordValue": "sbrigativo", "do": [{ "say": "Lo so. Sei sempre in ritardissimo. Ti amo lo stesso." }] }
+      ] },
+      { "quest": "cap01_patto_mattino" }, { "step": "cap01_patto_mattino/patto" },
+      { "todo": "Stasera: cena dai suoceri (alle otto, cioè alle sette e mezza)" },
+      { "say": "Ah, le chiavi! Ieri sera le avevi in mano quando sei uscito a fare due passi. Hai fatto il giro della fontana, come sempre." }
+    ],
+    "default": [
+      { "if": { "notItem": "chiavi_di_casa" }, "say": "Ancora niente chiavi? Chiedi in cortile, ai vicini. Qualcuno avrà visto." },
+      { "say": "Il pane, eh! E stasera dai miei!" }
+    ],
+    "usa": [{ "say": "Che carino. Ma non serve a me, serve a te." }]
+  },
+  "use": { "*": "usa" }
+}

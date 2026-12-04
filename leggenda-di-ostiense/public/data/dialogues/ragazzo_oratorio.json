@@ -1,0 +1,16 @@
+{
+  "start": [{ "if": { "flag": "segue_gatto" }, "goto": "gatto" }, { "if": { "flag": "gatto_riportato" }, "goto": "grazie" }, { "goto": "default" }],
+  "nodes": {
+    "default": [
+      { "say": "Hai visto Palla? Il nostro gatto! È rosso, si chiama Palla. È scappato ieri verso il Pincetto!" },
+      { "quest": "cap01_gatto" }
+    ],
+    "gatto": [
+      { "say": "PALLA! L'hai trovato!" },
+      { "world": "follow", "arg": { "id": "gatto", "on": false, "x": 45, "y": 41 } },
+      { "sfx": "cat" }, { "step": "cap01_gatto/riporta" }, { "flag": "gatto_riportato" },
+      { "say": "Grazie! Sei un mito. Se ripassi, giochiamo una partita." }
+    ],
+    "grazie": [{ "say": "Palla dorme. Quando dorme non lo sveglia neanche il campanile." }]
+  }
+}

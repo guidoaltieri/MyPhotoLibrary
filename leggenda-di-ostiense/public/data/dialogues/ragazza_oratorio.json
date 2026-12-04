@@ -1,0 +1,4 @@
+{ "nodes": { "default": [
+  { "say": "Il campetto apre alle quattro. Prima c'è la scuola, purtroppo." },
+  { "if": { "notFlag": "gatto_riportato" }, "say": "Se trovi Palla, il gatto rosso, riportalo qui alla Chiesoletta!" }
+] } }

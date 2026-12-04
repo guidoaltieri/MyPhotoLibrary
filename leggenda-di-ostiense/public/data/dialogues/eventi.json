@@ -1,0 +1,140 @@
+{
+  "intro": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "world": "lock" },
+      { "world": "black" },
+      { "n": "In un'epoca remota, quando le sveglie ancora tradivano gli uomini...", "center": true },
+      { "n": "...nel Villaggio delle Origini, sotto i tetti rosa della Garbatella, dormiva un Eroe.", "center": true },
+      { "n": "Si chiamava {nome}. E quella mattina, la sua leggenda ebbe inizio con un ritardo.", "center": true },
+      { "world": "fade_in", "arg": 1500 },
+      { "sfx": "alarm" },
+      { "me": "Mmh... che ore sono?" },
+      { "world": "player_face", "arg": "NE" },
+      { "world": "shake", "arg": { "ms": 300, "i": 0.01 } },
+      { "me": "LE {ora}?! La sveglia non ha suonato!" },
+      { "n": "E così cominciò il Giorno Leggendario. L'Eroe doveva lasciare il Villaggio dalla Via delle Sette Chiese entro le otto." },
+      { "quest": "cap01_uscita" },
+      { "say": "Muoviti con WASD o col clic. Interagisci con E o cliccando. Corri con Shift. Tab apre la lista delle cose da fare.", "who": "narratore" },
+      { "if": { "household": "figli" }, "then": [
+        { "me": "E i ragazzi dormono ancora. La campanella della Battisti suona alle 8:15..." },
+        { "quest": "cap01_scorta_reale" },
+        { "world": "timer", "arg": { "seconds": 150, "label": "Scorta Reale", "fail": "scorta_fallita" } }
+      ] },
+      { "if": { "household": "compagno" }, "then": [{ "say": "Sei sveglio? Vieni un attimo, ti devo chiedere una cosa!", "who": "compagno" }] },
+      { "if": { "household": "coinquilini" }, "then": [{ "say": "Buongiorno! Ehi, hai visto la tabella dei turni sul frigo?", "who": "coinquilino" }] },
+      { "if": { "household": "genitore" }, "then": [{ "say": "Sei sveglio? M'hai preparato la medicina?", "who": "genitore" }] },
+      { "if": { "household": "solo" }, "then": [{ "me": "Casa mia. Il regno del disordine. Almeno nessuno si lamenta." }] },
+      { "world": "unlock" },
+      { "save": "auto" }
+    ] }
+  },
+  "scorta_fallita": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "sfx": "alarm" },
+      { "n": "Il tempo della Scorta Reale scadde. Ma un Eroe non abbandona i suoi Giovani." },
+      { "me": "È tardissimo! Forza, forza, forza!" },
+      { "pazienza": -10 }, { "time": 5 }
+    ] }
+  },
+  "scorta_pronta": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "world": "timer_stop" },
+      { "sfx": "quest" },
+      { "say": "Siamo pronti! Si va?", "who": "figlio_1" },
+      { "say": "Io voglio uscire dalla finestra!", "who": "figlio_2" },
+      { "me": "...Per oggi, eccezionalmente, sì." },
+      { "flag": "figli_pronti" },
+      { "world": "follow", "arg": { "id": "figlio_1", "on": true } },
+      { "world": "follow", "arg": { "id": "figlio_2", "on": true } },
+      { "n": "E la Scorta Reale fu pronta: due Giovani Eroi, uno zaino, nessuna merenda." },
+      { "if": { "notItem": "merenda" }, "me": "La merenda la prendiamo al forno, vicino alla Carlotta." }
+    ] }
+  },
+  "ingresso_reame_1": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "n": "Il Villaggio delle Origini. Qui, nel 1920, fu posata la prima pietra, e da allora ogni cortile ha i suoi segreti." },
+      { "me": "Le chiavi... Qualcuno nel cortile avrà visto qualcosa. Sora Gina, la portiera, sa tutto di tutti." },
+      { "n": "Così l'Eroe scese tra i Vicini del Lotto 24, che tutto sapevano e nulla dicevano gratis." },
+      { "world": "pigeons_fly" }
+    ] }
+  },
+  "scala_epica": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "world": "lock" },
+      { "world": "scala_epica" },
+      { "world": "camera_pan", "arg": { "x": 24, "y": 31, "ms": 2600 } },
+      { "n": "E l'Eroe giunse in cima alla Scala degli Innamorati, dove le coppie del Villaggio si giurano amore da cent'anni..." },
+      { "world": "camera_pan", "arg": { "x": 24, "y": 37, "ms": 2200 } },
+      { "n": "...e laggiù, ai piedi della Scala, lo attendeva la Fonte della Carlotta." },
+      { "world": "camera_back" },
+      { "step": "cap01_chiavi_perdute/scala" },
+      { "if": { "flag": "info_scala" }, "me": "La Sora Lella aveva ragione: ieri sera sono sceso da qui." },
+      { "world": "unlock" }
+    ] }
+  },
+  "arrivo_carlotta": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "if": { "notItem": "chiavi_di_casa" }, "then": [
+        { "world": "sparkle", "arg": { "id": "chiavi", "x": 24, "y": 38, "z": 36 } },
+        { "n": "Qualcosa scintillava sul bordo dell'orcio, come una stella caduta all'alba." },
+        { "me": "Ma quelle... sono le mie chiavi?!" }
+      ] }
+    ] }
+  },
+  "arrivo_orti": {
+    "speaker": "narratore",
+    "nodes": { "default": [
+      { "n": "I Giardini degli Anziani. Qui ogni pomodoro ha un nome, e ogni zucchina un padrone." }
+    ] }
+  },
+  "murale_foto": {
+    "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "Un murale enorme: colori accesi, volti del quartiere, una scritta in romanesco." },
+      { "if": { "mode": "sogno" }, "n": "Il Muro Parlante sussurrò all'Eroe: «Chi guarda i muri, conosce le case»." },
+      { "if": { "item": "telefono" }, "then": [
+        { "quest": "cap01_murales", "silent": true },
+        { "sfx": "confirm" }, { "world": "flash", "arg": { "ms": 150 } },
+        { "me": "Click. Foto fatta." }
+      ], "else": [{ "me": "Lo fotograferei, se avessi il telefono." }] }
+    ] }
+  },
+  "uscita_villaggio": {
+    "speaker": "narratore",
+    "start": [{ "goto": "default" }],
+    "nodes": {
+      "default": [
+        { "if": { "notItem": "chiavi_di_casa" }, "then": [{ "me": "Senza chiavi non vado da nessuna parte. Stasera come rientro?" }, { "goto": "indietro" }] },
+        { "if": { "notStep": "cap01_moka_vuota/caffe" }, "then": [{ "me": "Senza caffè? Fino alla Circonvallazione? Non sopravviverei. Prima il bar di Piazza Giovanni da Triora." }, { "goto": "indietro" }] },
+        { "if": { "all": [{ "household": "figli" }, { "notFlag": "figli_a_scuola" }] }, "then": [{ "me": "I ragazzi! Prima la scuola, in Piazza Damiano Sauli." }, { "goto": "indietro" }] },
+        { "goto": "esci" }
+      ],
+      "indietro": [{ "world": "player_to", "arg": { "x": 68, "y": 63 } }],
+      "esci": [
+        { "world": "lock" },
+        { "step": "cap01_uscita/esci" },
+        { "if": { "before": "08:01" }, "then": [{ "flag": "cap01_puntuale" }, { "rep": 1 }, { "me": "Le {ora}. In orario. Quasi un miracolo." }], "else": [{ "me": "Le {ora}. In ritardo, ma con le chiavi in tasca." }] },
+        { "if": { "household": "compagno" }, "then": [{ "say": "Ricordati la cena dai miei stasera! E il pane!", "who": "compagno" }] },
+        { "n": "E così l'Eroe lasciò il Villaggio delle Origini per la Via delle Sette Chiese, l'antica strada dei pellegrini." },
+        { "n": "Aveva le Chiavi di Casa, un caffè in corpo e una lista di cose da fare lunga come la Circonvallazione." },
+        { "n": "Ma questa, viandante, è un'altra storia. E comincia nella Pianura dell'Attesa." },
+        { "save": "auto" },
+        { "world": "end_chapter" }
+      ]
+    }
+  },
+  "sbrocco": {
+    "speaker": "protagonista",
+    "nodes": { "default": [
+      { "me": "BASTA! BASTA! Le chiavi, il caffè, il condominio, la ROMA-FIORENTINA!" },
+      { "n": "E l'Eroe sbroccò. Fu uno sbrocco leggendario, che i piccioni di Piazza Brin ricordano ancora." },
+      { "me": "...Scusate. Respiro. Ricomincio." }
+    ] }
+  }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "a": "penna",
+    "b": "bolletta_condominiale",
+    "result": "bolletta_corretta",
+    "keep": "penna",
+    "flag": "bolletta_corretta",
+    "text": "Cerchi a penna la pulizia delle scale, contata due volte. Ora la bolletta fa 95 euro, non 120."
+  },
+  {
+    "a": "penna",
+    "b": "permesso_gita",
+    "result": "permesso_firmato",
+    "keep": "penna",
+    "flag": "permesso_firmato",
+    "text": "Firmi il permesso appoggiandolo al ginocchio. La firma è storta, ma è leggendaria.",
+    "step": "cap01_scorta_reale/firma_permesso"
+  }
+]

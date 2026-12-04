@@ -1,0 +1,168 @@
+{
+ "start": [
+  {
+   "if": {
+    "flag": "favore_sora_lella"
+   },
+   "goto": "dopo"
+  },
+  {
+   "if": {
+    "flag": "panni_stesi"
+   },
+   "goto": "premio"
+  },
+  {
+   "if": {
+    "flag": "lella_chiesto"
+   },
+   "goto": "ancora"
+  },
+  {
+   "goto": "default"
+  }
+ ],
+ "nodes": {
+  "default": [
+   {
+    "if": {
+     "mode": "sogno"
+    },
+    "n": "Sora Lella del Terzo Piano: custode dei panni, regina dello stenditoio, archivio vivente del Lotto 24."
+   },
+   {
+    "say": "Aho! Ma che ce fai giù a quest'ora, co' 'sta faccia?"
+   },
+   {
+    "choice": [
+     {
+      "text": "Ha visto le mie chiavi?",
+      "goto": "chiavi"
+     },
+     {
+      "text": "Buongiorno, Sora Lella!",
+      "do": [
+       {
+        "say": "Buongiorno 'n par de ciufoli, so' le sette passate e c'ho ancora tutto er cesto da stende'!"
+       }
+      ],
+      "goto": "chiavi"
+     }
+    ]
+   }
+  ],
+  "chiavi": [
+   {
+    "say": "Le chiavi? Mbe'... forse sì, forse no."
+   },
+   {
+    "say": "Facciamo così: tu me stendi 'sti panni, prima che arrivi er sole forte e me se ingialliscono, e io te dico quello che ho visto."
+   },
+   {
+    "flag": "lella_chiesto"
+   },
+   {
+    "goto": "proposta"
+   }
+  ],
+  "proposta": [
+   {
+    "choice": [
+     {
+      "text": "Va bene, stendo io.",
+      "do": [
+       {
+        "say": "Tre fili, otto panni. Er lenzuolo grande è de mi' fijo, trattalo bene."
+       },
+       {
+        "minigame": "stendere"
+       }
+      ],
+      "goto": "esito"
+     },
+     {
+      "text": "Ora proprio non posso.",
+      "do": [
+       {
+        "say": "E vabbè. Er cesto sta lì, all'aperto. Come er mi' core."
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "ancora": [
+   {
+    "say": "Allora, 'sti panni? Er cesto sta sotto lo stenditoio."
+   },
+   {
+    "goto": "proposta"
+   }
+  ],
+  "esito": [
+   {
+    "if": {
+     "flag": "panni_stesi"
+    },
+    "then": [
+     {
+      "goto": "premio"
+     }
+    ],
+    "else": [
+     {
+      "say": "Lasciato a metà? Come er mi' primo marito."
+     }
+    ]
+   }
+  ],
+  "premio": [
+   {
+    "say": "Guarda che bello! Pareno le bandiere de 'na festa."
+   },
+   {
+    "say": "Allora: ieri sera, verso le undici, t'ho visto scende' giù pe' la Scala degli Innamorati. Cantavi pure. Male."
+   },
+   {
+    "say": "Se hai perso quarcosa, l'hai persa laggiù, verso la Carlotta."
+   },
+   {
+    "flag": "favore_sora_lella"
+   },
+   {
+    "flag": "info_scala"
+   },
+   {
+    "rep": 1
+   },
+   {
+    "pazienza": 5
+   },
+   {
+    "step": "cap01_chiavi_perdute/parla_sora_lella"
+   },
+   {
+    "say": "E tie', pija 'sta tazzina. Se vai dar portiere, portaje 'n caffè, che s'addolcisce."
+   },
+   {
+    "n": "E la Sora Lella affidò all'Eroe una tazzina fumante, avvolta in un tovagliolo a quadretti."
+   },
+   {
+    "diary": "Sora Lella: ieri sera sono sceso per la Scala degli Innamorati."
+   }
+  ],
+  "dopo": [
+   {
+    "say": "Grazie ancora pe' li panni. Mo' vai, che la Carlotta t'aspetta."
+   }
+  ],
+  "usa": [
+   {
+    "say": "E che me ne faccio? Tiettelo, tiettelo."
+   }
+  ]
+ },
+ "use": {
+  "*": "usa"
+ }
+}

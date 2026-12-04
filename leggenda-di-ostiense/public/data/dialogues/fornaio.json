@@ -1,0 +1,33 @@
+{
+  "start": [
+    { "if": { "all": [{ "household": "solo" }, { "flag": "sacchi_portati" }, { "notStep": "cap01_lupo_solitario/aiuta_fornaio" }] }, "goto": "colazione" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Il Fornaio dell'Alba. Si alza alle tre per impastare il pane di tutto il Villaggio." },
+      { "say": "Bongiorno! Pizza bianca, rossa, ciriole calde. Che te do?" },
+      { "choice": [
+        { "text": "La merenda per i ragazzi: pizza bianca con la mortazza.", "if": { "all": [{ "household": "figli" }, { "notItem": "merenda" }, { "notStep": "cap01_scorta_reale/merenda" }] },
+          "do": [{ "say": "Doppia, che crescono. Ecco qua." }, { "give": "merenda" }, { "step": "cap01_scorta_reale/merenda" }, { "time": 2 },
+                 { "if": { "flag": "figli_fuori" }, "say": "Grazie! Che profumo!", "who": "figlio_2" }] },
+        { "text": "Il pane, per {compagno}.", "if": { "all": [{ "household": "compagno" }, { "notItem": "pane" }, { "notStep": "cap01_patto_mattino/pane" }] },
+          "do": [{ "say": "'Na ciriola calda calda. Salutame a casa." }, { "give": "pane" }, { "step": "cap01_patto_mattino/pane" }, { "time": 1 },
+                 { "n": "E il Pane del Patto fu acquistato. La parola data a {compagno} era salva, per ora." }] },
+        { "text": "Le serve una mano ad aprire?", "if": { "all": [{ "household": "solo" }, { "notFlag": "fornaio_chiesto" }] },
+          "do": [{ "say": "Magari! Er garzone nun s'è presentato. Me porti dentro i sacchi de farina? Stanno qui fori." }, { "flag": "fornaio_chiesto" }] },
+        { "text": "Un cornetto.", "if": { "all": [{ "notItem": "cornetto" }, { "notFlag": "cornetto_forno" }] },
+          "do": [{ "say": "Ecco, ancora caldo." }, { "give": "cornetto" }, { "flag": "cornetto_forno" }] },
+        { "text": "Niente, passavo.", "do": [{ "say": "Passa quando vuoi. Er profumo è gratis." }] }
+      ] }
+    ],
+    "colazione": [
+      { "say": "Grazie! Senza de te aprivo a mezzogiorno. La colazione oggi te la offro io." },
+      { "give": "cornetto" }, { "pazienza": 15 }, { "rep": 1 },
+      { "step": "cap01_lupo_solitario/aiuta_fornaio" },
+      { "n": "E il Lupo Solitario ebbe la sua colazione, guadagnata col sudore della fronte e la farina nei capelli." }
+    ],
+    "usa": [{ "say": "Me dispiace, qui se baratta solo er pane." }]
+  },
+  "use": { "*": "usa" }
+}

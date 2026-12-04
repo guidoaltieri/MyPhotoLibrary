@@ -1,0 +1,34 @@
+{
+  "start": [
+    { "if": { "flag": "favore_ragazzino" }, "goto": "dopo" },
+    { "if": { "item": "pallone" }, "goto": "pallone" },
+    { "if": { "flag": "ragazzino_chiesto" }, "goto": "ancora" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Il Piccolo Campione del Cortile. Tre gol all'anno, tutti nell'orto." },
+      { "say": "Aho! Me l'hai visto er pallone? M'è volato oltre er muretto, nell'orti!" },
+      { "say": "Ma se ce vado io, l'Ortolano me mena. Dice che j'ho sfonnato 'e lattughe." },
+      { "choice": [
+        { "text": "Ci vado io.", "do": [{ "say": "Daje! Si me lo riporti te dico 'na cosa sur portiere e 'e chiavi." }] },
+        { "text": "Hai sentito qualcosa delle mie chiavi?", "do": [{ "say": "Forse... ma prima er pallone. 'Gni cosa ha 'n prezzo, ner cortile." }] }
+      ] },
+      { "flag": "ragazzino_chiesto" },
+      { "say": "Gli orti stanno de là, passi sotto er lotto, verso la strada." }
+    ],
+    "ancora": [{ "say": "Er pallone! Negli orti! Sotto er fico!" }],
+    "pallone": [
+      { "take": "pallone" },
+      { "say": "Er mi' Super Santos! Profuma de basilico, mo'." },
+      { "say": "Allora: ho sentito er portiere che diceva a Sora Gina che le chiavi trovate le tiene lui..." },
+      { "say": "...o forse no. Ha detto pure «Carlotta». Ma la Carlotta è 'na fontana, mica 'na signora." },
+      { "flag": "favore_ragazzino" }, { "flag": "info_portiere" }, { "rep": 1 },
+      { "step": "cap01_chiavi_perdute/parla_ragazzino" },
+      { "say": "E se vedi er gatto rosso de la Chiesoletta, sta sempre su ar Pincetto. I ragazzi dell'oratorio lo cercano." }
+    ],
+    "dopo": [{ "say": "Tiro de collo! ...Mo' lo tiro piano, giuro." }],
+    "usa": [{ "say": "Che è? Se nun è 'n pallone nun me interessa." }]
+  },
+  "use": { "pallone": "pallone", "*": "usa" }
+}

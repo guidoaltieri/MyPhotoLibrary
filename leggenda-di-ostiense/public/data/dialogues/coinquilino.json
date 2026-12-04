@@ -1,0 +1,24 @@
+{
+  "start": [
+    { "if": { "notStep": "cap01_turni/turno" }, "goto": "turno" },
+    { "goto": "default" }
+  ],
+  "nodes": {
+    "turno": [
+      { "say": "Buongiorno! Allora, la tabella dei turni sul frigo dice... che oggi la plastica tocca a te." },
+      { "me": "Ma l'ho buttata la settimana scorsa!" },
+      { "say": "No, la settimana scorsa l'ho buttata io. Tu hai buttato il vetro. Il vetro vale metà." },
+      { "say": "Il secchio è qui. I cassonetti gialli sono in Piazza Ricoldo, vicino alla Carlotta." },
+      { "give": "secchio" },
+      { "quest": "cap01_turni" }, { "step": "cap01_turni/turno" },
+      { "todo": "Dividere le bollette con {coinquilino}" },
+      { "say": "E stasera facciamo i conti della luce. Ho fatto un foglio Excel. Con i grafici." }
+    ],
+    "default": [
+      { "if": { "notItem": "chiavi_di_casa" }, "say": "Le chiavi? Non le ho viste. Ieri sera sei uscito tardi, ti ho sentito chiudere la porta da fuori... col piede, credo." },
+      { "say": "Il secchio, eh!" }
+    ],
+    "usa": [{ "say": "Mettiamolo nella spesa comune?" }]
+  },
+  "use": { "*": "usa" }
+}

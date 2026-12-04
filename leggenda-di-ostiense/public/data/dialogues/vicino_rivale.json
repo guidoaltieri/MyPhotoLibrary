@@ -1,0 +1,15 @@
+{
+  "start": [{ "if": { "step": "cap01_moka_vuota/caffe" }, "goto": "dopo" }, { "goto": "default" }],
+  "nodes": {
+    "default": [
+      { "if": { "mode": "sogno" }, "n": "Il Vicino Rivale. Ruba parcheggi, posti in fila e l'ultimo cornetto. Da sempre." },
+      { "say": "Aho, vicino! T'ho preso er posto der motorino, stamattina. Ma tanto tu vai a piedi, no?" }
+    ],
+    "dopo": [
+      { "say": "Er cornetto alla crema? Finito. Ah no, l'hai preso tu? Me lo segno." },
+      { "say": "Ce vedemo in fila alla posta. Io arrivo prima, eh." }
+    ],
+    "usa": [{ "say": "Lo vuoi da' a me? Grazie! Ah, no?" }]
+  },
+  "use": { "*": "usa" }
+}

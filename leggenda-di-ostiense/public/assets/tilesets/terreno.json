@@ -1,0 +1,84 @@
+{
+  "tileWidth": 64,
+  "tileHeight": 32,
+  "columns": 8,
+  "count": 32,
+  "index": {
+    "erba": [
+      1,
+      2,
+      3
+    ],
+    "erba_fiori": [
+      4,
+      5
+    ],
+    "sampietrini": [
+      6,
+      7
+    ],
+    "asfalto": [
+      8,
+      9
+    ],
+    "strisce": [
+      10
+    ],
+    "marciapiede": [
+      11,
+      12
+    ],
+    "cortile": [
+      13,
+      14
+    ],
+    "orto": [
+      15,
+      16
+    ],
+    "travertino": [
+      17,
+      18
+    ],
+    "scala_x": [
+      19
+    ],
+    "scala_y": [
+      20
+    ],
+    "acqua": [
+      21
+    ],
+    "terra": [
+      22,
+      23
+    ],
+    "parquet": [
+      24
+    ],
+    "cucina": [
+      25
+    ],
+    "bagno": [
+      26
+    ],
+    "tappeto": [
+      27
+    ],
+    "ghiaia": [
+      28
+    ],
+    "aiuola": [
+      29
+    ],
+    "vuoto": [
+      30
+    ],
+    "cotto": [
+      31
+    ],
+    "pianerottolo": [
+      32
+    ]
+  }
+}

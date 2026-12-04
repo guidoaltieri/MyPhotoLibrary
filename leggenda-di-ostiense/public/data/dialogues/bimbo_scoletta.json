@@ -1,0 +1,3 @@
+{ "nodes": { "default": [
+  { "if": { "mode": "sogno" }, "then": [{ "say": "Io da grande faccio il drago! Oppure il tranviere!" }], "else": [{ "say": "Ciao! Oggi c'è la pasta col pomodoro!" }] }
+] } }
