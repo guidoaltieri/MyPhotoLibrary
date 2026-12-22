@@ -117,9 +117,13 @@ enum Renderer {
     static func dhash(_ u: UIImage) -> Int64? {
         guard let cg = ci(u).flatMap({ context.createCGImage($0, from: $0.extent) }) else { return nil }
         let p = pixels(cg, 9, 8)
-        let gray: [UInt8] = (0..<72).map { n -> UInt8 in
-            let r = Int(p[n * 4]), g = Int(p[n * 4 + 1]), b = Int(p[n * 4 + 2])
-            return UInt8((299 * r + 587 * g + 114 * b) / 1000)
+        var gray: [UInt8] = []
+        for n in 0..<72 {
+            let k: Int = n * 4
+            let r: Int = 299 * Int(p[k])
+            let g: Int = 587 * Int(p[k + 1])
+            let b: Int = 114 * Int(p[k + 2])
+            gray.append(UInt8((r + g + b) / 1000))
         }
         return Edit.dhash(gray9x8: gray)
     }
