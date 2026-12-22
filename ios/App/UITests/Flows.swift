@@ -4,7 +4,7 @@ final class Flows: UICase {
     func test1FirstLaunchReadsLibrary() {
         launch(reset: true)
         need(app.collectionViews["griglia"], 40)
-        need(app.cells.firstMatch, 40)
+        need(cells.firstMatch, 40)
         need(app.segmentedControls.firstMatch)
     }
 
@@ -33,7 +33,7 @@ final class Flows: UICase {
         // si aprono i mesi di quell'anno
         need(app.navigationBars.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", year)).firstMatch)
         app.segmentedControls.buttons["Tutte"].tap()
-        need(app.cells.firstMatch)
+        need(cells.firstMatch)
         Thread.sleep(forTimeInterval: 1)
         let bar = app.navigationBars.firstMatch
         XCTAssertTrue(bar.debugDescription.contains(year), "la griglia non è rimasta sul \(year)")
@@ -45,7 +45,7 @@ final class Flows: UICase {
     func test4PinchChangesColumns() {
         launch()
         let grid = need(app.collectionViews["griglia"])
-        need(app.cells.firstMatch)
+        need(cells.firstMatch)
         let before = photo().frame.width
         grid.pinch(withScale: 0.4, velocity: -2)
         Thread.sleep(forTimeInterval: 1)
@@ -61,7 +61,7 @@ final class Flows: UICase {
         launch(tab: "search")
         let f = need(app.searchFields.firstMatch)
         f.tap(); f.typeText("cefalù agosto")
-        need(app.cells.firstMatch)
+        need(cells.firstMatch)
         need(text(" foto"))
         need(app.buttons["Salva come album smart"])
         shot("cerca-risultati")
@@ -74,7 +74,7 @@ final class Flows: UICase {
         try XCTSkipIf(pad)
         launch()
         need(app.buttons["Seleziona"]).tap()
-        let c = app.cells.allElementsBoundByIndex.filter(\.isHittable)
+        let c = cells.allElementsBoundByIndex.filter(\.isHittable)
         c[4].tap(); c[5].tap(); c[7].tap()
         shot("selezione")
         need(app.buttons["Altro"]).tap()
@@ -83,8 +83,8 @@ final class Flows: UICase {
         app.terminate()
         launch(tab: "collections")
         need(button("Vacanze")).tap()
-        need(app.cells.firstMatch)
-        XCTAssertEqual(app.cells.count, 3)
+        need(cells.firstMatch)
+        XCTAssertEqual(cells.count, 3)
     }
 
     func test7EditIsNonDestructive() {
@@ -152,10 +152,10 @@ final class Flows: UICase {
         launch(tab: "search")
         let f = need(app.searchFields.firstMatch)
         f.tap(); f.typeText("file:dal-cloud")
-        need(app.cells.firstMatch, 60)
+        need(cells.firstMatch, 60)
         Thread.sleep(forTimeInterval: 4)
         app.typeText("\n")
-        app.cells.firstMatch.tap()
+        cells.firstMatch.tap()
         need(app.buttons["Chiudi"])
         shot("cloud-foto-aperta", wait: 3)
         app.terminate()

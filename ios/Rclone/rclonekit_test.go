@@ -82,6 +82,11 @@ func TestKit(t *testing.T) {
 	if c, _ := get(t, b+"mia/manca.jpg", ""); c != 404 {
 		t.Fatal(c)
 	}
+	// percorso assoluto su un disco o un NAS
+	call(t, "config/create", map[string]any{"name": "disco", "type": "local", "parameters": map[string]any{}, "opt": map[string]any{"nonInteractive": true}})
+	if c, s := get(t, b+"disco/"+files+"/2024/05%20%C3%A8%20mia/a%20b%231.jpg", ""); c != 200 || s != "0123456789" {
+		t.Fatal(c, s)
+	}
 	// iOS chiude la porta mentre l'app è sospesa: al ritorno l'indirizzo resta lo stesso
 	_ = listener.Close()
 	_ = server.Close()

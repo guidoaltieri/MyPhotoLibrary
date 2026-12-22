@@ -91,10 +91,21 @@ jobs:
 
       - name: Prove su iPhone
         id: iphone
+        env:
+          TEST_RUNNER_SCHERMATE: /tmp/schermate
+          TEST_RUNNER_SERVER: "1"
         run: |
           set -o pipefail
-          TEST_RUNNER_SCHERMATE="$SCHERMATE" TEST_RUNNER_SERVER=1 xcodebuild test-without-building -project ios/App/MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary \
-            -destination "id=$IPHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/iphone.xcresult -parallel-testing-enabled NO 2>&1 | tee /tmp/log/iphone.log | grep -E "^Test (Case|Suite)|error:|istantanee|Executed" || { exit 1; }
+          prova() {
+            xcodebuild test-without-building -project ios/App/MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary -destination "id=$IPHONE" -derivedDataPath /tmp/dd \
+              -resultBundlePath "/tmp/$1.xcresult" -parallel-testing-enabled NO "-only-testing:$1" 2>&1 | tee "/tmp/log/$1.log" | grep -E "^Test Case|error:|istantanee|Executed|^ALBERO|^AVVISO"
+          }
+          esito=0
+          prova UITests || esito=1
+          # l'app con dentro i test è un'altra per iOS: il permesso va dato di nuovo
+          xcrun simctl privacy "$IPHONE" grant photos io.github.guidoaltieri.myphotolibrary
+          prova AppTests || esito=1
+          exit $esito
       - name: Controlla i file copiati sul cloud
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python3 ios/scripts/check_copy.py "$FOTO" "$CLOUD/Copie"
@@ -105,7 +116,7 @@ jobs:
           xcrun simctl shutdown "$IPHONE" || true
           IPAD=$(ios/scripts/simulators.sh 'iPad Pro 11' "$FOTO" /tmp/dd/Build/Products/Debug-iphonesimulator/MyPhotoLibrary.app)
           TEST_RUNNER_SCHERMATE="$SCHERMATE" xcodebuild test-without-building -project ios/App/MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary -only-testing:UITests/Screens \
-            -destination "id=$IPAD" -derivedDataPath /tmp/dd -resultBundlePath /tmp/ipad.xcresult -parallel-testing-enabled NO 2>&1 | tee /tmp/log/ipad.log | grep -E "^Test Case|error:|Executed"
+            -destination "id=$IPAD" -derivedDataPath /tmp/dd -resultBundlePath /tmp/ipad.xcresult -parallel-testing-enabled NO 2>&1 | tee /tmp/log/ipad.log | grep -E "^Test Case|error:|Executed|^ALBERO|^AVVISO"
 
       - name: Crea il file .ipa senza firma
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

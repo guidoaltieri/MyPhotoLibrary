@@ -197,7 +197,12 @@ func object(ctx context.Context, remote, path string) (fs.Object, error) {
 	if ok && time.Since(e.at) < 5*time.Minute {
 		return e.o, nil
 	}
-	f, err := cache.Get(ctx, remote+":")
+	// percorsi assoluti (dischi locali, SFTP): la radice è «/», non la cartella iniziale
+	root := remote + ":"
+	if strings.HasPrefix(path, "/") {
+		root, path = root+"/", strings.TrimLeft(path, "/")
+	}
+	f, err := cache.Get(ctx, root)
 	if err != nil {
 		return nil, err
 	}

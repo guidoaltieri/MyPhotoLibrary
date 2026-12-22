@@ -9,7 +9,7 @@ final class Screens: UICase {
     private func tour(_ t: String) {
         if pad { padTour(t); return }
         launch(t)
-        need(app.cells.firstMatch, 30)
+        need(cells.firstMatch, 30)
         shot("\(t)-01-tutte", wait: 2.5)
         for (n, l) in [("02-giorni", "Giorni"), ("03-mesi", "Mesi"), ("04-anni", "Anni"), ("", "Tutte")] {
             app.segmentedControls.buttons[l].tap()
@@ -76,7 +76,7 @@ final class Screens: UICase {
 
     private func padTour(_ t: String) {
         launch(t)
-        need(app.cells.firstMatch, 40)
+        need(cells.firstMatch, 40)
         shot("\(t)-01-libreria", wait: 3)
         photo().tap()
         need(app.buttons["Chiudi"])
