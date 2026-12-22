@@ -168,14 +168,14 @@ public final class Library: @unchecked Sendable {
 
     /// Gruppi con conteggi e foto rappresentative: queste privilegiano preferite e modificate, poi la
     /// distribuzione nel periodo. `items` è una vista già letta, in ordine di data.
-    public static func groups(_ level: Level, of items: [Item], perGroup: Int = 9) -> [Group] {
-        var out: [Group] = []
+    public static func groups(_ level: Level, of items: [Item], perGroup: Int = 9) -> [Period] {
+        var out: [Period] = []
         var run: [Item] = []
         var key = ""
         func close() {
             guard let a = run.first, let b = run.last else { return }
             let videos = run.lazy.filter(\.isVideo).count
-            out.append(Group(key: key, start: a.taken, end: b.taken, photos: run.count - videos, videos: videos, ids: run.map(\.id),
+            out.append(Period(key: key, start: a.taken, end: b.taken, photos: run.count - videos, videos: videos, ids: run.map(\.id),
                              places: run.ranked { $0.place?.nonEmpty }.prefix(3).map(\.key), best: best(run, perGroup)))
         }
         for i in items {

@@ -85,7 +85,7 @@ public struct Album: Identifiable, Hashable, Sendable {
 }
 
 /// Un anno, un mese o un giorno della libreria.
-public struct Group: Identifiable, Hashable, Sendable {
+public struct Period: Identifiable, Hashable, Sendable {
     public let key: String, start: Double, end: Double, photos: Int, videos: Int
     public let ids: [Int64], places: [String], best: [Item]
     public var id: String { key }

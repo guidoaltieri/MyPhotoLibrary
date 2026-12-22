@@ -146,8 +146,8 @@ public final class RemoteWizard {
     }
 
     /// Avvia il collegamento. Con l'accesso dal web la chiamata resta in attesa finché l'utente non ha finito.
-    public func start(_ values: [String: String]) throws -> Step {
-        var p: [String: Any] = Clouds.parameters(provider, values)
+    public func start(_ values: [String: String], extra: [String: String] = [:]) throws -> Step {
+        var p: [String: Any] = Clouds.parameters(provider, values).merging(extra) { _, b in b }
         p.merge(page) { a, _ in a }
         return try advance(try rpc("config/create", ["name": name, "type": provider.type, "parameters": p, "opt": ["nonInteractive": true, "obscure": true]]))
     }
