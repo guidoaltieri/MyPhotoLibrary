@@ -763,6 +763,20 @@ class Library(val db: Db) {
         }
     }
 
+    /** Foto e video dei cloud [sources] di cui si conoscono solo nome e dimensione del file. */
+    fun withoutDetails(sources: Collection<Long>): List<Item> = if (sources.isEmpty()) emptyList() else
+        db.query("SELECT $LIST_COLUMNS FROM media WHERE source_id IN ${idList(sources)} AND deleted IS NULL AND COALESCE(width, 0) = 0 " +
+            "AND path NOT IN (SELECT path FROM unreadable) ORDER BY taken DESC").map(::toItem)
+
+    /** Dati letti dal file per [i]; null o senza dimensioni: il file non ne ha, e non si rilegge più. */
+    fun setDetails(i: Item, m: MediaMeta?) {
+        if (m != null && (m.taken != null || (m.width ?: 0) > 0)) {
+            val token = db.one("SELECT scan_seen FROM media WHERE id=?", listOf(i.id))?.str("scan_seen") ?: ""
+            upsert(i.sourceId, i.path, i.name, i.relpath, m, token)
+        }
+        if ((m?.width ?: 0) <= 0) db.exec("INSERT OR IGNORE INTO unreadable(path) VALUES (?)", listOf(i.path))
+    }
+
     fun markSeen(paths: Collection<String>, token: String) = db.transaction {
         for (p in paths) db.exec("UPDATE media SET scan_seen=? WHERE path=?", listOf(token, p))
     }

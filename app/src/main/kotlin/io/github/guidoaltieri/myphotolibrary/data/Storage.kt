@@ -194,6 +194,7 @@ object Storage {
      */
     fun walkTree(ctx: Context, tree: Uri, cancelled: () -> Boolean = { false }, log: (String) -> Unit = {},
                  onFolder: ((rel: String, files: List<DocFile>) -> Unit)? = null): Listing {
+        if (CloudManager.isOurs(tree)) return clouds(ctx).walk(tree, cancelled, log, onFolder)
         val rootId = try { DocumentsContract.getTreeDocumentId(tree) } catch (e: Exception) { return Listing(emptyList(), 0, "indirizzo della cartella non valido") }
         val out = ArrayList<DocFile>()
         val queue = ArrayDeque(listOf(rootId to ""))
@@ -256,6 +257,12 @@ object Storage {
         ctx.contentResolver.openOutputStream(doc)?.use(write) ?: throw IOException("Impossibile scrivere $name")
         return doc
     }
+
+    private fun clouds(ctx: Context) = (ctx.applicationContext as io.github.guidoaltieri.myphotolibrary.App).repo.clouds
+
+    /** Destinazione di importazioni e copie: un cloud collegato direttamente, o una cartella del selettore di sistema. */
+    fun target(ctx: Context, tree: Uri, cancelled: () -> Boolean = { false }, log: (String) -> Unit = {}): ICloudSync.Destination =
+        if (CloudManager.isOurs(tree)) clouds(ctx).Target(tree, log) else TreeTarget(ctx, tree, cancelled, log)
 
     /** Scrittore che copia un file del dispositivo. */
     fun copyFrom(ctx: Context, src: Uri): (OutputStream) -> Unit = { out ->
@@ -342,7 +349,7 @@ object Storage {
         }
 
         /** Crea il file e lo riempie; l'URI è nella forma che usa la scansione della cartella. */
-        override fun put(relFile: String, write: (OutputStream) -> Unit): ICloudSync.Written {
+        override fun put(relFile: String, size: Long?, write: (OutputStream) -> Unit): ICloudSync.Written {
             val parent = dirId(dirname(relFile))
             val doc = timed("Scrittura di «$relFile»") { createInTree(ctx, tree, parent, basename(relFile), write) }
             val uri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getDocumentId(doc))

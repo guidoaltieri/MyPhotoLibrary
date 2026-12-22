@@ -111,7 +111,7 @@ fun ImportScreen() {
         step = 3
         scope.launch {
             try {
-                val target = withContext(Dispatchers.IO) { dest?.let { Storage.TreeTarget(ctx, it) } ?: repo.importer.DeviceTarget() }
+                val target = withContext(Dispatchers.IO) { dest?.let { Storage.target(ctx, it) } ?: repo.importer.DeviceTarget() }
                 val r = repo.importer.transfer(list, target, layout, useExisting, deleteAfter) { p -> running = p }
                 result = r
                 if (r.copied.isNotEmpty()) {

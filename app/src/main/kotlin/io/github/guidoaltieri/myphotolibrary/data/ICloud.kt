@@ -325,7 +325,7 @@ class ICloudManager(private val ctx: Context, private val repo: Repo) {
                 return photos.open(url).also { val ms = System.currentTimeMillis() - t0; if (ms > 3000) log("Risposta di iCloud: ${ms / 1000} s") }
             }
         }
-        val dest = Storage.TreeTarget(ctx, Uri.parse(src.path), cancelled) { log(it) }
+        val dest = Storage.target(ctx, Uri.parse(src.path), cancelled) { log(it) }
         log("Destinazione: ${src.name} (${Uri.parse(src.path).authority})")
         val importId = repo.lib.newImport("iCloud Foto")
         var lastUpdate = 0L

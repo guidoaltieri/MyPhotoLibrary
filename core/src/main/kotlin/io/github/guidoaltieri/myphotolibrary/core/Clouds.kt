@@ -143,6 +143,7 @@ object Clouds {
     fun explain(error: String): String {
         val e = error.lowercase()
         return when {
+            "address already in use" in e -> "Un altro accesso è ancora in corso: chiudilo e riprova."
             "invalid_client" in e || "unauthorized_client" in e -> "Il servizio non riconosce l'ID client: ricontrolla ID e secret."
             "cancelled" in e || "access_denied" in e -> "Accesso annullato."
             "2fa" in e || "two-factor" in e || "two factor" in e || "8002" in e && "proton" in e -> "Serve il codice di verifica in due passaggi, oppure è scaduto: riprova con uno nuovo."

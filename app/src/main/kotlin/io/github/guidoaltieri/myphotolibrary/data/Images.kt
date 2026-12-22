@@ -30,6 +30,7 @@ object Images {
     /** [download]: se il sistema non dà la miniatura si legge il file (per le cartelle cloud vuol dire scaricarlo). */
     fun thumbnail(ctx: Context, item: Item, size: Int, download: Boolean = true): Bitmap? {
         val uri = Uri.parse(item.path)
+        if (CloudManager.isOurs(uri)) return (ctx.applicationContext as io.github.guidoaltieri.myphotolibrary.App).repo.clouds.thumbnail(item, size, download)
         try {
             if (uri.authority == MediaStore.AUTHORITY) return ctx.contentResolver.loadThumbnail(uri, Size(size, size), null)
             if (DocumentsContract.isDocumentUri(ctx, uri)) {
@@ -115,7 +116,7 @@ object Images {
     }
 
     /** Applica un orientamento EXIF (1-8) a una bitmap. */
-    private fun orient(b: Bitmap, o: Int): Bitmap {
+    fun orient(b: Bitmap, o: Int): Bitmap {
         if (o <= 1 || o > 8) return b
         val m = Matrix()
         when (o) {

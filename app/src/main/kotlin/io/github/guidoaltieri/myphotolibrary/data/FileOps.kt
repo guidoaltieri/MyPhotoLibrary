@@ -84,25 +84,11 @@ class FileOps(private val ctx: Context, private val ask: suspend (IntentSender) 
         val log = File(ctx.cacheDir, "scritture.log")
         for (it in writable) {
             try {
-                ctx.contentResolver.openFileDescriptor(Uri.parse(it.path), "rw")?.use { pfd ->
-                    val ex = ExifInterface(pfd.fileDescriptor)
-                    if (date) {
-                        val t = Fmt.dt(it.taken)
-                        val s = "%04d:%02d:%02d %02d:%02d:%02d".format(t.year, t.monthValue, t.dayOfMonth, t.hour, t.minute, t.second)
-                        ex.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, s)
-                        ex.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, s)
-                        ex.setAttribute(ExifInterface.TAG_DATETIME, s)
-                        val off = java.time.ZoneId.systemDefault().rules.getOffset(java.time.Instant.ofEpochSecond(it.taken.toLong())).id
-                            .let { o -> if (o == "Z") "+00:00" else o }
-                        ex.setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, off)
-                    }
-                    if (location) {
-                        if (it.lat != null && it.lon != null) ex.setLatLong(it.lat!!, it.lon!!)
-                        else if (clearGps) for (tag in listOf(ExifInterface.TAG_GPS_LATITUDE, ExifInterface.TAG_GPS_LATITUDE_REF,
-                                ExifInterface.TAG_GPS_LONGITUDE, ExifInterface.TAG_GPS_LONGITUDE_REF, ExifInterface.TAG_GPS_ALTITUDE,
-                                ExifInterface.TAG_GPS_ALTITUDE_REF)) ex.setAttribute(tag, null)
-                    }
-                    ex.saveAttributes()
+                val uri = Uri.parse(it.path)
+                if (CloudManager.isOurs(uri)) (ctx.applicationContext as io.github.guidoaltieri.myphotolibrary.App).repo.clouds
+                    .edit(uri) { f -> writeExif(ExifInterface(f), it, date, location, clearGps) }
+                else (ctx.contentResolver.openFileDescriptor(uri, "rw") ?: throw java.io.IOException("File non scrivibile")).use { pfd ->
+                    writeExif(ExifInterface(pfd.fileDescriptor), it, date, location, clearGps)
                 }
                 ok++
                 log.appendText("${java.time.LocalDateTime.now()}  ok  ${it.relpath}\n")
@@ -113,5 +99,25 @@ class FileOps(private val ctx: Context, private val ask: suspend (IntentSender) 
             }
         }
         return WriteResult(ok, unsupported, failed, msgs)
+    }
+
+    private fun writeExif(ex: ExifInterface, it: Item, date: Boolean, location: Boolean, clearGps: Boolean) {
+        if (date) {
+            val t = Fmt.dt(it.taken)
+            val s = "%04d:%02d:%02d %02d:%02d:%02d".format(t.year, t.monthValue, t.dayOfMonth, t.hour, t.minute, t.second)
+            ex.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL, s)
+            ex.setAttribute(ExifInterface.TAG_DATETIME_DIGITIZED, s)
+            ex.setAttribute(ExifInterface.TAG_DATETIME, s)
+            val off = java.time.ZoneId.systemDefault().rules.getOffset(java.time.Instant.ofEpochSecond(it.taken.toLong())).id
+                .let { o -> if (o == "Z") "+00:00" else o }
+            ex.setAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL, off)
+        }
+        if (location) {
+            if (it.lat != null && it.lon != null) ex.setLatLong(it.lat!!, it.lon!!)
+            else if (clearGps) for (tag in listOf(ExifInterface.TAG_GPS_LATITUDE, ExifInterface.TAG_GPS_LATITUDE_REF,
+                    ExifInterface.TAG_GPS_LONGITUDE, ExifInterface.TAG_GPS_LONGITUDE_REF, ExifInterface.TAG_GPS_ALTITUDE,
+                    ExifInterface.TAG_GPS_ALTITUDE_REF)) ex.setAttribute(tag, null)
+        }
+        ex.saveAttributes()
     }
 }

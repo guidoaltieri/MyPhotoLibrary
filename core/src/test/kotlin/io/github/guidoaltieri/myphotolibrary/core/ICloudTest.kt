@@ -179,7 +179,7 @@ class ICloudTest {
         override fun listDirs(rel: String) = files.keys.filter { rel.isEmpty() || it.startsWith("$rel/") }
             .map { it.removePrefix(if (rel.isEmpty()) "" else "$rel/") }.filter { "/" in it }.map { it.substringBefore("/") }.distinct()
         override fun listFiles(rel: String) = files.filterKeys { dirname(it) == rel }.mapKeys { basename(it.key) }.mapValues { it.value.size.toLong() }
-        override fun put(relFile: String, write: (OutputStream) -> Unit): ICloudSync.Written {
+        override fun put(relFile: String, size: Long?, write: (OutputStream) -> Unit): ICloudSync.Written {
             val out = ByteArrayOutputStream().also(write)
             files[relFile] = out.toByteArray()
             return ICloudSync.Written("content://dest/$relFile", out.size().toLong(), 1000.0)

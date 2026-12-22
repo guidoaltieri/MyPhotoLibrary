@@ -166,6 +166,11 @@ class Rclone(private val executable: String, private val config: File, private v
         }
     }
 
+    /** Interrompe un accesso in attesa del browser (che altrimenti terrebbe occupata la porta per il successivo). */
+    fun cancelLogin() {
+        if (onAuthLink != null) stop()
+    }
+
     private fun question(out: JsonObject): Question? {
         val o = out["Option"] as? JsonObject ?: return null
         val choices = (o["Examples"] as? JsonArray)?.map { it.jsonObject }?.map { it.text("Value") to it.text("Help").ifEmpty { it.text("Value") } } ?: emptyList()

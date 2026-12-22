@@ -19,6 +19,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 /** Lavoro in corso mostrato nella barra di stato dell'app. */
 data class Task(val label: String, val done: Int = 0, val total: Int = 0)
@@ -44,6 +47,7 @@ class Repo(val ctx: Context) {
     val importer = Importer(ctx, reader)
     val faces = FaceAnalyzer(ctx, lib)
     val icloud by lazy { ICloudManager(ctx, this) }
+    val clouds by lazy { CloudManager(ctx) { icloud.log(it) } }
     val updater by lazy { Updater(ctx) }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -137,6 +141,9 @@ class Repo(val ctx: Context) {
                     task.value = Task("Nomi dei luoghi")
                     resolvePlaces(lib, { settings.placeNames.value }, ::changed)
                 }
+                task.value = null
+                readCloudDetails()
+                clouds.trimThumbs()
                 if (settings.faces.value && faces.modelsReady()) analyzeFaces()
             } catch (e: Exception) {
                 // riprova alla prossima scansione
@@ -144,6 +151,32 @@ class Repo(val ctx: Context) {
                 task.value = null
             }
         }
+    }
+
+    /**
+     * Le foto di un cloud compaiono subito con una data stimata dal nome; poi, qui, si leggono data vera,
+     * luogo e fotocamera scaricando solo l'inizio di ogni file.
+     */
+    private suspend fun readCloudDetails() {
+        val ids = lib.sources().filter { it.enabled && it.provider == CloudManager.AUTHORITY }.map { it.id }
+        val todo = lib.withoutDetails(ids)
+        if (todo.isEmpty()) return
+        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        var done = 0; var failures = 0
+        for (chunk in todo.chunked(24)) {
+            val metas = kotlinx.coroutines.coroutineScope {
+                chunk.map { i -> async(Dispatchers.IO) { gate.withPermit { i to reader.read(Uri.parse(i.path), i.name, i.relpath, i.filesize ?: 0, i.mtime ?: 0.0) } } }.awaitAll()
+            }
+            // tutto illeggibile: è caduta la rete, non sono i file. Si riprova alla prossima lettura
+            failures = if (metas.all { (_, m) -> m == null || (m.width ?: 0) <= 0 }) failures + 1 else 0
+            if (failures >= 2) break
+            if (failures == 0) lib.db.transaction { metas.forEach { (i, m) -> lib.setDetails(i, m) } }
+            done += chunk.size
+            task.value = Task("Data e luogo delle foto sul cloud", done, todo.size)
+            if (done % 96 == 0) changed()
+        }
+        task.value = null
+        changed()
     }
 
     suspend fun analyzeFaces() {

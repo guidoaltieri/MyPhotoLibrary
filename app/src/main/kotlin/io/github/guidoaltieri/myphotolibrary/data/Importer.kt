@@ -6,6 +6,7 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import io.github.guidoaltieri.myphotolibrary.core.Fmt
+import io.github.guidoaltieri.myphotolibrary.core.ICloudSync
 import io.github.guidoaltieri.myphotolibrary.core.ImportTarget
 import io.github.guidoaltieri.myphotolibrary.core.MediaInfo
 import io.github.guidoaltieri.myphotolibrary.core.Planner
@@ -78,7 +79,7 @@ class Importer(private val ctx: Context, private val reader: MetaReader) {
                 if (exists) skipped++ else {
                     copied += when (target) {
                         is DeviceTarget -> target.put(f.uri, rel)
-                        is Storage.TreeTarget -> Uri.parse(target.put(rel, Storage.copyFrom(ctx, f.uri)).path)
+                        is ICloudSync.Destination -> Uri.parse(target.put(rel, f.size.takeIf { it > 0 }, Storage.copyFrom(ctx, f.uri)).path)
                         else -> throw IllegalArgumentException()
                     }
                 }

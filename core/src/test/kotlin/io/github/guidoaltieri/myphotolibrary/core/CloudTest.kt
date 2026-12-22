@@ -23,6 +23,7 @@ import kotlin.test.assertTrue
 /** Connettori dei cloud, con un rclone vero (RCLONE_BIN) contro server locali. Senza, si provano solo le definizioni. */
 class CloudTest {
     private val bin: String? = System.getenv("RCLONE_BIN")?.takeIf { File(it).canExecute() }
+    private val serveBin: String? = System.getenv("RCLONE_SERVE_BIN") ?: bin    // quello dell'app non ha i server
     private val tmp = Files.createTempDirectory("cloud").toFile()
     private val closing = mutableListOf<() -> Unit>()
 
@@ -41,7 +42,7 @@ class CloudTest {
     private fun server(protocol: String, vararg args: String): Pair<Int, File> {
         val port = freePort()
         val dir = File(tmp, "server-$protocol").apply { mkdirs() }
-        val p = ProcessBuilder(bin!!, "serve", protocol, dir.path, "--addr", "127.0.0.1:$port", "--config", File(tmp, "server.conf").path, *args)
+        val p = ProcessBuilder(serveBin!!, "serve", protocol, dir.path, "--addr", "127.0.0.1:$port", "--config", File(tmp, "server.conf").path, *args)
             .redirectErrorStream(true).redirectOutput(File(tmp, "$protocol.log")).start()
         closing += { p.destroy(); p.waitFor(5, TimeUnit.SECONDS) }
         val end = System.currentTimeMillis() + 10_000
@@ -170,6 +171,8 @@ class CloudTest {
     @Test
     fun browserLogin() {
         if (bin == null) return
+        // la porta dell'accesso è fissa: se un altro rclone la sta usando la prova non dice nulla
+        try { ServerSocket(53682, 1, InetAddress.getByName("127.0.0.1")).close() } catch (e: IOException) { println("porta 53682 occupata: prova saltata"); return }
         val port = freePort()
         val http = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", port), 0)
         var secretSeen = ""
@@ -196,7 +199,7 @@ class CloudTest {
                 thread { (URL(url).openConnection() as HttpURLConnection).apply { readTimeout = 20_000 }.inputStream.use { it.readBytes() } }
             }, noAsk)
         }
-        assertTrue(opened.startsWith("http://127.0.0.1:53682/auth?state="))
+        assertTrue(opened.startsWith("http://127.0.0.1:53682/auth?state="), logs.joinToString("\n"))
         assertTrue("code=codice-1" in secretSeen, secretSeen)
         assertTrue(logs.none { opened.substringAfter("state=") in it })
         assertEquals(emptyList(), engine().remotes())

@@ -26,8 +26,8 @@ class ICloudSync(
 
     /** Dove si scrivono i file (cartella SAF dell'app cloud scelta). */
     interface Destination : ImportTarget {
-        /** Crea [relFile] e lo riempie con [write]; restituisce il file creato. */
-        fun put(relFile: String, write: (OutputStream) -> Unit): Written
+        /** Crea [relFile] e lo riempie con [write] ([size] byte, se si sa); restituisce il file creato. */
+        fun put(relFile: String, size: Long?, write: (OutputStream) -> Unit): Written
 
         /** Il file [relFile] già presente nella destinazione, per aggiungerlo alla fototeca senza copiarlo. */
         fun existing(relFile: String): Written?
@@ -110,12 +110,12 @@ class ICloudSync(
         val (rel, exists) = planner.destination(a.filename, a.size, t)
         var copied = false
         // già presente (copiata prima, o da un'altra copia): non si riscarica, ma entra comunque in libreria
-        val w = if (!exists) dest.put(rel) { out -> photos.open(a.url).use { it.copyTo(out, 1 shl 16) } }.also { copied = true }
+        val w = if (!exists) dest.put(rel, a.size) { out -> photos.open(a.url).use { it.copyTo(out, 1 shl 16) } }.also { copied = true }
         else dest.existing(rel)
         if (w != null) addToLibrary(a, w, rel, a.filename, a.isVideo, a.width, a.height, taken, token, importId)
         if (a.liveUrl != null) {
             val (liveRel, liveExists) = planner.destination(a.liveFilename, a.liveSize ?: 0, t)
-            val lw = if (!liveExists) dest.put(liveRel) { out -> photos.open(a.liveUrl).use { it.copyTo(out, 1 shl 16) } }
+            val lw = if (!liveExists) dest.put(liveRel, a.liveSize) { out -> photos.open(a.liveUrl).use { it.copyTo(out, 1 shl 16) } }
             else dest.existing(liveRel)
             if (lw != null) addToLibrary(a, lw, liveRel, a.liveFilename, true, a.width, a.height, taken, token, importId, duration = 3.0)
         }

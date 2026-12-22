@@ -19,7 +19,9 @@ android {
         versionName = "1.0.$build"
         ndk {
             // OpenCV (riconoscimento dei volti) include librerie native: solo telefoni a 64 bit ed emulatore
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += "arm64-v8a"
+            // rclone pesa ~25 MB per architettura: quella dell'emulatore solo nelle versioni di prova
+            if (System.getenv("EMULATOR") != null) abiFilters += "x86_64"
         }
     }
 
@@ -64,6 +66,11 @@ android {
     }
 
     packaging {
+        // rclone è un programma, non una libreria: Android deve estrarlo per poterlo eseguire
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += "**/librclone.so"
+        }
         resources {
             excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/*.kotlin_module")
         }
