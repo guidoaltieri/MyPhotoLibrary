@@ -114,6 +114,8 @@ class Planner(private val target: ImportTarget, layout: String = Layouts.DEFAULT
         while (name in fs) {
             name = "$st ($n)$ext"
             n++
+            // «IMG (1).jpg» copiata in un giro precedente: non se ne crea un'altra
+            if (fs[name] == size) return (if (folder.isNotEmpty()) "$folder/$name" else name) to true
         }
         fs[name] = size
         return (if (folder.isNotEmpty()) "$folder/$name" else name) to false

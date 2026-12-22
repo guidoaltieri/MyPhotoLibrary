@@ -906,6 +906,9 @@ class Library(val db: Db) {
 
     private fun mine(prefix: String) = if (prefix.isEmpty()) "record NOT LIKE 'google:%'" else "record LIKE '$prefix%'"
 
+    /** Dove è stata copiata la foto [record], se lo è stata. */
+    fun icloudPath(record: String): String? = db.one("SELECT path FROM icloud_assets WHERE record = ?", listOf(record))?.str("path")
+
     /** L'elemento della fototeca copiato come [record], e i suoi dati corretti (senza toccare il file). */
     fun icloudItem(sourceId: Long, record: String): Long? = db.one("SELECT m.id FROM icloud_assets i JOIN media m ON m.relpath = i.path AND m.source_id = ? WHERE i.record = ?",
         listOf(sourceId, record))?.long("id")

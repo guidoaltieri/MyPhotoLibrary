@@ -108,7 +108,9 @@ class ICloudSync(
     private fun copyAsset(a: ICloudAsset, token: String, importId: Long?): Boolean {
         val taken = a.taken ?: a.addedDate ?: Library.now()
         val t = Fmt.dt(taken)
-        val (rel, exists) = planner.destination(a.filename, a.size, t)
+        // già copiata da qui: vale quel file, anche se intanto ci sono state scritte data e luogo (e pesa di più)
+        val before = lib.icloudPath(a.id)?.takeIf { dest.existing(it) != null }
+        val (rel, exists) = if (before != null) before to true else planner.destination(a.filename, a.size, t)
         var copied = false
         // già presente (copiata prima, o da un'altra copia): non si riscarica, ma entra comunque in libreria
         val w = if (!exists) dest.put(rel, a.size) { out -> photos.open(a.url).use { it.copyTo(out, 1 shl 16) } }.also { copied = true }

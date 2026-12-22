@@ -259,6 +259,31 @@ class ICloudTest {
         @Suppress("UNUSED_VARIABLE") val unused = page().first().jsonObject
     }
 
+    /** Foto diverse con lo stesso nome (allegati di Outlook): i giri successivi non ne creano altre copie. */
+    @Test
+    fun sameNameIsNotCopiedAgain() {
+        val base = ICloudPhotos.parse(page())[0].copy(liveUrl = null, filename = "Outlook.png")
+        val remote = object : ICloudSync.Remote {
+            override fun page(offset: Int) = listOf(1, 2, 3).map { base.copy(id = "O$it", size = it * 100L, url = "$it") }.drop(offset).let { ICloudSync.Page(it, it.size) }
+            override fun open(url: String) = ByteArrayInputStream(ByteArray(url.toInt() * 100))
+        }
+        val dest = MemDest()
+        fun run(lib: Library): ICloudSync.Result {
+            val src = lib.sources().firstOrNull { it.kind == "folder" } ?: lib.source(lib.addSource("folder", "Drive", "content://tree/Drive"))!!
+            return ICloudSync(lib, src, remote, dest, "{anno}/{mese}", true).run(full = true, importId = null)
+        }
+        val lib = Library(JdbcDb())
+        assertEquals(3, run(lib).copied)
+        lib.clearIcloudSynced()
+        assertEquals(0, run(lib).copied); assertEquals(0, run(Library(JdbcDb())).copied)
+        // data scritta nel file (pesa di più) e dati da riapplicare: resta lo stesso file
+        val rel = dest.files.keys.first { "(2)" in it }
+        dest.files[rel] = ByteArray(350)
+        lib.db.exec("UPDATE media SET user=',', taken_guess=1")
+        assertEquals(0, run(lib).copied)
+        assertEquals(3, dest.files.size)
+    }
+
     @Test
     fun pagesStartFromNewest() {
         // come icloudpd: startRank = foto già lette (0 = la più recente), ASCENDING; si avanza di un posto per CPLAsset
