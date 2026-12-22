@@ -238,6 +238,28 @@ fun CloudFolderScreen(remote: String, start: String) {
         value = withContext(Dispatchers.IO) { runCatching { repo.clouds.rclone.list(remote, path) } }
     }
     val dirs = listing?.getOrNull()?.filter { it.isDir }?.sortedBy { it.name.lowercase() }
+    var checking by remember { mutableStateOf(false) }
+    var same by remember { mutableStateOf<io.github.guidoaltieri.myphotolibrary.core.Source?>(null) }
+    fun add(replacing: io.github.guidoaltieri.myphotolibrary.core.Source?) {
+        val at = path
+        val name = if (at.isEmpty()) account.label else "${basename(at)} · ${account.provider.name}"
+        repo.io {
+            val id = if (replacing != null) { repo.clouds.takeOver(replacing, remote, at, name); repo.changed(); replacing.id }
+            else repo.lib.addSource("folder", name, CloudManager.tree(remote, at).toString(), CloudManager.AUTHORITY)
+            repo.scan(listOf(id))
+        }
+        repo.say(if (replacing != null) "«${replacing.name}» usa ora il collegamento diretto" else "«$name» aggiunta: le foto compaiono man mano")
+        // via la galleria dei servizi: si torna da dove si era partiti
+        nav.back()
+        if (nav.top == Screen.Clouds) nav.back()
+    }
+    same?.let { s ->
+        AlertDialog(onDismissRequest = { same = null }, title = { Text("È già in libreria") },
+            text = { Text("Questa sembra la cartella «${s.name}», collegata con l'app del servizio. Vuoi farla passare al collegamento diretto? " +
+                "Album, preferiti, date e copie da iCloud restano. Aggiungendola a parte, le foto comparirebbero due volte.") },
+            confirmButton = { TextButton(onClick = { same = null; add(s) }) { Text("Passa al diretto") } },
+            dismissButton = { TextButton(onClick = { same = null; add(null) }) { Text("Aggiungi a parte") } })
+    }
     androidx.activity.compose.BackHandler(path.isNotEmpty()) { path = dirname(path) }
     Scaffold(topBar = {
         Bar(if (path.isEmpty()) account.label else basename(path), if (path.isEmpty()) "Scegli la cartella delle foto" else "${account.label} / $path",
@@ -246,18 +268,13 @@ fun CloudFolderScreen(remote: String, start: String) {
         }
     }, bottomBar = {
         Box(Modifier.fillMaxWidth().padding(20.dp, 8.dp)) {
-            Button(enabled = listing?.isSuccess == true, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = {
-                val tree = CloudManager.tree(remote, path)
-                val name = if (path.isEmpty()) account.label else "${basename(path)} · ${account.provider.name}"
+            Button(enabled = listing?.isSuccess == true && !checking, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = {
+                checking = true
                 repo.io {
-                    val id = repo.lib.addSource("folder", name, tree.toString(), CloudManager.AUTHORITY)
-                    repo.scan(listOf(id))
+                    val found = repo.clouds.sameFolder(remote, path)
+                    withContext(Dispatchers.Main) { checking = false; if (found != null) same = found else add(null) }
                 }
-                repo.say("«$name» aggiunta: le foto compaiono man mano")
-                // via la galleria dei servizi: si torna da dove si era partiti
-                nav.back()
-                if (nav.top == Screen.Clouds) nav.back()
-            }) { Text(if (path.isEmpty()) "Usa tutto l'account" else "Usa questa cartella") }
+            }) { Text(if (checking) "Controllo…" else if (path.isEmpty()) "Usa tutto l'account" else "Usa questa cartella") }
         }
     }) { pad ->
         when {

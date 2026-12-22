@@ -180,6 +180,24 @@ class Library(val db: Db) {
     fun addSource(kind: String, name: String, path: String, provider: String = ""): Long =
         db.insert("INSERT INTO sources(kind, provider, name, fname, path) VALUES (?,?,?,?,?)", listOf(kind, provider, name, fold(name), path))
 
+    /**
+     * La cartella [id] si raggiunge ora per un'altra strada (es. prima dall'app del cloud, ora
+     * direttamente): cambiano solo gli indirizzi dei file, tutto il resto (album, date, preferiti,
+     * foto di iCloud già copiate) rimane. [uri] dà il nuovo indirizzo di un percorso relativo.
+     */
+    fun moveSource(id: Long, name: String, path: String, provider: String, uri: (String) -> String) = db.transaction {
+        val rows = db.query("SELECT id, path, relpath, live_video FROM media WHERE source_id=?", listOf(id))
+        val now = rows.associate { it.str("path")!! to uri(it.str("relpath")!!) }
+        for (r in rows) db.exec("UPDATE media SET path=?, live_video=? WHERE id=?",
+            listOf(now.getValue(r.str("path")!!), r.str("live_video")?.let { now[it] ?: it }, r["id"]))
+        db.exec("UPDATE sources SET name=?, fname=?, path=?, provider=? WHERE id=?", listOf(name, fold(name), path, provider, id))
+    }
+
+    /** Alcuni file di una sorgente (percorso relativo e dimensione), per riconoscerla altrove. */
+    fun sampleFiles(sourceId: Long, n: Int): List<Pair<String, Long>> =
+        db.query("SELECT relpath, filesize FROM media WHERE source_id=? AND deleted IS NULL AND filesize > 0 ORDER BY random() LIMIT ?", listOf(sourceId, n))
+            .map { it.str("relpath")!! to (it["filesize"] as Number).toLong() }
+
     fun removeSource(id: Long) = db.transaction {
         db.exec("DELETE FROM media WHERE source_id=?", listOf(id))
         db.exec("DELETE FROM sources WHERE id=?", listOf(id))

@@ -41,6 +41,24 @@ class CoreTest {
     }
 
     @Test
+    fun movingASourceKeepsEverything() {
+        val (lib, sid) = libraryWithPhotos()
+        val before = lib.media("library")
+        val album = lib.createAlbum("Mare")
+        lib.addToAlbum(album, before.take(3).map { it.id })
+        lib.setFavorite(listOf(before[0].id), true)
+        assertTrue(lib.sampleFiles(sid, 5).size == 5)
+        lib.moveSource(sid, "kDrive", "content://nuovo/tree", "nuovo") { "content://nuovo/$it" }
+        val after = lib.media("library")
+        assertEquals(before.map { it.id to it.taken }, after.map { it.id to it.taken })
+        assertTrue(after.all { it.path == "content://nuovo/" + it.relpath })
+        assertEquals("content://nuovo/live/IMG_9000.MOV", after.first { it.liveVideo != null }.liveVideo)
+        assertEquals(3, lib.media("album:$album").size)
+        assertEquals(1, lib.count("favorites").first)
+        assertEquals("kDrive", lib.sources().first { it.id == sid }.name)
+    }
+
+    @Test
     fun scanAndViews() {
         val (lib, sid) = libraryWithPhotos()
         val items = lib.media("library")

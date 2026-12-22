@@ -178,6 +178,28 @@ class CloudManager(private val ctx: Context, private val log: (String) -> Unit) 
         return Storage.Listing(out, failed, null)
     }
 
+    /** La sorgente che è già questa stessa cartella, collegata tramite l'app del servizio: i file a campione coincidono. */
+    fun sameFolder(remote: String, path: String): io.github.guidoaltieri.myphotolibrary.core.Source? {
+        val lib = (ctx.applicationContext as App).repo.lib
+        return lib.sources().firstOrNull { s ->
+            if (s.kind != "folder" || s.provider == AUTHORITY || !Storage.isCloud(Uri.parse(s.path))) return@firstOrNull false
+            val files = lib.sampleFiles(s.id, 6)
+            files.size >= 3 && files.count { (rel, size) ->
+                try { rclone.stat(remote, listOf(path, rel).filter { it.isNotEmpty() }.joinToString("/"))?.size == size } catch (e: IOException) { false }
+            } >= files.size - 1
+        }
+    }
+
+    /** Fa passare [s] al collegamento diretto, senza perdere niente di ciò che la fototeca ne sa. */
+    fun takeOver(s: io.github.guidoaltieri.myphotolibrary.core.Source, remote: String, path: String, name: String) {
+        val repo = (ctx.applicationContext as App).repo
+        val tree = tree(remote, path)
+        repo.icloud.stop()
+        repo.lib.moveSource(s.id, name, tree.toString(), AUTHORITY) { rel -> file(tree, remote, listOf(path, rel).filter { it.isNotEmpty() }.joinToString("/")).toString() }
+        try { ctx.contentResolver.releasePersistableUriPermission(Uri.parse(s.path), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (e: Exception) {}
+        repo.icloud.schedule()
+    }
+
     /** Un account come destinazione di importazioni e copie da iCloud: i dati passano senza file sul telefono. */
     inner class Target(private val tree: Uri, private val trace: (String) -> Unit) : ICloudSync.Destination {
         private val remote = parse(tree).first
