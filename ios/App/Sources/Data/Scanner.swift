@@ -35,7 +35,7 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
 
     // MARK: libreria Foto
 
-    private static func token() -> String { String(format: "%.0f", Fmt.now()) }
+    private nonisolated static func token() -> String { String(format: "%.0f", Fmt.now()) }
 
     nonisolated static func meta(_ a: PHAsset) -> MediaMeta {
         var m = MediaMeta(kind: a.mediaType == .video ? "video" : "photo", taken: a.creationDate?.timeIntervalSince1970)

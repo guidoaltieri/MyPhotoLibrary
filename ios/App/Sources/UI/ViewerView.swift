@@ -446,7 +446,11 @@ final class PhotoPage: UIViewController, UIScrollViewDelegate, UIGestureRecogniz
 
 @MainActor @Observable
 final class PlayerModel {
-    private(set) var ready = false, playing = false, time = 0.0, length = 0.0, failed = false
+    private(set) var ready = false
+    private(set) var playing = false
+    private(set) var time = 0.0
+    private(set) var length = 0.0
+    private(set) var failed = false
     var muted = false { didSet { player?.isMuted = muted } }
     @ObservationIgnored private var player: AVPlayer?
     @ObservationIgnored private var observer: Any?

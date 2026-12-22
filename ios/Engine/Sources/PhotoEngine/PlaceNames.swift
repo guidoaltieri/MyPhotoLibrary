@@ -147,7 +147,9 @@ public enum PlaceNames {
             }
             let c = cells!
             lock.unlock()
-            return (-1...1).flatMap { dy in (-1...1).flatMap { dx in c[Self.cell(lat + Double(dy), lon + Double(dx))] ?? [] } }.map { entry(Int($0)) }
+            var near: [Int32] = []
+            for dy in [-1.0, 0, 1] { for dx in [-1.0, 0, 1] { near += c[Self.cell(lat + dy, lon + dx)] ?? [] } }
+            return near.map { entry(Int($0)) }
         }
     }
 

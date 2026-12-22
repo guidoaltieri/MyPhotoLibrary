@@ -96,7 +96,8 @@ struct Loaded<T, Content: View>: View {
     @Environment(AppModel.self) private var model
     @State private var value: T?
 
-    init(_ key: AnyHashable = 0, _ load: @escaping (Library) -> T, @ViewBuilder content: @escaping (T) -> Content) { self.key = key; self.load = load; self.content = content }
+    init(_ key: AnyHashable, _ load: @escaping (Library) -> T, @ViewBuilder content: @escaping (T) -> Content) { self.key = key; self.load = load; self.content = content }
+    init(_ load: @escaping (Library) -> T, @ViewBuilder content: @escaping (T) -> Content) { self.init(0, load, content: content) }
 
     private struct Key: Hashable { let key: AnyHashable, version: Int }
 
