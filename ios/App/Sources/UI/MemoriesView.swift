@@ -149,6 +149,7 @@ struct SlideshowView: View {
             }
         }
         .contentShape(Rectangle()).onTapGesture { withAnimation { chrome.toggle() } }
+        .accessibilityAction(.escape) { dismiss() }
         .statusBarHidden()
         .task(id: Key(n: start, paused: paused)) {
             await show()
@@ -156,7 +157,13 @@ struct SlideshowView: View {
             try? await Task.sleep(for: .seconds(seconds))
             if !Task.isCancelled { move(1) }
         }
-        .task { try? await Task.sleep(for: .seconds(3)); withAnimation(.easeOut(duration: 0.8)) { intro = false; chrome = false } }
+        .task { try? await Task.sleep(for: .seconds(3)); withAnimation(.easeOut(duration: 0.8)) { intro = false } }
+        // i comandi spariscono dopo un po', ma non con VoiceOver o in pausa
+        .task(id: Key(n: chrome ? 1 : 0, paused: paused)) {
+            guard chrome, !paused, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.8)) { chrome = false } }
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }

@@ -25,6 +25,7 @@ struct SourcesView: View {
                 Section("Aggiungi") {
                     Button { pick = true } label: { Label("Cartella dell'iPhone o di File…", systemImage: "folder.badge.plus") }
                     NavigationLink(value: Route.addCloud) { Label("Collega un cloud…", systemImage: "cloud") }
+                    NavigationLink(value: Route.google) { Label("Google Foto", systemImage: "g.circle") }
                 }.cardRow()
                 if !remotes.isEmpty || remotesError != nil {
                     Section {
@@ -53,7 +54,7 @@ struct SourcesView: View {
             }
         }
         .confirmationDialog("Togliere «\(remove?.name ?? "")» dalla fototeca? I file non vengono eliminati; si perdono però le modifiche fatte qui alle sue foto.", isPresented: $asking, titleVisibility: .visible) {
-            Button("Togli", role: .destructive) { if let s = remove { Scanner.shared.stop(s.id); Folders.forget(s.id); model.write { $0.removeSource(s.id) } } }
+            Button("Togli", role: .destructive) { if let s = remove { Scanner.shared.stop(s.id); Folders.forget(s.id); if s.kind == "cloud" { GooglePhotos.shared.forget { $0 == s.path || $0.hasPrefix(s.path.hasSuffix(":") ? s.path : s.path + "/") } }; model.write { $0.removeSource(s.id) } } }
         }
         .sheet(item: $choose) { r in SheetPage(title: "Scegli la cartella") { RemoteBrowser(root: r.name + ":", action: "Usa questa cartella") { full in choose = nil; addCloudSource(full) } } }
     }
@@ -98,6 +99,7 @@ struct SourcesView: View {
         Task {
             for s in await model.read({ $0.sources() }) where s.path.hasPrefix(r + ":") { Scanner.shared.stop(s.id); await model.read { $0.removeSource(s.id) } }
             do { try await Cloud.run { _ = try Cloud.call("config/delete", ["name": r]) } } catch { model.say(error.localizedDescription) }
+            GooglePhotos.shared.forget { $0.hasPrefix(r + ":") }
             if Copier.shared.root.hasPrefix(r + ":") { Copier.shared.pause(); Copier.shared.root = "" }
             model.changed(now: true)
         }
@@ -135,7 +137,7 @@ struct AddCloudView: View {
         List(Clouds.all.filter { text.isEmpty || $0.name.localizedCaseInsensitiveContains(text) }) { p in
             NavigationLink { ConnectView(provider: p) } label: { HStack(spacing: 12) { CloudIcon(p); Text(p.name) } }.cardRow()
         }
-        .searchable(text: $text, prompt: "Cerca un servizio")
+        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Cerca un servizio")
         .page().navigationTitle("Collega un cloud").navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -276,10 +278,13 @@ struct ConnectView: View {
 struct RemoteBrowser: View {
     let root: String, action: String
     var hint: String?
+    /// si sceglie la cartella degli archivi di Takeout
+    var archives = false
     let done: (String) -> Void
     @State private var path = ""
     @State private var dirs: [RemoteEntry]?
     @State private var photos = 0
+    @State private var zips = 0
     @State private var error: String?
     @State private var ask = false
     @State private var reload = 0
@@ -293,7 +298,7 @@ struct RemoteBrowser: View {
                     ForEach(dirs) { d in Button { path = d.path } label: { HStack { Label(d.name, systemImage: "folder"); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary) } }.foregroundStyle(.primary) }
                     if dirs.isEmpty { Text("Nessuna sottocartella").foregroundStyle(.secondary) }
                 } else { ProgressView().frame(maxWidth: .infinity) }
-            } header: { Text(RemoteRoot.label(Remote.join(root, path))).textCase(nil) } footer: { if photos > 0 { Text("\(Fmt.count(photos, "foto o video", "foto e video")) in questa cartella, più quelli delle sottocartelle.") } }.cardRow()
+            } header: { Text(RemoteRoot.label(Remote.join(root, path))).textCase(nil) } footer: { if archives { Text(zips > 0 ? "\(zips) archivi .zip qui" : "Nessun archivio .zip qui (puoi sceglierla anche prima che arrivino)") } else if photos > 0 { Text("\(Fmt.count(photos, "foto o video", "foto e video")) in questa cartella, più quelli delle sottocartelle.") } }.cardRow()
         }
         .page()
         .safeAreaInset(edge: .bottom) { Button { done(Remote.join(root, path)) } label: { Text(action).bold().frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.borderedProminent).padding(14).background(.bar) }
@@ -309,6 +314,7 @@ struct RemoteBrowser: View {
                 let l = try await Cloud.run { try Cloud.list(root, p) }
                 guard !Task.isCancelled else { return }
                 photos = l.filter { !$0.isDir && MediaInfo.isMedia($0.name) }.count
+                zips = l.filter { !$0.isDir && $0.name.lowercased().hasSuffix(".zip") }.count
                 dirs = l.filter(\.isDir).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
         }

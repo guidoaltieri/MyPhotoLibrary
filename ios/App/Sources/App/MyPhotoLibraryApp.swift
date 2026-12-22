@@ -6,7 +6,7 @@ struct MyPhotoLibraryApp: App {
     @State private var model = AppModel.shared
     @Environment(\.scenePhase) private var phase
 
-    init() { Copier.registerBackgroundTask() }
+    init() { TestHooks.settings(); Copier.registerBackgroundTask() }
 
     var body: some Scene {
         WindowGroup {

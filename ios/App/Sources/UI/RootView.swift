@@ -4,7 +4,7 @@ import SwiftUI
 
 enum Route: Hashable {
     case grid(view: String, title: String), day(ids: [Int64], title: String, subtitle: String), albums(Int64?, String), album(Int64), memory(Memory)
-    case places, duplicates, imports, suggestions, sources, addCloud, copy, about
+    case places, duplicates, imports, suggestions, sources, addCloud, copy, google, about
 }
 
 enum Tab: String, CaseIterable, Identifiable {
@@ -96,6 +96,7 @@ struct SidebarView: View {
                         NavigationLink(value: Place.route(.imports)) { Label("Importazioni", systemImage: "square.and.arrow.down") }
                         NavigationLink(value: Place.route(.sources)) { Label("Sorgenti", systemImage: "externaldrive") }
                         NavigationLink(value: Place.route(.copy)) { Label("Copia su un cloud", systemImage: "icloud.and.arrow.up") }
+                        NavigationLink(value: Place.route(.google)) { Label("Google Foto", systemImage: "g.circle") }
                         row("hidden", "Nascosti", "eye.slash", counts)
                         row("deleted", "Eliminati di recente", "trash", counts)
                     }
@@ -138,6 +139,7 @@ struct RouteView: View {
         case .sources: SourcesView()
         case .addCloud: AddCloudView()
         case .copy: CopyView()
+        case .google: GooglePhotosView()
         case .about: AboutView()
         }
     }

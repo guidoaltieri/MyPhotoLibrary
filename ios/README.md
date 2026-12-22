@@ -38,6 +38,7 @@ sull'App Store.
 | **Editor** | Non distruttivo: regolazioni, filtri, ritaglio, raddrizza, taglio dei video |
 | **Suggerimenti** | Date e luoghi ricavati dai nomi di cartelle e file |
 | **Copia su un cloud** | Gli originali della libreria Foto in una cartella di un cloud, per data, senza doppi, riprendibile |
+| **Google Foto → cloud** | Gli archivi di Google Takeout, letti a pezzi dove sono, in una cartella di un cloud con date, luoghi e didascalie |
 | **Temi** | Sistema, chiaro, scuro, nero puro |
 
 ### Differenze rispetto ad Android
@@ -49,6 +50,21 @@ sull'App Store.
 - iOS sospende le app poco dopo che si esce: la copia procede con l'app aperta e, quando iOS lo concede, di notte con
   l'iPhone in carica.
 - Gli aggiornamenti non arrivano da soli.
+
+- I duplicati con il nome numerato e date diverse non si riconoscono ancora, e le foto senza data prendono quella del file
+  e non della cartella anno/mese (la propone *Suggerimenti*).
+
+### Google Foto → cloud
+
+**Raccolte → Google Foto**. Dal 31 marzo 2025 Google non lascia più leggere alle app tutta la fototeca: l'unica via completa
+è **Google Takeout**, che può salvarla da sola su Drive, Dropbox, OneDrive o Box ogni due mesi.
+
+1. **Takeout**: seleziona solo Google Foto, destinazione il cloud, tipo di file **.zip**.
+2. **Archivi**: collega quel cloud all'app e scegli la cartella `Takeout` (o una cartella dell'iPhone).
+3. **Destinazione**: una cartella di un cloud collegato; diventa una sorgente della fototeca.
+
+Gli archivi non si scaricano interi: l'app ne chiede solo l'indice e le foto da copiare, una alla volta. La copia riprende da
+dove era arrivata, non fa doppioni e si alterna con quella della libreria Foto (una per volta).
 
 ### Accesso ai cloud
 

@@ -21,9 +21,6 @@ struct SearchView: View {
             .autocorrectionDisabled().textInputAutocapitalization(.never)
             .onSubmit(of: .search) { remember(text) }
             .task(id: text) { if !text.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }; if !Task.isCancelled { query = text.trimmingCharacters(in: .whitespaces) } }
-            .toolbar {
-                if !query.isEmpty, (try? Search.compile(query)) != nil { ToolbarItem(placement: .topBarTrailing) { Button("Salva come album smart", systemImage: "rectangle.stack.badge.plus") { model.sheet = .smartAlbum(nil, query) } } }
-            }
     }
 
     @ViewBuilder private var content: some View {
@@ -95,7 +92,14 @@ private struct SearchResults: View {
             if items.isEmpty { ContentUnavailableView.search(text: query) } else {
                 PhotoGrid(items: items, selection: $none, columns: $columns, onOpen: { onOpen(); model.open(items.map(\.id), at: $0) }, menu: { photoMenu($0, view: "library") })
                     .ignoresSafeArea(edges: [.horizontal, .bottom])
-                    .safeAreaInset(edge: .top, spacing: 0) { Text(Fmt.items(items.lazy.filter { !$0.isVideo }.count, items.lazy.filter(\.isVideo).count)).font(.footnote).foregroundStyle(.secondary).padding(.vertical, 7).frame(maxWidth: .infinity).background(.bar) }
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        // qui e non nella barra: mentre si cerca iOS nasconde i pulsanti in alto
+                        HStack {
+                            Text(Fmt.items(items.lazy.filter { !$0.isVideo }.count, items.lazy.filter(\.isVideo).count)).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Salva come album smart", systemImage: "rectangle.stack.badge.plus") { model.sheet = .smartAlbum(nil, query) }
+                        }.font(.footnote).padding(.horizontal, 16).padding(.vertical, 7).background(.bar)
+                    }
             }
         }
     }

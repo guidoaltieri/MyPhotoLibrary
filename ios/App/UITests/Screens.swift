@@ -16,8 +16,7 @@ final class Screens: UICase {
             if !n.isEmpty { shot("\(t)-\(n)", wait: 2) }
         }
         Thread.sleep(forTimeInterval: 1)
-        photo().tap()
-        need(app.buttons["Chiudi"])
+        openPhoto()
         shot("\(t)-05-visore", wait: 2)
         app.buttons["Informazioni"].tap()
         need(app.navigationBars["Informazioni"])
@@ -42,7 +41,7 @@ final class Screens: UICase {
         if t == "light" {
             app.buttons["Riproduci il ricordo"].tap()
             shot("\(t)-09b-presentazione", wait: 1.8)
-            if !app.buttons["Chiudi"].exists { app.tap() }
+            for _ in 0..<4 where !app.buttons["Chiudi"].waitForExistence(timeout: 1) { app.tap() }
             need(app.buttons["Chiudi"]).tap()
         }
         app.tabBars.buttons["Raccolte"].tap()
@@ -78,8 +77,7 @@ final class Screens: UICase {
         launch(t)
         need(cells.firstMatch, 40)
         shot("\(t)-01-libreria", wait: 3)
-        photo().tap()
-        need(app.buttons["Chiudi"])
+        openPhoto()
         shot("\(t)-02-visore", wait: 2)
         app.buttons["Chiudi"].tap()
         XCUIDevice.shared.orientation = .landscapeLeft

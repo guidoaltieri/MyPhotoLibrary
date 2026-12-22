@@ -4,10 +4,17 @@ import SwiftUI
 /// Schema delle cartelle per copie e importazioni.
 struct LayoutPicker: View {
     let label: String
-    @AppStorage("import_layout") private var layout = Layouts.standard
-    @AppStorage("import_use_existing") private var existing = true
+    @AppStorage private var layout: String
+    @AppStorage private var existing: Bool
     @State private var custom = false
     @State private var text = ""
+
+    /// `keys`: le importazioni e la copia di iCloud usano lo stesso schema, Google Foto il suo.
+    init(label: String, keys: String = "import") {
+        self.label = label
+        _layout = AppStorage(wrappedValue: Layouts.standard, "\(keys)_layout")
+        _existing = AppStorage(wrappedValue: true, "\(keys)_use_existing")
+    }
 
     var body: some View {
         Section {

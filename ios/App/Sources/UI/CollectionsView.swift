@@ -47,6 +47,7 @@ struct CollectionsView: View {
                         Line(title: "Importazioni", symbol: "square.and.arrow.down", route: .imports)
                         Line(title: "Sorgenti e cloud", symbol: "externaldrive", route: .sources)
                         Line(title: "Copia su un cloud", symbol: "icloud.and.arrow.up", route: .copy)
+                        Line(title: "Google Foto", symbol: "g.circle", route: .google)
                         Line(title: "Nascosti", symbol: "eye.slash", route: .grid(view: "hidden", title: "Nascosti"))
                         Line(title: "Eliminati di recente", symbol: "trash", count: d.counts["deleted"], route: .grid(view: "deleted", title: "Eliminati di recente"), last: true)
                     }

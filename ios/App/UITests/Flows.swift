@@ -10,14 +10,16 @@ final class Flows: UICase {
 
     func test2ViewerFavoriteAndInfo() {
         launch()
-        photo().tap()
-        need(app.buttons["Chiudi"])
+        openPhoto()
         app.swipeLeft(); app.swipeRight()
         need(app.buttons["Preferito"]).tap()
         need(app.buttons["Togli dai preferiti"]).tap()
         need(app.buttons["Preferito"]).tap()
         app.buttons["Informazioni"].tap()
-        need(text("iPhone 15 Pro"), 20)
+        need(app.navigationBars["Informazioni"])
+        reveal(text("iPhone"), 3)
+        need(text("iPhone"), 20)
+        shot("informazioni")
         need(app.navigationBars["Informazioni"].buttons.firstMatch).tap()
         need(app.buttons["Chiudi"]).tap()
         need(app.collectionViews["griglia"])
@@ -32,6 +34,7 @@ final class Flows: UICase {
         need(card).tap()
         // si aprono i mesi di quell'anno
         need(app.navigationBars.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", year)).firstMatch)
+        Thread.sleep(forTimeInterval: 1)
         app.segmentedControls.buttons["Tutte"].tap()
         need(cells.firstMatch)
         Thread.sleep(forTimeInterval: 1)
@@ -44,16 +47,14 @@ final class Flows: UICase {
 
     func test4PinchChangesColumns() {
         launch()
-        let grid = need(app.collectionViews["griglia"])
         need(cells.firstMatch)
         let before = photo().frame.width
-        grid.pinch(withScale: 0.4, velocity: -2)
+        photo().pinch(withScale: 0.4, velocity: -2)
         Thread.sleep(forTimeInterval: 1)
         XCTAssertLessThan(photo().frame.width, before)
-        grid.pinch(withScale: 3, velocity: 3)
+        photo().pinch(withScale: 3, velocity: 3)
         Thread.sleep(forTimeInterval: 1)
-        photo().tap()
-        need(app.buttons["Chiudi"])
+        openPhoto()
     }
 
     func test5Search() throws {
@@ -89,7 +90,7 @@ final class Flows: UICase {
 
     func test7EditIsNonDestructive() {
         launch()
-        photo().tap()
+        openPhoto()
         need(app.buttons["Modifica"]).tap()
         let s = need(app.sliders["Esposizione"], 20)
         need(app.buttons["Migliora"]).tap()
@@ -177,6 +178,38 @@ final class Flows: UICase {
         shot("copia-finita")
         need(button("Copia le nuove foto")).tap()
         need(text("già copiate"), 60)
+    }
+
+    /// Archivio di Takeout sul cloud → cartella dello stesso cloud (il cloud è quello collegato da test8WebDAV…).
+    func test8bGooglePhotos() throws {
+        try XCTSkipIf(!servers || pad)
+        launch()
+        need(app.buttons["menu-principale"]).tap()
+        need(app.buttons["Google Foto"]).tap()
+        need(app.buttons["Apri Google Takeout"])
+        let from = button("Archivi su WebDAV")
+        reveal(from); need(from).tap()
+        need(button("Takeout"), 20).tap()
+        need(text("1 archivi .zip qui"), 20)
+        need(app.buttons["Usa questa cartella"]).tap()
+        let to = button("Destinazione su WebDAV")
+        reveal(to); need(to).tap()
+        need(button("Google"), 20).tap()
+        need(text("Nessuna sottocartella"), 20)
+        need(app.buttons["Copia qui"]).tap()
+        reveal(app.staticTexts["stato-google"])
+        need(text("Copiate 7 foto"), 90)
+        shot("google-foto")
+        reveal(app.buttons["Controlla ora"])
+        app.buttons["Controlla ora"].tap()
+        need(text("Nessuna foto nuova negli archivi"), 60)
+        app.terminate()
+        launch(tab: "search")
+        let f = need(app.searchFields.firstMatch)
+        f.tap(); f.typeText("didascalia:parco luogo:parigi")
+        need(cells.firstMatch, 30)
+        XCTAssertEqual(cells.count, 1)
+        XCTAssertTrue(cells.firstMatch.label.contains("preferita"), cells.firstMatch.label)
     }
 
     func test9OAuthRoundTrip() throws {

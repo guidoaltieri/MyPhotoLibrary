@@ -8,15 +8,18 @@ class UICase: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     func launch(_ theme: String = "light", tab: String = "library", level: String = "all", reset: Bool = false, extra: [String] = []) {
-        app.launchArguments = ["-uitest", "-AppleLanguages", "(it)", "-AppleLocale", "it_IT", "-theme", theme, "-tab", tab, "-library_level", level, "-columns", pad ? "5" : "3"] + (reset ? ["-reset"] : []) + extra
+        app.launchArguments = ["-uitest", "-AppleLanguages", "(it)", "-AppleLocale", "it_IT", "-prova.theme", theme, "-prova.tab", tab, "-prova.library_level", level, "-prova.columns", pad ? "5" : "3"] + (reset ? ["-reset"] : []) + extra
         app.launch()
-        allowPhotos()
+        allowPhotos(3)
+        // se iOS non ha ancora chiesto il permesso, l'app lo spiega e lo chiede con un pulsante
+        let ask = app.buttons["Consenti l'accesso"]
+        if ask.waitForExistence(timeout: 2) { shot("primo-avvio"); ask.tap(); allowPhotos(15) }
     }
 
     /// Al primo avvio iOS chiede il permesso alle foto: si concede come farebbe una persona.
-    private func allowPhotos() {
+    private func allowPhotos(_ t: Double) {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), alert = board.alerts.firstMatch
-        guard alert.waitForExistence(timeout: 3) else { return }
+        guard alert.waitForExistence(timeout: t) else { return }
         print("AVVISO \(alert.label): \(alert.buttons.allElementsBoundByIndex.map(\.label))")
         shot("permesso-foto", wait: 0.3)
         let full = alert.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'completo' OR label CONTAINS[c] 'full' OR label CONTAINS[c] 'tutte'")).firstMatch
@@ -25,7 +28,8 @@ class UICase: XCTestCase {
 
     /// L'albero degli elementi nel registro della compilazione, per capire cosa c'era sullo schermo.
     func dumpTree() {
-        for l in app.debugDescription.split(separator: "\n").prefix(110) where !l.contains("foto-") && !l.contains("scorrimento") && l.contains("label:") || l.contains("identifier:") || l.contains("Alert") {
+        let all = app.debugDescription.split(separator: "\n").filter { !$0.contains("foto-") && !$0.contains("scorrimento") && !$0.contains("Dimming") && !$0.contains("Image,") && ($0.contains("label:") || $0.contains("identifier:")) }
+        for l in all.count > 110 ? Array(all.prefix(35) + all.suffix(75)) : all {
             print("ALBERO " + l.replacingOccurrences(of: #"0x[0-9a-f]+, "#, with: "", options: .regularExpression).prefix(190))
         }
     }
@@ -57,6 +61,12 @@ class UICase: XCTestCase {
         need(cells.firstMatch)
         let c = cells.allElementsBoundByIndex.filter(\.isHittable)
         return c[c.count / 2]
+    }
+
+    /// Apre una foto (la griglia può muoversi mentre arrivano altre foto: si riprova).
+    func openPhoto() {
+        for _ in 0..<3 { photo().tap(); if app.buttons["Chiudi"].waitForExistence(timeout: 6) { return } }
+        need(app.buttons["Chiudi"], 1)
     }
 
     func reveal(_ e: XCUIElement, _ times: Int = 8) { for _ in 0..<times where !(e.exists && e.isHittable) { app.swipeUp(velocity: .slow) } }

@@ -3,6 +3,18 @@ import PhotoEngine
 
 /// Agganci per i test automatici dell'interfaccia: esistono solo nelle versioni di sviluppo.
 enum TestHooks {
+    /// «-prova.theme dark» diventa un'impostazione vera: passata come «-theme dark» coprirebbe le modifiche fatte nell'app.
+    static func settings() {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard a.contains("-uitest") else { return }
+        for (k, v) in zip(a, a.dropFirst()) where k.hasPrefix("-prova.") {
+            let key = String(k.dropFirst(7))
+            if let n = Int(v) { UserDefaults.standard.set(n, forKey: key) } else { UserDefaults.standard.set(v, forKey: key) }
+        }
+        #endif
+    }
+
     @MainActor static func prepare(_ m: AppModel) {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments

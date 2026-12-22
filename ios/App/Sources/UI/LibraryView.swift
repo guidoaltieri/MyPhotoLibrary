@@ -80,6 +80,7 @@ struct LibraryView: View {
             Button("Importa…", systemImage: "square.and.arrow.down") { model.sheet = .importFiles }
             NavigationLink(value: Route.sources) { Label("Sorgenti e cloud", systemImage: "externaldrive") }
             NavigationLink(value: Route.copy) { Label("Copia su un cloud", systemImage: "icloud.and.arrow.up") }
+            NavigationLink(value: Route.google) { Label("Google Foto", systemImage: "g.circle") }
             Divider()
             Button("Impostazioni", systemImage: "gearshape") { model.sheet = .settings }
         }
@@ -164,12 +165,13 @@ private struct GroupList: View {
         ScrollView {
             LazyVStack(spacing: level == .days ? 26 : 14) {
                 ForEach(groups) { g in
-                    if level == .days { DayCard(group: g) } else { GroupCard(group: g, big: level == .years) { onOpen(g) } }
+                    // i margini stanno nelle schede: con lo scorrimento agganciato, attorno alla colonna la sposterebbero di lato
+                    Group { if level == .days { DayCard(group: g) } else { GroupCard(group: g, big: level == .years) { onOpen(g) }.padding(.horizontal, 14) } }
+                        .frame(maxWidth: 820).frame(maxWidth: .infinity)
                 }
             }
             .scrollTargetLayout()
-            .padding(.horizontal, level == .days ? 0 : 14).padding(.top, 10)
-            .frame(maxWidth: 820).frame(maxWidth: .infinity)
+            .padding(.top, 10)
         }
         .scrollPosition(id: $position, anchor: .top)
         .contentMargins(.bottom, 64, for: .scrollContent)

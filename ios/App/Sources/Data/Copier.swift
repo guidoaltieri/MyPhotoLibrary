@@ -40,7 +40,12 @@ final class Copier {
 
     func start() { active = true; run() }
 
-    func pause() { active = false; cancel.on = true; state = .idle }
+    func pause() { active = false; pending = false; cancel.on = true; state = .idle }
+
+    var busy: Bool { task != nil }
+    @ObservationIgnored private var pending = false
+    /// Finita la copia di Google Foto tocca a questa, se aspettava.
+    func turn() { if pending { pending = false; resumeIfNeeded() } }
 
     func resumeIfNeeded() { if active, task == nil, !root.isEmpty { run() } }
 
@@ -50,6 +55,9 @@ final class Copier {
         guard access == .authorized || access == .limited else { state = .failed("Serve l'accesso alla libreria Foto."); return }
         guard NetworkState.shared.online else { state = .waiting("In attesa della connessione"); return }
         guard NetworkState.shared.allowsBulk else { state = .waiting("In attesa del Wi-Fi"); return }
+        // una copia alla volta tra iCloud e Google
+        guard !GooglePhotos.shared.running else { pending = true; state = .waiting("In attesa che finisca la copia di Google Foto"); return }
+        pending = false
         state = .running
         messages = []
         progress = CopyProgress()
@@ -84,6 +92,7 @@ final class Copier {
             if case .done = state { Self.rescan(root) }
             // «Metti in pausa» e subito dopo «Copia»: si riparte appena si è fermata quella di prima
             else if flag.on, active, UIApplication.shared.applicationState == .active { run() }
+            GooglePhotos.shared.turn()
         }
     }
 
@@ -103,7 +112,7 @@ final class Copier {
     // MARK: background
 
     func enterBackground() {
-        if active, !root.isEmpty { Self.schedule() }
+        if active && !root.isEmpty || GooglePhotos.shared.enabled { Self.schedule() }
         guard task != nil else { return }
         background = UIApplication.shared.beginBackgroundTask(withName: "copia") { [weak self] in
             self?.cancel.on = true   // il tempo è finito: ci si ferma dopo il file in corso
@@ -117,10 +126,12 @@ final class Copier {
 
     nonisolated static func registerBackgroundTask() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskID, using: .main) { t in
-            t.expirationHandler = { Task { @MainActor in shared.cancel.on = true } }
+            t.expirationHandler = { Task { @MainActor in shared.cancel.on = true; GooglePhotos.shared.suspend() } }
             Task { @MainActor in
                 shared.resumeIfNeeded()
                 await shared.task?.value
+                GooglePhotos.shared.check()
+                await GooglePhotos.shared.task?.value
                 schedule()
                 t.setTaskCompleted(success: true)
             }

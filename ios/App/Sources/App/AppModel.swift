@@ -84,17 +84,19 @@ final class AppModel {
         ready = true
         await Scanner.shared.start()
         Copier.shared.resumeIfNeeded()
+        GooglePhotos.shared.check()
     }
 
     func becameActive() {
         guard ready else { return }
         photoAccess = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-        Task { await Scanner.shared.scanDevice(); Copier.shared.resumeIfNeeded() }
+        Task { await Scanner.shared.scanDevice(); Copier.shared.resumeIfNeeded(); GooglePhotos.shared.check() }
     }
 
     func wentToBackground() {
         hiddenUnlocked = false
         Copier.shared.enterBackground()
+        GooglePhotos.shared.enterBackground()
     }
 
     func requestAccess() {

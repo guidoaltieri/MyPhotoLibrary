@@ -67,6 +67,19 @@ final class CopyTests: XCTestCase {
         XCTAssertEqual(r.progress.copied, 1); XCTAssertEqual(d.files.count, 14)
     }
 
+    /// iCloud che non risponde: ci si ferma dopo pochi errori, niente si segna come copiato, e alla ripresa c'è tutto.
+    func testICloudOfflineThenResume() async throws {
+        let lib = Library(try Database(path: ":memory:")), s = Source(30), d = Dest()
+        for i in 0..<20 { d.fail.insert("A\(i)") }
+        do { _ = try await engine(lib, s, d).run(full: true); XCTFail("doveva fermarsi") } catch { XCTAssertTrue("\(error)".contains("8 errori di seguito"), "\(error)") }
+        XCTAssertEqual(d.files.count, 10); XCTAssertEqual(lib.copiedCount("kdrive:Foto|"), 10)
+        d.fail = []
+        // una foto eliminata nel frattempo non blocca le altre
+        s.assets["A7"] = nil
+        let r = try await engine(lib, s, d).run(full: true)
+        XCTAssertTrue(r.complete); XCTAssertEqual(r.progress.copied, 19); XCTAssertEqual(d.files.count, 29)
+    }
+
     func testDestinationErrorStops() async throws {
         let lib = Library(try Database(path: ":memory:")), s = Source(5), d = Dest()
         d.dead = true
