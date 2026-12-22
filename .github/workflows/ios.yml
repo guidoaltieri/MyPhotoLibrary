@@ -108,8 +108,6 @@ jobs:
           }
           esito=0
           prova UITests || esito=1
-          # l'app con dentro i test è un'altra per iOS: il permesso va dato di nuovo
-          xcrun simctl privacy "$IPHONE" grant photos io.github.guidoaltieri.myphotolibrary
           prova AppTests || esito=1
           exit $esito
       - name: Controlla i file copiati sul cloud

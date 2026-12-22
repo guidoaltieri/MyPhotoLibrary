@@ -13,7 +13,7 @@ class UICase: XCTestCase {
         allowPhotos(3)
         // se iOS non ha ancora chiesto il permesso, l'app lo spiega e lo chiede con un pulsante
         let ask = app.buttons["Consenti l'accesso"]
-        if ask.waitForExistence(timeout: 2) { shot("primo-avvio"); ask.tap(); allowPhotos(15) }
+        if ask.waitForExistence(timeout: 2) { shot("primo-avvio"); ask.tap(); allowPhotos(30) }
     }
 
     /// Al primo avvio iOS chiede il permesso alle foto: si concede come farebbe una persona.
