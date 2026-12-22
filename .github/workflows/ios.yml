@@ -31,7 +31,7 @@ jobs:
   app:
     name: App (simulatore e .ipa)
     needs: motore
-    runs-on: macos-26
+    runs-on: macos-15      # i macos-26 spesso non si liberano; Xcode 26 c'è anche qui
     timeout-minutes: 90
     env:
       FOTO: /tmp/foto-di-prova
@@ -42,7 +42,10 @@ jobs:
       - name: Versioni
         run: |
           mkdir -p "$SCHERMATE" /tmp/log
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+          [ -z "$x" ] || sudo xcode-select -s "$x"
           xcodebuild -version
+          xcrun simctl list runtimes
           brew list xcodegen >/dev/null 2>&1 || brew install --quiet xcodegen
       - uses: actions/cache/restore@v4
         id: rclone
