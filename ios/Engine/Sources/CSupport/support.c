@@ -32,5 +32,8 @@ unsigned char *mpl_gunzip(const unsigned char *src, size_t n, size_t *out_n) {
     return out;
 }
 
+int mpl_inflate_init(z_stream *z) { return inflateInit2(z, -15); }
+int mpl_deflate_init(z_stream *z) { return deflateInit2(z, 6, Z_DEFLATED, -15, 8, Z_DEFAULT_STRATEGY); }
+
 int mpl_bind_text(sqlite3_stmt *st, int i, const char *s, int n) { return sqlite3_bind_text(st, i, s, n, SQLITE_TRANSIENT); }
 int mpl_bind_blob(sqlite3_stmt *st, int i, const void *p, int n) { return sqlite3_bind_blob(st, i, p, n, SQLITE_TRANSIENT); }

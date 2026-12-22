@@ -481,9 +481,9 @@ public final class Library: @unchecked Sendable {
     }
 
     /// Inserisce o aggiorna un file letto dalla scansione. I campi modificati dall'utente
-    /// (data, posizione, didascalia…) non vengono sovrascritti.
+    /// (data, posizione, didascalia…) non vengono sovrascritti. `merge`: i dati che `m` non ha restano quelli già in libreria.
     @discardableResult
-    public func upsert(source: Int64, path: String, name: String, relpath: String, _ m: MediaMeta, token: String, importId: Int64? = nil) -> Int64 {
+    public func upsert(source: Int64, path: String, name: String, relpath: String, _ m: MediaMeta, token: String, importId: Int64? = nil, merge: Bool = false) -> Int64 {
         let cols = m.columns
         let ext = fileExtension(name)
         let keywords = JSON.array(m.keywords)
@@ -500,9 +500,12 @@ public final class Library: @unchecked Sendable {
         let user = existing.str("user") ?? ","
         var sets = ["source_id=?", "name=?", "relpath=?", "ext=?", "scan_seen=?", "dhash=NULL", "faces_done=0"]
         var args: [SQLArg] = [source, name, relpath, ext, token]
-        for (c, v) in cols where !(Self.userColumns.contains(c) && user.contains(",\(c),")) { sets.append("\(c)=?"); args.append(v) }
+        for (c, v) in cols where !(Self.userColumns.contains(c) && user.contains(",\(c),")) {
+            if merge, v == .null || v == .text("") || v == .text("[]") || v == .text("{}") { continue }
+            sets.append("\(c)=?"); args.append(v)
+        }
         // un luogo letto dal file che cambia posizione perde il vecchio nome
-        if !user.contains(",lat,") { sets.append("place = CASE WHEN lat IS ? AND lon IS ? THEN place ELSE NULL END"); args += [m.lat, m.lon] as [SQLArg] }
+        if !user.contains(",lat,"), !merge || m.lat != nil { sets.append("place = CASE WHEN lat IS ? AND lon IS ? THEN place ELSE NULL END"); args += [m.lat, m.lon] as [SQLArg] }
         args.append(id)
         db.exec("UPDATE media SET \(sets.joined(separator: ", ")) WHERE id=?", args)
         refold([id])
@@ -608,6 +611,33 @@ public final class Library: @unchecked Sendable {
         db.scalar("SELECT COUNT(*) FROM icloud_assets WHERE substr(record, 1, ?) = ? AND record NOT LIKE '%#live'", [prefix.count, prefix])
     }
     public func forgetCopied(_ prefix: String) { db.exec("DELETE FROM icloud_assets WHERE substr(record, 1, ?) = ?", [prefix.count, prefix]) }
+
+    // MARK: Google Foto («google:» nella stessa tabella delle copie)
+
+    /// La data (e il luogo e la didascalia, se ci sono) arrivano da Google: una nuova lettura del file non li sovrascrive.
+    func keepRemoteMeta(_ id: Int64, location: Bool, caption: Bool) {
+        userMark([id], "taken", "taken_guess")
+        if location { userMark([id], "lat", "lon") }
+        if caption { userMark([id], "caption") }
+    }
+
+    /// Già copiata, ma in libreria con una data solo stimata: i dati di Google vanno aggiunti.
+    func needsRemoteMeta(source: Int64, _ record: String) -> Bool {
+        db.one("SELECT 1 x FROM icloud_assets i JOIN media m ON m.relpath = i.path AND m.source_id = ? WHERE i.record = ? AND m.taken_guess = 1 AND instr(m.user, ',taken,') = 0", [source, record]) != nil
+    }
+
+    func applyRemoteMeta(source: Int64, _ record: String, taken: Double, lat: Double?, lon: Double?, caption: String?, favorite: Bool) {
+        guard let id = db.one("SELECT m.id FROM icloud_assets i JOIN media m ON m.relpath = i.path AND m.source_id = ? WHERE i.record = ?", [source, record])?.int64("id") else { return }
+        db.exec("UPDATE media SET taken=?, taken_guess=0, lat=COALESCE(?, lat), lon=COALESCE(?, lon), caption=COALESCE(?, caption) WHERE id=?", [taken, lat, lon, caption, id])
+        keepRemoteMeta(id, location: lat != nil, caption: caption != nil)
+        refold([id])
+        if favorite { setFavorite([id], true) }
+    }
+
+    /// Dimentica le foto di Google segnate come copiate ma assenti dalla fototeca di `source`: la copia successiva le aggiunge.
+    func pruneGoogle(source: Int64) {
+        db.exec("DELETE FROM icloud_assets WHERE substr(record, 1, 7) = 'google:' AND (path IS NULL OR path NOT IN (SELECT relpath FROM media WHERE source_id=? AND deleted IS NULL))", [source])
+    }
 
     /// Se la cartella delle copie è anche una sorgente, ogni foto si vedrebbe due volte: la copia resta nascosta
     /// (paired = 2) finché l'originale è nella libreria Foto, e ricompare se l'originale viene eliminato.

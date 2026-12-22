@@ -25,7 +25,7 @@ class UICase: XCTestCase {
 
     /// L'albero degli elementi nel registro della compilazione, per capire cosa c'era sullo schermo.
     func dumpTree() {
-        for l in app.debugDescription.split(separator: "\n").prefix(170) where l.contains("label:") || l.contains("identifier:") || l.contains("Alert") {
+        for l in app.debugDescription.split(separator: "\n").prefix(110) where !l.contains("foto-") && !l.contains("scorrimento") && l.contains("label:") || l.contains("identifier:") || l.contains("Alert") {
             print("ALBERO " + l.replacingOccurrences(of: #"0x[0-9a-f]+, "#, with: "", options: .regularExpression).prefix(190))
         }
     }
@@ -50,7 +50,7 @@ class UICase: XCTestCase {
     func button(_ s: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch }
 
     /// Le foto della griglia (non le righe degli elenchi).
-    var cells: XCUIElementQuery { app.collectionViews["griglia"].cells }
+    var cells: XCUIElementQuery { app.images.matching(NSPredicate(format: "identifier BEGINSWITH 'foto-' AND identifier != 'foto-aperta'")) }
 
     /// La prima foto che si può toccare.
     func photo() -> XCUIElement {

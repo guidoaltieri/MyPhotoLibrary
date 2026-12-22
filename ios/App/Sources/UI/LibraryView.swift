@@ -26,7 +26,8 @@ struct LibraryView: View {
     @State private var position: String?
 
     var body: some View {
-        content
+        // uno sfondo sempre presente: i modificatori di una vista vuota (e la lettura della libreria) non partirebbero
+        ZStack { Color.clear; content }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .page()
             .navigationTitle("Libreria").navigationBarTitleDisplayMode(.inline)
