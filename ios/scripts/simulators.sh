@@ -33,6 +33,23 @@ for turn in range(6):
 sys.exit("alcune foto non sono entrate nel simulatore")
 PY
   xcrun simctl install "$udid" "$app"
-  xcrun simctl privacy "$udid" grant photos "$id"
+  # il permesso alle foto a volte non ha effetto: si controlla che l'app legga davvero, se no si riavvia il simulatore
+  ok=
+  for turn in 1 2 3 4; do
+    xcrun simctl privacy "$udid" grant photos "$id"
+    sleep 3
+    xcrun simctl launch "$udid" "$id" || true
+    for _ in $(seq 12); do
+      sleep 5
+      db=$(find "$(xcrun simctl get_app_container "$udid" "$id" data)" -name '*.db' -path '*Application Support*' | head -1)
+      n=$([ -n "$db" ] && sqlite3 -readonly "$db" 'SELECT COUNT(*) FROM media' 2>/dev/null || echo 0)
+      [ "${n:-0}" -gt 0 ] && { ok=1; break; }
+    done
+    xcrun simctl terminate "$udid" "$id" || true
+    echo "foto lette dall'app: ${n:-0} (giro $turn)"
+    [ -n "$ok" ] && break
+    xcrun simctl shutdown "$udid"; sleep 5; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+  done
+  [ -n "$ok" ] || { echo "l'app non riesce a leggere le foto del simulatore"; exit 1; }
 } >&2
 echo "$udid"
