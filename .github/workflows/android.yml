@@ -2,6 +2,7 @@ name: Android
 
 on:
   push:
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml', '**.md']
   pull_request:
   workflow_dispatch:
 
@@ -34,7 +35,8 @@ jobs:
           if-no-files-found: error
       # ogni versione compilata da un push diventa una release: l'app la trova e si aggiorna da sola
       - name: Pubblica la release
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        # solo dal ramo stabile: i telefoni propongono subito ogni release come aggiornamento
+        if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'ccr-f82e2358-nw9v08')
         env:
           GH_TOKEN: ${{ github.token }}
           MESSAGE: ${{ github.event.head_commit.message }}
