@@ -1,0 +1,172 @@
+package io.github.guidoaltieri.myphotolibrary
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.asImage
+import coil3.decode.DataSource
+import coil3.fetch.FetchResult
+import coil3.fetch.Fetcher
+import coil3.fetch.ImageFetchResult
+import coil3.request.Options
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.guidoaltieri.myphotolibrary.core.MediaMeta
+import io.github.guidoaltieri.myphotolibrary.data.FaceThumb
+import io.github.guidoaltieri.myphotolibrary.data.Full
+import io.github.guidoaltieri.myphotolibrary.data.Thumb
+import io.github.guidoaltieri.myphotolibrary.ui.AppContent
+import io.github.guidoaltieri.myphotolibrary.ui.LocalNav
+import io.github.guidoaltieri.myphotolibrary.ui.LocalRepo
+import io.github.guidoaltieri.myphotolibrary.ui.Nav
+import io.github.guidoaltieri.myphotolibrary.ui.Screen
+import io.github.guidoaltieri.myphotolibrary.ui.theme.AppTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/**
+ * Le schermate principali nei tre temi, con una fototeca finta. Le immagini finiscono in
+ * app/build/schermate; con SAMPLE_PHOTOS=cartella si usano foto vere al posto delle sfumature.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
+class ScreenshotTest {
+    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+
+    private val app: App get() = ApplicationProvider.getApplicationContext()
+    private val samples = System.getenv("SAMPLE_PHOTOS")?.let { File(it).listFiles()?.sorted() }.orEmpty()
+    private val cache = HashMap<Int, Bitmap>()
+
+    private fun picture(n: Int): Bitmap = cache.getOrPut(n % 24) {
+        samples.getOrNull((n % 24) % maxOf(1, samples.size))?.let { return@getOrPut BitmapFactory.decodeFile(it.path) }
+        Bitmap.createBitmap(600, 450, Bitmap.Config.ARGB_8888).also { b ->
+            val hsv = { h: Float, v: Float -> android.graphics.Color.HSVToColor(floatArrayOf(h % 360, 0.55f, v)) }
+            Canvas(b).drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 600f, 450f, hsv(n * 47f, 0.95f), hsv(n * 47f + 60, 0.5f), Shader.TileMode.CLAMP) })
+        }
+    }
+
+    private inner class Fake<T : Any>(val n: (T) -> Int) : Fetcher.Factory<T> {
+        override fun create(data: T, options: Options, imageLoader: ImageLoader) = object : Fetcher {
+            override suspend fun fetch(): FetchResult = ImageFetchResult(picture(n(data)).asImage(), false, DataSource.MEMORY)
+        }
+    }
+
+    private val nav = Nav()
+
+    @Before
+    fun library() {
+        SingletonImageLoader.setUnsafe(ImageLoader.Builder(app).components {
+            add(Fake<Thumb> { it.item.id.toInt() }, Thumb::class)
+            add(Fake<Full> { it.item.id.toInt() }, Full::class)
+            add(Fake<FaceThumb> { it.face.id.toInt() }, FaceThumb::class)
+        }.build())
+        val lib = app.repo.lib
+        val src = lib.sources().first().id
+        val places = listOf("Roma" to (41.9 to 12.5), "Ostia" to (41.73 to 12.28), "Firenze" to (43.77 to 11.25), "Napoli" to (40.85 to 14.27))
+        lib.db.transaction {
+            for (i in 0 until 360) {
+                val (place, at) = places[i / 30 % 4]
+                val t = 1_640_000_000.0 + i / 6 * 7 * 86400.0 + i % 6 * 3000
+                lib.upsert(src, "content://prova/$i", "IMG_$i.JPG", "DCIM/IMG_$i.JPG", MediaMeta(kind = if (i % 17 == 0) "video" else "photo", taken = t, mtime = t,
+                    filesize = 1000, width = 4032, height = 3024, duration = if (i % 17 == 0) 34.0 else null, lat = at.first, lon = at.second, make = "Apple", model = "iPhone 15"), "1")
+            }
+            lib.db.exec("UPDATE media SET place = CASE WHEN lat > 43 THEN 'Firenze' WHEN lat < 41 THEN 'Napoli' WHEN lat < 41.8 THEN 'Ostia' ELSE 'Roma' END")
+        }
+        lib.toggleFavorite(listOf(360L, 355L, 340L, 200L, 120L))
+        for ((n, r) in listOf("Vacanze al mare" to 100L..140L, "Compleanno" to 200L..215L, "Montagna" to 300L..330L)) lib.addToAlbum(lib.createAlbum(n), r.toList())
+        lib.addSource("folder", "Foto · Infomaniak kDrive", io.github.guidoaltieri.myphotolibrary.data.CloudManager.tree("kdrive_1", "Foto").toString(), io.github.guidoaltieri.myphotolibrary.data.CloudManager.AUTHORITY)
+    }
+
+    private fun show(theme: String) {
+        compose.setContent {
+            AppTheme(theme) {
+                CompositionLocalProvider(LocalRepo provides app.repo, LocalNav provides nav) {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { AppContent(true) {} }
+                }
+            }
+        }
+        settle()
+    }
+
+    /** I dati arrivano da altri thread: si aspetta che la schermata smetta di cambiare. */
+    private fun settle() = repeat(6) { compose.waitForIdle(); Thread.sleep(120); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+
+    private fun shot(name: String) { settle(); compose.onRoot().captureRoboImage("build/schermate/$name.png") }
+    private fun tap(text: String) { compose.onNodeWithText(text).performClick(); settle() }
+    private fun go(s: Screen) { compose.runOnUiThread { nav.go(s) }; settle() }
+    private fun back() { compose.runOnUiThread { nav.back() }; settle() }
+
+    private fun tour(theme: String) {
+        app.repo.settings.libraryLevel.value = "all"
+        show(theme)
+        shot("$theme-1-tutte")
+        tap("Mesi"); shot("$theme-2-mesi")
+        tap("Per te"); shot("$theme-3-perte")
+        tap("Raccolte"); shot("$theme-4-raccolte")
+        tap("Cerca"); shot("$theme-5-cerca")
+        go(Screen.Clouds); shot("$theme-6-cloud"); back()
+        go(Screen.CloudLogin("proton")); shot("$theme-7-accesso"); back()
+        go(Screen.Settings); shot("$theme-8-preferenze"); back()
+        go(Screen.Viewer((1L..360L).toList(), 352)); shot("$theme-9-visore"); back()
+    }
+
+    @Test fun light() = tour("light")
+    @Test fun dark() = tour("dark")
+    @Test fun black() = tour("black")
+
+    @Test fun otherScreens() {
+        app.repo.settings.libraryLevel.value = "years"
+        show("light")
+        shot("altre-anni")
+        tap("Giorni"); shot("altre-giorni")
+        go(Screen.Sources); shot("altre-sorgenti"); back()
+        go(Screen.ICloud); shot("altre-icloud"); back()
+        go(Screen.Import); shot("altre-importa"); back()
+        go(Screen.Grid("favorites", "Preferiti")); shot("altre-preferiti"); back()
+        go(Screen.Album(1)); shot("altre-album"); back()
+        go(Screen.Editor(20)); shot("altre-editor"); back()
+        go(Screen.CloudLogin("gdrive")); shot("altre-gdrive"); back()
+    }
+
+    /** Da una vista all'altra e tornando da una foto si resta sullo stesso periodo. */
+    @Test fun navigationKeepsThePlace() {
+        app.repo.settings.libraryLevel.value = "years"
+        show("light")
+        tap("2022"); compose.onNodeWithText("Gennaio 2022").assertExists()
+        tap("Gennaio 2022")
+        compose.onNodeWithText("Mostra tutte").assertDoesNotExist()
+        val days = app.repo.settings.libraryLevel.value
+        assertEquals("days", days)
+        tap("Mesi"); compose.onNodeWithText("Gennaio 2022").assertExists()
+        tap("Anni"); compose.onNodeWithText("2022").assertExists()
+        // una foto nuova mentre si guarda il 2022 non deve spostare la vista
+        app.repo.lib.upsert(1, "content://prova/nuova", "N.JPG", "DCIM/N.JPG", MediaMeta(kind = "photo", taken = 1_790_000_000.0, mtime = 1.0, filesize = 1, width = 1, height = 1), "1")
+        app.repo.changed(); settle()
+        compose.onNodeWithText("2022").assertExists()
+        assertTrue(nav.stack.size == 1)
+    }
+}

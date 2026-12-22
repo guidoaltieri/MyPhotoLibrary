@@ -1,5 +1,7 @@
 package io.github.guidoaltieri.myphotolibrary.ui
 
+import io.github.guidoaltieri.myphotolibrary.ui.theme.OnBlack
+import androidx.compose.ui.graphics.Brush
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn as AndroidOptIn
@@ -33,27 +35,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.automirrored.filled.RotateLeft
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.automirrored.rounded.RotateLeft
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -127,7 +129,8 @@ fun ViewerScreen(initialIds: List<Long>, index: Int, view: String) {
     }
     val currentId = ids.getOrNull(pager.currentPage) ?: ids.last()
     val item = load(currentId, initial = null as Item?) { repo.lib.item(currentId) }
-    Box(Modifier.fillMaxSize().background(if (chrome) MaterialTheme.colorScheme.background else Color.Black)) {
+    // le foto si guardano sul nero, con i comandi in trasparenza
+    OnBlack { Box(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { ids.getOrNull(it) ?: it }) { page ->
             val id = ids.getOrNull(page) ?: return@HorizontalPager
             val it = load(id, initial = null as Item?) { repo.lib.item(id) }
@@ -137,9 +140,9 @@ fun ViewerScreen(initialIds: List<Long>, index: Int, view: String) {
             }
         }
         AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
-            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f)).statusBarsPadding().padding(4.dp),
+            Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent))).statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 28.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Indietro") }
+                IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Indietro") }
                 Column(Modifier.weight(1f)) {
                     item?.let {
                         Text(Fmt.relativeDay(it.taken), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -148,32 +151,32 @@ fun ViewerScreen(initialIds: List<Long>, index: Int, view: String) {
                     }
                 }
                 if (item != null && item.isLive) LivePlayButton(item)
-                if (item != null && view != "deleted") IconButton(onClick = { nav.go(Screen.Editor(item.id)) }) { Icon(Icons.Filled.Edit, "Modifica") }
+                if (item != null && view != "deleted") IconButton(onClick = { nav.go(Screen.Editor(item.id)) }) { Icon(Icons.Rounded.Edit, "Modifica") }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Altro") }
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Altro") }
                     DropdownMenu(menu, { menu = false }) {
                         val one = listOf(currentId)
-                        DropdownMenuItem({ Text("Aggiungi ad album…") }, { menu = false; actions.open("album", one) }, leadingIcon = { Icon(Icons.Filled.AddPhotoAlternate, null) })
-                        DropdownMenuItem({ Text("Modifica data e ora…") }, { menu = false; actions.open("date", one) }, leadingIcon = { Icon(Icons.Filled.DateRange, null) })
-                        DropdownMenuItem({ Text("Modifica luogo…") }, { menu = false; actions.open("location", one) }, leadingIcon = { Icon(Icons.Filled.Place, null) })
-                        DropdownMenuItem({ Text("Parole chiave…") }, { menu = false; actions.open("keywords", one) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, null) })
+                        DropdownMenuItem({ Text("Aggiungi ad album…") }, { menu = false; actions.open("album", one) }, leadingIcon = { Icon(Icons.Rounded.AddPhotoAlternate, null) })
+                        DropdownMenuItem({ Text("Modifica data e ora…") }, { menu = false; actions.open("date", one) }, leadingIcon = { Icon(Icons.Rounded.DateRange, null) })
+                        DropdownMenuItem({ Text("Modifica luogo…") }, { menu = false; actions.open("location", one) }, leadingIcon = { Icon(Icons.Rounded.Place, null) })
+                        DropdownMenuItem({ Text("Parole chiave…") }, { menu = false; actions.open("keywords", one) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Label, null) })
                         if (item?.isVideo == false) DropdownMenuItem({ Text("Ruota") }, {
                             menu = false
                             item?.let { cur -> repo.io {
                                 val r = Edit.load(cur.edits)
                                 repo.lib.setEdits(cur.id, Edit.clean(r.copy(rotate = (r.rotate + 270) % 360))?.toJson())
                             } }
-                        }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.RotateLeft, null) })
-                        DropdownMenuItem({ Text("Esporta…") }, { menu = false; actions.open("export", one) }, leadingIcon = { Icon(Icons.Filled.FileDownload, null) })
+                        }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.RotateLeft, null) })
+                        DropdownMenuItem({ Text("Esporta…") }, { menu = false; actions.open("export", one) }, leadingIcon = { Icon(Icons.Rounded.FileDownload, null) })
                         DropdownMenuItem({ Text("Copia") }, { menu = false; item?.let { cur -> repo.io { repo.exporter.copyToClipboard(cur); repo.say("Copiata negli appunti") } } },
-                            leadingIcon = { Icon(Icons.Filled.ContentCopy, null) })
+                            leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) })
                         if (item?.isVideo == false) DropdownMenuItem({ Text("Usa come sfondo…") }, { menu = false; item?.let { cur -> repo.io { repo.launch(repo.exporter.useAsIntent(cur)) } } },
-                            leadingIcon = { Icon(Icons.Filled.Wallpaper, null) })
+                            leadingIcon = { Icon(Icons.Rounded.Wallpaper, null) })
                         DropdownMenuItem({ Text("Apri con…") }, { menu = false; item?.let { repo.launch(repo.exporter.openWithIntent(it)) } },
-                            leadingIcon = { Icon(Icons.Filled.OpenInNew, null) })
-                        if (item?.hidden == true) DropdownMenuItem({ Text("Mostra") }, { menu = false; repo.io { repo.lib.setHidden(one, false) } }, leadingIcon = { Icon(Icons.Filled.Visibility, null) })
+                            leadingIcon = { Icon(Icons.Rounded.OpenInNew, null) })
+                        if (item?.hidden == true) DropdownMenuItem({ Text("Mostra") }, { menu = false; repo.io { repo.lib.setHidden(one, false) } }, leadingIcon = { Icon(Icons.Rounded.Visibility, null) })
                         else DropdownMenuItem({ Text("Nascondi") }, { menu = false; repo.io { repo.lib.setHidden(one, true) }; ids.remove(currentId) },
-                            leadingIcon = { Icon(Icons.Filled.VisibilityOff, null) })
+                            leadingIcon = { Icon(Icons.Rounded.VisibilityOff, null) })
                         if (view.startsWith("album:")) DropdownMenuItem({ Text("Usa come copertina dell'album") }, {
                             menu = false; repo.io { repo.lib.setAlbumCover(view.substringAfter(":").toLong(), currentId) }
                         })
@@ -182,24 +185,25 @@ fun ViewerScreen(initialIds: List<Long>, index: Int, view: String) {
             }
         }
         AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
-            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f)).navigationBarsPadding().padding(4.dp),
+            Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))).navigationBarsPadding().padding(start = 4.dp, end = 4.dp, top = 28.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly) {
                 if (item?.deleted != null) {
                     TextButton(onClick = { repo.io { repo.lib.restore(listOf(currentId)) }; ids.remove(currentId) }) {
-                        Icon(Icons.Filled.RestoreFromTrash, null); Text(" Ripristina")
+                        Icon(Icons.Rounded.RestoreFromTrash, null); Text(" Ripristina")
                     }
-                    TextButton(onClick = { actions.open("purge", listOf(currentId)) }) { Icon(Icons.Filled.DeleteForever, null); Text(" Elimina") }
+                    TextButton(onClick = { actions.open("purge", listOf(currentId)) }) { Icon(Icons.Rounded.DeleteForever, null); Text(" Elimina") }
                 } else {
-                    IconButton(onClick = { share(repo, listOf(currentId)) }) { Icon(Icons.Filled.Share, "Condividi") }
+                    IconButton(onClick = { share(repo, listOf(currentId)) }) { Icon(Icons.Rounded.Share, "Condividi") }
                     IconButton(onClick = { repo.io { repo.lib.toggleFavorite(listOf(currentId)) } }) {
-                        Icon(if (item?.favorite == true) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Preferito",
+                        Icon(if (item?.favorite == true) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Preferito",
                             tint = if (item?.favorite == true) Color(0xFFFF375F) else MaterialTheme.colorScheme.onSurface)
                     }
-                    IconButton(onClick = { info = true }) { Icon(Icons.Filled.Info, "Informazioni") }
-                    IconButton(onClick = { actions.open("delete", listOf(currentId)) }) { Icon(Icons.Filled.Delete, "Elimina") }
+                    IconButton(onClick = { info = true }) { Icon(Icons.Rounded.Info, "Informazioni") }
+                    IconButton(onClick = { actions.open("delete", listOf(currentId)) }) { Icon(Icons.Rounded.Delete, "Elimina") }
                 }
             }
         }
+    }
     }
     if (info && item != null) {
         ModalBottomSheet(onDismissRequest = { info = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
@@ -357,7 +361,7 @@ fun InfoPanel(id: Long, actions: Actions) {
             }
             TextButton(onClick = { actions.open("date", listOf(id)) }) { Text("Modifica") }
         }
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp)) {
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp)).padding(16.dp)) {
             val camera = listOfNotNull(d.s("make"), d.s("model")).joinToString(" ").ifEmpty { if (it.isVideo) "Video" else "Fotocamera sconosciuta" }
             Text(camera, fontWeight = FontWeight.SemiBold)
             d.s("lens")?.let { l -> Text(l, style = MaterialTheme.typography.bodySmall) }

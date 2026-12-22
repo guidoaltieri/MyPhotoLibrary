@@ -20,11 +20,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.PhotoAlbum
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.PhotoAlbum
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
@@ -34,7 +34,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -235,17 +234,17 @@ fun LocationDialog(ids: List<Long>, onDismiss: () -> Unit) {
                     val coords = Geo.parseCoords(query)
                     if (coords != null) item {
                         ListItem(headlineContent = { Text("Coordinate ${Fmt.coords(coords.first, coords.second)}") },
-                            leadingContent = { Icon(Icons.Filled.Place, null) },
+                            leadingContent = { Icon(Icons.Rounded.Place, null) },
                             modifier = Modifier.clickable { apply(coords.first, coords.second, null) })
                     }
                     items(offline) { p ->
                         ListItem(headlineContent = { Text(p.name) }, supportingContent = { Text(p.level) },
-                            leadingContent = { Icon(Icons.Filled.Place, null) },
+                            leadingContent = { Icon(Icons.Rounded.Place, null) },
                             modifier = Modifier.clickable { apply(p.lat, p.lon, p.name) })
                     }
                     items(online) { p ->
                         ListItem(headlineContent = { Text(p.name) }, supportingContent = { Text(p.detail, maxLines = 2) },
-                            leadingContent = { Icon(Icons.Filled.Public, null) },
+                            leadingContent = { Icon(Icons.Rounded.Public, null) },
                             modifier = Modifier.clickable { apply(p.lat, p.lon, p.name) })
                     }
                     item {
@@ -288,14 +287,14 @@ fun KeywordsDialog(ids: List<Long>, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    current.forEach { k -> InputChip(true, { current.remove(k) }, { Text(k) }, trailingIcon = { Icon(Icons.Filled.Close, null, Modifier.size(16.dp)) }) }
+                    current.forEach { k -> InputChip(true, { current.remove(k) }, { Text(k) }, trailingIcon = { Icon(Icons.Rounded.Close, null, Modifier.size(16.dp)) }) }
                 }
                 OutlinedTextField(text, { text = it }, label = { Text("Nuova parola chiave") }, singleLine = true,
                     trailingIcon = {
                         androidx.compose.material3.IconButton(onClick = {
                             text.split(",").map { it.trim() }.filter { it.isNotEmpty() && it !in current }.forEach { current.add(it) }
                             text = ""
-                        }) { Icon(Icons.Filled.Add, "Aggiungi") }
+                        }) { Icon(Icons.Rounded.Add, "Aggiungi") }
                     }, modifier = Modifier.fillMaxWidth())
                 val sugg = all.filter { it !in current && (text.isEmpty() || it.contains(text, true)) }.take(20)
                 if (sugg.isNotEmpty()) {
@@ -334,12 +333,12 @@ fun AddToAlbumDialog(ids: List<Long>, onDismiss: () -> Unit) {
         text = {
             LazyColumn(Modifier.heightIn(max = 400.dp)) {
                 item {
-                    ListItem(headlineContent = { Text("Nuovo album…") }, leadingContent = { Icon(Icons.Filled.Add, null) },
+                    ListItem(headlineContent = { Text("Nuovo album…") }, leadingContent = { Icon(Icons.Rounded.Add, null) },
                         modifier = Modifier.clickable { newAlbum = true })
                 }
                 items(albums) { a ->
                     ListItem(headlineContent = { Text(a.name) }, supportingContent = { Text(Fmt.count(a.count.toLong(), "elemento", "elementi")) },
-                        leadingContent = { Icon(Icons.Filled.PhotoAlbum, null) },
+                        leadingContent = { Icon(Icons.Rounded.PhotoAlbum, null) },
                         modifier = Modifier.clickable {
                             repo.io { val n = repo.lib.addToAlbum(a.id, ids); repo.say("Aggiunti $n elementi a «${a.name}»") }
                             onDismiss()

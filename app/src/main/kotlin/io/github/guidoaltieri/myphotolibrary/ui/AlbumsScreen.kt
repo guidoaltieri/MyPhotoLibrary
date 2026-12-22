@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -32,7 +32,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
@@ -70,7 +69,7 @@ fun AlbumsScreen(parent: Long?, title: String) {
     Scaffold(topBar = {
         Bar(title, onBack = { nav.back() }) {
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.Add, "Nuovo") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.Add, "Nuovo") }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text("Nuovo album…") }, { menu = false; create = "album" })
                     DropdownMenuItem({ Text("Nuova cartella…") }, { menu = false; create = "folder" })
@@ -112,7 +111,7 @@ fun AlbumsScreen(parent: Long?, title: String) {
                 LazyColumn {
                     item { ListItem(headlineContent = { Text("Livello principale") }, modifier = Modifier.clickable { repo.io { repo.lib.moveAlbum(a.id, null) }; move = false; target = null }) }
                     items(folders) { f ->
-                        ListItem(headlineContent = { Text(f.name) }, leadingContent = { Icon(Icons.Filled.Folder, null) },
+                        ListItem(headlineContent = { Text(f.name) }, leadingContent = { Icon(Icons.Rounded.Folder, null) },
                             modifier = Modifier.clickable { repo.io { repo.lib.moveAlbum(a.id, f.id) }; move = false; target = null })
                     }
                 }
@@ -137,7 +136,7 @@ fun AlbumScreen(id: Long) {
     var delete by remember { mutableStateOf(false) }
     GridScreen("album:$id", a.name, subtitle = if (a.kind == "smart") "Album smart · ${a.query}" else null, extraActions = {
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Altro") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Altro") }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text("Presentazione") }, { menu = false; repo.io {
                     val ids = repo.lib.media("album:$id").map { it.id }
@@ -206,7 +205,7 @@ fun SmartEditorScreen(albumId: Long?, initialQuery: String) {
                 }
             }
             itemsIndexed(rules) { i, r -> RuleRow(r, onChange = { rules[i] = it }, onRemove = { rules.removeAt(i) }) }
-            item { OutlinedButton(onClick = { rules += Search.Rule("year", "eq", "") }) { Icon(Icons.Filled.Add, null); Text("Aggiungi criterio") } }
+            item { OutlinedButton(onClick = { rules += Search.Rule("year", "eq", "") }) { Icon(Icons.Rounded.Add, null); Text("Aggiungi criterio") } }
             item {
                 Button(onClick = { nav.go(Screen.Grid("library", "Risultati", effective)) }, enabled = effective.isNotBlank()) { Text("Mostra i risultati") }
             }
@@ -258,7 +257,7 @@ private fun RuleRow(r: Search.Rule, onChange: (Search.Rule) -> Unit, onRemove: (
                     ops.forEach { (k, l) -> DropdownMenuItem({ Text(l) }, { openO = false; onChange(r.copy(op = k)) }) }
                 }
             }
-            IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, "Rimuovi") }
+            IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, "Rimuovi") }
         }
         val choices = Search.fieldChoices(r.field)
         if (choices.isNotEmpty()) {

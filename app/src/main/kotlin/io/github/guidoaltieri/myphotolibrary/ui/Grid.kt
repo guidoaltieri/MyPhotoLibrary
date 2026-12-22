@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -131,7 +131,7 @@ fun MediaGrid(
                     ThumbBadges(item, compact = columns >= 7)
                     if (selection.active) {
                         if (selected) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.25f)).border(2.dp, MaterialTheme.colorScheme.primary))
-                        Icon(if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
+                        Icon(if (selected) Icons.Rounded.CheckCircle else Icons.Outlined.Circle, null,
                             tint = if (selected) MaterialTheme.colorScheme.primary else Color.White,
                             modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).size(22.dp).background(
                                 if (selected) Color.White else Color.Transparent, CircleShape))

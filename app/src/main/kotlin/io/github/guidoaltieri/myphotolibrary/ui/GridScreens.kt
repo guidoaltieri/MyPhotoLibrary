@@ -6,22 +6,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.RestoreFromTrash
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -50,8 +50,8 @@ import io.github.guidoaltieri.myphotolibrary.core.Search
 fun SelectionTopBar(sel: Selection, all: List<Long>) {
     TopAppBar(
         title = { Text(if (sel.size == 1) "1 selezionato" else "${sel.size} selezionati") },
-        navigationIcon = { IconButton(onClick = { sel.clear() }) { Icon(Icons.Filled.Close, "Annulla selezione") } },
-        actions = { IconButton(onClick = { if (sel.size == all.size) sel.clear() else sel.setAll(all) }) { Icon(Icons.Filled.SelectAll, "Seleziona tutto") } },
+        navigationIcon = { IconButton(onClick = { sel.clear() }) { Icon(Icons.Rounded.Close, "Annulla selezione") } },
+        actions = { IconButton(onClick = { if (sel.size == all.size) sel.clear() else sel.setAll(all) }) { Icon(Icons.Rounded.SelectAll, "Seleziona tutto") } },
     )
 }
 
@@ -64,29 +64,29 @@ fun SelectionActions(view: String, sel: Selection, actions: Actions) {
     BottomAppBar {
         when (view) {
             "deleted" -> {
-                IconButton(onClick = { repo.io { repo.lib.restore(ids) }; sel.clear() }) { Icon(Icons.Filled.RestoreFromTrash, "Ripristina") }
+                IconButton(onClick = { repo.io { repo.lib.restore(ids) }; sel.clear() }) { Icon(Icons.Rounded.RestoreFromTrash, "Ripristina") }
                 Text("Ripristina", Modifier.padding(end = 16.dp))
-                IconButton(onClick = { actions.open("purge", ids); sel.clear() }) { Icon(Icons.Filled.DeleteForever, "Elimina definitivamente") }
+                IconButton(onClick = { actions.open("purge", ids); sel.clear() }) { Icon(Icons.Rounded.DeleteForever, "Elimina definitivamente") }
                 Text("Elimina definitivamente")
                 return@BottomAppBar
             }
         }
-        IconButton(onClick = { share(repo, ids) }) { Icon(Icons.Filled.Share, "Condividi") }
-        IconButton(onClick = { repo.io { repo.lib.toggleFavorite(ids) } }) { Icon(Icons.Filled.FavoriteBorder, "Preferito") }
-        IconButton(onClick = { actions.open("album", ids) }) { Icon(Icons.Filled.AddPhotoAlternate, "Aggiungi ad album") }
-        if (view == "hidden") IconButton(onClick = { repo.io { repo.lib.setHidden(ids, false) }; sel.clear() }) { Icon(Icons.Filled.Visibility, "Mostra") }
-        else IconButton(onClick = { repo.io { repo.lib.setHidden(ids, true) }; sel.clear() }) { Icon(Icons.Filled.VisibilityOff, "Nascondi") }
-        IconButton(onClick = { actions.open("delete", ids); sel.clear() }) { Icon(Icons.Filled.Delete, "Elimina") }
+        IconButton(onClick = { share(repo, ids) }) { Icon(Icons.Rounded.Share, "Condividi") }
+        IconButton(onClick = { repo.io { repo.lib.toggleFavorite(ids) } }) { Icon(Icons.Rounded.FavoriteBorder, "Preferito") }
+        IconButton(onClick = { actions.open("album", ids) }) { Icon(Icons.Rounded.AddPhotoAlternate, "Aggiungi ad album") }
+        if (view == "hidden") IconButton(onClick = { repo.io { repo.lib.setHidden(ids, false) }; sel.clear() }) { Icon(Icons.Rounded.Visibility, "Mostra") }
+        else IconButton(onClick = { repo.io { repo.lib.setHidden(ids, true) }; sel.clear() }) { Icon(Icons.Rounded.VisibilityOff, "Nascondi") }
+        IconButton(onClick = { actions.open("delete", ids); sel.clear() }) { Icon(Icons.Rounded.Delete, "Elimina") }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Altro") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Altro") }
             DropdownMenu(menu, { menu = false }) {
-                DropdownMenuItem({ Text("Modifica data e ora…") }, { menu = false; actions.open("date", ids) }, leadingIcon = { Icon(Icons.Filled.DateRange, null) })
-                DropdownMenuItem({ Text("Modifica luogo…") }, { menu = false; actions.open("location", ids) }, leadingIcon = { Icon(Icons.Filled.Place, null) })
-                DropdownMenuItem({ Text("Parole chiave…") }, { menu = false; actions.open("keywords", ids) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, null) })
-                DropdownMenuItem({ Text("Esporta…") }, { menu = false; actions.open("export", ids) }, leadingIcon = { Icon(Icons.Filled.FileDownload, null) })
+                DropdownMenuItem({ Text("Modifica data e ora…") }, { menu = false; actions.open("date", ids) }, leadingIcon = { Icon(Icons.Rounded.DateRange, null) })
+                DropdownMenuItem({ Text("Modifica luogo…") }, { menu = false; actions.open("location", ids) }, leadingIcon = { Icon(Icons.Rounded.Place, null) })
+                DropdownMenuItem({ Text("Parole chiave…") }, { menu = false; actions.open("keywords", ids) }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Label, null) })
+                DropdownMenuItem({ Text("Esporta…") }, { menu = false; actions.open("export", ids) }, leadingIcon = { Icon(Icons.Rounded.FileDownload, null) })
                 if (ids.size == 1) DropdownMenuItem({ Text("Copia") }, {
                     menu = false; repo.io { repo.lib.item(ids[0])?.let { repo.exporter.copyToClipboard(it); repo.say("Copiata negli appunti") } }
-                }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) })
+                }, leadingIcon = { Icon(Icons.Rounded.ContentCopy, null) })
                 if (view.startsWith("album:")) {
                     val aid = view.substringAfter(":").toLong()
                     DropdownMenuItem({ Text("Rimuovi dall'album") }, { menu = false; repo.io { repo.lib.removeFromAlbum(aid, ids) }; sel.clear() })

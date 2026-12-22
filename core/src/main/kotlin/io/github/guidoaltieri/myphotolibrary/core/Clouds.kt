@@ -44,10 +44,10 @@ object Clouds {
         Provider("box", "Box", "box", Login.BROWSER, 0xFF0B5ED7, "Bx", popular = true),
         Provider("pcloud", "pCloud", "pcloud", Login.BROWSER, 0xFF17BED0, "pC", popular = true),
         Provider("yandex", "Yandex Disk", "yandex", Login.BROWSER, 0xFFFC3F1D, "Ya"),
-        Provider("hidrive", "HiDrive (STRATO, IONOS)", "hidrive", Login.BROWSER, 0xFFF28C00, "Hi"),
+        Provider("hidrive", "HiDrive (IONOS)", "hidrive", Login.BROWSER, 0xFFF28C00, "Hi"),
         Provider("zoho", "Zoho WorkDrive", "zoho", Login.BROWSER, 0xFFE42527, "Zo"),
         Provider("putio", "Put.io", "putio", Login.BROWSER, 0xFF3D3D3D, "Pu"),
-        Provider("premiumize", "premiumize.me", "premiumizeme", Login.BROWSER, 0xFFC0392B, "Pr"),
+        Provider("premiumize", "premiumize.me", "premiumizeme", Login.BROWSER, 0xFFC0392B, "pm"),
         // email e password del servizio
         Provider("proton", "Proton Drive", "protondrive", Login.PASSWORD, 0xFF6D4AFF, "Pr",
             listOf(Field("username", "Email o nome utente"), Field("password", "Password", password = true),

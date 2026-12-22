@@ -48,6 +48,7 @@ class Repo(val ctx: Context) {
     val faces = FaceAnalyzer(ctx, lib)
     val icloud by lazy { ICloudManager(ctx, this) }
     val clouds by lazy { CloudManager(ctx) { icloud.log(it) } }
+    val cloudLogin by lazy { CloudLogin(ctx, clouds, scope) }
     val updater by lazy { Updater(ctx) }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -88,7 +89,7 @@ class Repo(val ctx: Context) {
     val files = FileOps(ctx, ::ask)
 
     init {
-        Geo.userAgent = "MyPhotoLibrary/1.0 (Android; +https://github.com/guidoaltieri/MyPhotoLibrary)"
+        Geo.userAgent = "MyPhotoLibrary/1.0 (Android)"
         if (lib.sources().none { it.kind == "device" }) lib.addSource("device", "Questo dispositivo", "")
     }
 

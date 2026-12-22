@@ -1,5 +1,12 @@
 package io.github.guidoaltieri.myphotolibrary.ui
 
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,14 +20,13 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +53,7 @@ import kotlinx.coroutines.delay
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SearchTab(sel: Selection) {
+fun SearchTab(sel: Selection, bottom: Dp) {
     val repo = repo()
     val nav = nav()
     var text by rememberSaveable { mutableStateOf("") }
@@ -71,18 +77,21 @@ fun SearchTab(sel: Selection) {
     }
     val cols by repo.settings.columns.flow.collectAsState()
     Column(Modifier.fillMaxSize()) {
-        if (!sel.active) OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            placeholder = { Text("Luoghi, persone, date, tipi…") }, singleLine = true,
-            leadingIcon = { Icon(Icons.Filled.Search, null) },
-            trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = "" }) { Icon(Icons.Filled.Clear, "Cancella") } })
+        if (!sel.active) TextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            placeholder = { Text("Luoghi, persone, date, tipi…") }, singleLine = true, shape = CircleShape,
+            colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+            trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = "" }) { Icon(Icons.Rounded.Clear, "Cancella") } })
         if (query.isBlank()) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = bottom)) {
                 @Composable
                 fun chips(title: String, values: List<String>, toQuery: (String) -> String) {
                     if (values.isEmpty()) return
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        values.forEach { v -> AssistChip({ text = toQuery(v) }, { Text(v) }) }
+                        values.forEach { v -> AssistChip({ text = toQuery(v) }, { Text(v) }, shape = CircleShape, border = null,
+                            colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) }
                     }
                 }
                 chips("Persone", sugg.persons) { "person:\"$it\"" }
@@ -100,12 +109,12 @@ fun SearchTab(sel: Selection) {
                     color = if (res.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 if (res.error == null) TextButton(onClick = { nav.go(Screen.SmartEditor(null, query)) }) {
-                    Icon(Icons.Filled.AutoAwesome, null); Text(" Salva come album smart")
+                    Icon(Icons.Rounded.AutoAwesome, null); Text(" Salva come album smart")
                 }
             }
             Box(Modifier.weight(1f)) {
                 MediaGrid(res.items, sel, onOpen = { i -> nav.go(Screen.Viewer(res.items.map { it.id }, i)) }, state = rememberLazyGridState(),
-                    columns = cols, onColumns = { repo.settings.columns.value = it })
+                    columns = cols, onColumns = { repo.settings.columns.value = it }, contentPadding = PaddingValues(bottom = bottom + 8.dp))
             }
         }
     }

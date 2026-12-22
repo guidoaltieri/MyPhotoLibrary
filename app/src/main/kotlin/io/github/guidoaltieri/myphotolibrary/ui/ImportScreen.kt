@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -158,7 +158,7 @@ fun ImportScreen() {
                                 ThumbImage(c.asItem(), Modifier.fillMaxSize(), size = 256)
                                 if (c.inLibrary) Text("Già in fototeca", color = Color.White, style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp))
-                                Icon(if (on) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null, tint = if (on) MaterialTheme.colorScheme.primary else Color.White,
+                                Icon(if (on) Icons.Rounded.CheckCircle else Icons.Outlined.Circle, null, tint = if (on) MaterialTheme.colorScheme.primary else Color.White,
                                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp))
                             }
                         }
@@ -171,9 +171,15 @@ fun ImportScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { dest = null }) {
                         RadioButton(dest == null, { dest = null }); Text("Questo telefono (Immagini/MyPhotoLibrary)")
                     }
+                    val clouds = load(initial = emptyList<io.github.guidoaltieri.myphotolibrary.core.Source>()) { repo.lib.sources().filter { it.enabled && it.cloud() != null } }
+                    clouds.forEach { s ->
+                        val u = Uri.parse(s.path)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { dest = u }) { RadioButton(dest == u, { dest = u }); Text(s.name) }
+                    }
+                    val other = dest != null && clouds.none { it.path == dest.toString() }
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { pickDest.launch(null) }) {
-                        RadioButton(dest != null, { pickDest.launch(null) })
-                        Text(if (dest != null) "Cartella: $destName" else "Un'altra cartella (anche di un'app cloud)…")
+                        RadioButton(other, { pickDest.launch(null) })
+                        Text(if (other) "Cartella: $destName" else "Un'altra cartella (anche di un'app cloud)…")
                     }
                     FolderLayoutPicker(layout, { layout = it }, useExisting, { useExisting = it },
                         if (dest == null) "Immagini/MyPhotoLibrary" else destName)

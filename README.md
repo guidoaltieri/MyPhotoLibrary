@@ -7,19 +7,20 @@ stesse ricette di modifica.
 
 ## Scaricare l'app
 
-Ogni push compila l'app su GitHub Actions: in **Actions → Android → ultimo run → Artifacts** c'è
-`MyPhotoLibrary-apk` con `app-release.apk` (e `app-debug.apk`). Le due versioni sono firmate con la stessa chiave di
-prova inclusa nel repository (`keystore/debug.keystore`), quindi gli aggiornamenti si installano sopra la versione
-precedente. Requisiti: Android 10 o successivo, telefono a 64 bit (arm64) o emulatore x86_64.
+Le versioni pronte sono nelle [release](https://github.com/guidoaltieri/MyPhotoLibrary/releases): dal telefono si scarica
+`MyPhotoLibrary-N.apk`, poi l'app si aggiorna da sola (Preferenze → Aggiornamenti). Le release nascono solo dai push sul
+ramo stabile; gli altri rami vengono compilati e provati, senza pubblicare niente. Tutte le versioni sono firmate con la
+chiave di prova del repository (`keystore/debug.keystore`). Requisiti: Android 10 o successivo, telefono a 64 bit (arm64).
 
-Per compilarla in locale: Android Studio oppure `./gradlew :app:assembleDebug` con l'Android SDK installato.
+Per compilarla in locale: Android Studio oppure `./gradlew :app:assembleDebug` con l'Android SDK installato, dopo
+`tools/build-rclone.sh arm64-v8a` (servono Go e l'NDK; senza, l'app funziona ma non collega i cloud direttamente).
 Il motore si verifica anche senza SDK: `CORE_ONLY=1 ./gradlew :core:test`.
 
 ## Funzioni
 
 | ArchPhotos (desktop) | MyPhotoLibrary (Android) |
 |---|---|
-| Temi sistema, chiaro, scuro, **nero** | Uguali (Preferenze → Aspetto), con i colori di Material You |
+| Temi sistema, chiaro, scuro, **nero** | Uguali (Preferenze → Aspetto) |
 | Libreria per **Anni, Mesi, Giorni, Tutte le foto**, zoom delle miniature, data durante lo scorrimento | Uguale: pizzico con due dita per cambiare le colonne |
 | **Ricordi** (un giorno come oggi, viaggi, giornate speciali, il meglio dell'anno/estate/mese, persone, luoghi), preferiti, rinomina, salva come album, **presentazione** | Uguale (scheda «Per te») |
 | **Persone**: volti riconosciuti sul computer (OpenCV YuNet + SFace); nome, unisci, nascondi, preferite | Uguale, sul telefono (OpenCV per Android, stessi modelli scaricati una volta) |
@@ -35,10 +36,24 @@ Il motore si verifica anche senza SDK: `CORE_ONLY=1 ./gradlew :core:test`.
 | **Modifica data e luogo** (stessa data, «la prima diventa…», sposta), luogo dall'elenco offline o da OpenStreetMap, **Scrivi le modifiche nei file** | Uguale (EXIF di JPEG, PNG, WebP e DNG con ExifInterface) |
 | **Suggerimenti**: date in base alle cartelle (`2024/05`, `Maggio 2024`…) e luoghi dai nomi di cartelle e file (elenco GeoNames offline) | Uguale |
 | **Ricerca** in linguaggio naturale e sintassi avanzata (`camera:`, `year:`, `is:`, `has:`, `place:`, `person:`, `added:<30d`, `OR`, `-`…) | Uguale, con alias italiani |
-| Cloud tramite rclone e iCloud Foto tramite icloudpd | Le **cartelle aggiunte** usano il selettore di Android: schede SD, USB e le app cloud che espongono le cartelle (kDrive, Nextcloud, OneDrive…; non Proton Drive, che non permette di scegliere cartelle ad altre app). **iCloud Foto** si copia direttamente su una di queste cartelle (vedi sotto) |
+| Cloud tramite rclone e iCloud Foto tramite icloudpd | **Cloud collegati direttamente**, con lo stesso rclone dentro l'app (vedi sotto); in più le cartelle del selettore di Android (schede SD, USB, altre app). **iCloud Foto** si copia su uno di questi cloud |
 
 Formati: quelli che Android sa leggere (JPEG, PNG, HEIC/HEIF, AVIF, WebP, GIF, BMP, DNG; gli altri RAW con l'anteprima
 incorporata) e i video MP4, MOV, MKV, WebM, 3GP.
+
+## Cloud
+
+**Icona della nuvola → scegli il servizio → accedi → scegli la cartella.** Non serve installare l'app del servizio.
+
+- **Accesso nel browser**: Google Drive (con un ID client personale gratuito, la guida è nell'app), OneDrive, Dropbox,
+  Box, pCloud, Yandex Disk, HiDrive, Zoho WorkDrive, Put.io, premiumize.me
+- **Email e password**: Proton Drive, Internxt, MEGA, Filen, Jottacloud, Koofr, OpenDrive, PikPak
+- **Server e NAS**: Infomaniak kDrive, Nextcloud, ownCloud, Seafile, WebDAV, SMB, SFTP, FTP
+- **Archivi a oggetti**: Amazon S3, Cloudflare R2, Wasabi, altri compatibili S3, Backblaze B2
+
+Le foto restano sul cloud: si scaricano solo i pezzi che servono (la miniatura incorporata, l'inizio del file per data e
+luogo, il punto del video che si guarda). Le miniature si salvano nella cache dell'app, fino a 600 MB. Gli accessi stanno
+in un file cifrato la cui chiave è custodita dal Keystore del telefono.
 
 ## iCloud Foto → cloud
 
@@ -49,8 +64,7 @@ collegato all'app, organizzata per data, e la tiene aggiornata:
    sito di iCloud (SRP: la password non viene inviata, resta cifrata nel Keystore del telefono per i rinnovi); il
    codice serve di nuovo solo quando Apple lo richiede (in genere ogni uno o due mesi). Servono *Accedi ai dati iCloud
    sul web* attivo e la *Protezione avanzata dei dati* disattivata.
-2. **Destinazione**: una delle cartelle collegate in Sorgenti (app cloud che si vedono nel selettore di sistema:
-   kDrive, Nextcloud, OneDrive…), oppure una nuova.
+2. **Destinazione**: una cartella di un cloud collegato, o una del selettore di sistema.
 3. **Organizzazione**: Anno/Mese, Anno/Mese/Giorno, Anno, Anno-Mese, con il nome del mese, nessuna cartella o uno schema
    personalizzato; le cartelle anno/mese già esistenti vengono riconosciute (come in Importa).
 4. **Copia in background** (WorkManager, con notifica): ogni originale passa direttamente da iCloud alla cartella, senza
@@ -76,15 +90,19 @@ core/      motore in Kotlin puro (porting di archphotos/*.py), verificato con i 
   PlaceNames.kt  luoghi nei nomi di cartelle e file, elenco GeoNames (placenames.py)
   Planner.kt     schemi delle cartelle per le importazioni (uploader.py)
   ICloud.kt Srp.kt ICloudSync.kt   accesso a iCloud Foto (come pyicloud/icloudpd) e copia su un cloud
+  Clouds.kt Rclone.kt   servizi cloud collegabili e motore rclone
+  HeicThumb.kt   miniatura incorporata negli HEIC, letta senza scaricare la foto
   RawPreview.kt  anteprime JPEG incorporate nei RAW (rawpreview.py)
   Faces.kt Geo.kt MediaInfo.kt Fmt.kt
 app/       app Android (Jetpack Compose)
   data/    scansione (MediaStore e cartelle), metadati, miniature, volti (OpenCV), luoghi, esportazione,
-           importazione, scrittura EXIF, eliminazione
+           importazione, scrittura EXIF, eliminazione, cloud (Cloud.kt: un DocumentsProvider sopra rclone)
   ui/      libreria, ricordi, raccolte, ricerca, visore, editor, album, persone, luoghi, utilità, preferenze
+tools/     rclone per Android: i soli servizi usati dall'app, e lo script che lo compila
 ```
 
 ## Licenza
 
 GPL-3.0 o successiva, come ArchPhotos. L'elenco dei luoghi (`core/src/main/resources/gazetteer.tsv.gz`) deriva dai dati
-[GeoNames](https://www.geonames.org) (CC BY 4.0). Mappe © OpenStreetMap contributors.
+[GeoNames](https://www.geonames.org) (CC BY 4.0). Il carattere
+Figtree è distribuito con licenza SIL OFL (`tools/FIGTREE-OFL.txt`), rclone con licenza MIT. Mappe © OpenStreetMap contributors.

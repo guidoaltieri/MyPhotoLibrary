@@ -280,7 +280,9 @@ class CloudManager(private val ctx: Context, private val log: (String) -> Unit) 
             val expected = rclone.stat(remote, path)?.size ?: 0
             if (expected > 0 && tmp.length() != expected) throw IOException("Download incompleto: il file non è stato toccato")
             edit(tmp)
-            rclone.put(remote, path, tmp.length()) { out -> tmp.inputStream().use { it.copyTo(out, 1 shl 16) } }
+            val e = rclone.put(remote, path, tmp.length()) { out -> tmp.inputStream().use { it.copyTo(out, 1 shl 16) } }
+            // la dimensione salvata serve alle letture a pezzi: deve essere subito quella nuova
+            (ctx.applicationContext as App).repo.db.exec("UPDATE media SET filesize=?, mtime=? WHERE path=?", listOf(e.size, e.mtime, uri.toString()))
         } finally {
             tmp.delete()
         }

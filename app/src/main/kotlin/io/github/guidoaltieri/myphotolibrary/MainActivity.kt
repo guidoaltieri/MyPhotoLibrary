@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val repo: Repo get() = (application as App).repo
-    private val nav = Nav()
+    private val nav: Nav get() = (application as App).nav
     private var hasPermission by mutableStateOf(false)
     private var pendingResult: CompletableDeferred<Boolean>? = null
 
@@ -124,6 +124,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) nav.stack.apply { clear(); add(Screen.Home) }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

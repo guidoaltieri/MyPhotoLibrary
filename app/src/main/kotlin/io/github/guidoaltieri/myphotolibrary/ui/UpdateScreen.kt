@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -79,15 +78,13 @@ fun UpdateDialog() {
 /** Sezione «Aggiornamenti» delle Preferenze. */
 fun LazyListScope.updateSettings(repo: Repo) {
     item { SectionTitle("Aggiornamenti") }
-    item {
+    item { Panel {
         val u = repo.updater
         var auto by remember { mutableStateOf(u.auto) }
         ListItem(headlineContent = { Text("Controlla all'avvio") },
             supportingContent = { Text("Versione installata: ${io.github.guidoaltieri.myphotolibrary.BuildConfig.VERSION_NAME} (${u.current}). " +
                     "Le versioni nuove arrivano dalle release del repository GitHub.") },
             trailingContent = { Switch(auto, { auto = it; u.auto = it }) })
-    }
-    item {
         val scope = rememberCoroutineScope()
         var busy by remember { mutableStateOf(false) }
         ListItem(headlineContent = { Text(if (busy) "Controllo…" else "Controlla adesso") }, modifier = Modifier.clickable(enabled = !busy) {
@@ -103,11 +100,11 @@ fun LazyListScope.updateSettings(repo: Repo) {
                 }
             }
         })
-    }
-    item {
+    } }
+    item { Panel(Modifier.padding(top = 10.dp)) {
         var token by remember { mutableStateOf("") }
         var saved by remember { mutableStateOf(repo.updater.token != null) }
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Token di GitHub", style = MaterialTheme.typography.titleSmall)
             Text("Il repository è privato: serve un token in sola lettura (github.com → Settings → Developer settings → " +
                     "Fine-grained tokens: solo il repository MyPhotoLibrary, permesso «Contents: Read-only»). Resta cifrato sul telefono." +
@@ -120,5 +117,5 @@ fun LazyListScope.updateSettings(repo: Repo) {
                 if (saved) TextButton(onClick = { repo.updater.token = null; saved = false }) { Text("Rimuovi") }
             }
         }
-    }
+    } }
 }

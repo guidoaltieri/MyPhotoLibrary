@@ -1,5 +1,6 @@
 package io.github.guidoaltieri.myphotolibrary.ui
 
+import androidx.compose.material.icons.rounded.Cloud
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,13 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -220,6 +219,7 @@ private fun SyncCard(ic: ICloudManager) {
 @Composable
 private fun DestinationCard(ic: ICloudManager) {
     val repo = repo()
+    val nav = nav()
     val ctx = LocalContext.current
     val folders = load(initial = emptyList<Source>()) {
         repo.lib.sources().filter { it.kind == "folder" && it.enabled }.map { s ->
@@ -261,20 +261,22 @@ private fun DestinationCard(ic: ICloudManager) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Destinazione", style = MaterialTheme.typography.titleMedium)
-            Text("Una cartella di un cloud già collegato all'app (Sorgenti): le foto vengono scritte direttamente lì tramite l'app " +
-                    "del servizio, senza copie sul telefono, e compaiono nella libreria man mano.", style = MaterialTheme.typography.bodySmall)
+            Text("Una cartella di un cloud già collegato all'app (Sorgenti): le foto vengono scritte direttamente lì, " +
+                    "senza copie sul telefono, e compaiono nella libreria man mano.", style = MaterialTheme.typography.bodySmall)
             val apps = load(folders, initial = emptyMap<Long, String>()) {
-                folders.mapNotNull { s -> providerName(ctx, s.provider.ifEmpty { android.net.Uri.parse(s.path).authority ?: "" })?.let { s.id to it } }.toMap()
+                folders.mapNotNull { s -> (s.cloud()?.name ?: providerName(ctx, s.provider.ifEmpty { android.net.Uri.parse(s.path).authority ?: "" }))?.let { s.id to it } }.toMap()
             }
             folders.forEach { s ->
                 // il nome dell'app del cloud, per riconoscere la cartella giusta
                 ListItem(headlineContent = { Text(s.name) }, supportingContent = apps[s.id]?.let { app -> @Composable { Text(app) } },
-                    leadingContent = { RadioButton(dest == s.id, { choose(s.id) }) }, trailingContent = { Icon(Icons.Filled.Folder, null) },
+                    leadingContent = { RadioButton(dest == s.id, { choose(s.id) }) }, trailingContent = { Icon(Icons.Rounded.Folder, null) },
                     modifier = Modifier.clickable { choose(s.id) })
             }
-            ListItem(headlineContent = { Text("Collega un'altra cartella…") },
-                supportingContent = { Text("Nel selettore scegli l'app del cloud (es. kDrive, Nextcloud, OneDrive) e la cartella") },
-                leadingContent = { Icon(Icons.Filled.Add, null) }, modifier = Modifier.clickable { picker.launch(null) })
+            ListItem(headlineContent = { Text("Collega un cloud…") }, supportingContent = { Text("Accedi al servizio e scegli la cartella: poi torna qui") },
+                leadingContent = { Icon(Icons.Rounded.Cloud, null) }, modifier = Modifier.clickable { nav.go(Screen.Clouds) })
+            ListItem(headlineContent = { Text("Un'altra cartella del telefono…") },
+                supportingContent = { Text("Scheda SD, chiavetta USB o la cartella di un'altra app") },
+                leadingContent = { Icon(Icons.Rounded.Add, null) }, modifier = Modifier.clickable { picker.launch(null) })
             val destName = folders.firstOrNull { it.id == dest }?.name ?: "Cloud"
             FolderLayoutPicker(layout, { layout = it; if (Layouts.validate(it) == null) ic.layout = it }, useExisting,
                 { useExisting = it; ic.useExisting = it }, destName)

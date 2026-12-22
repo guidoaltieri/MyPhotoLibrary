@@ -1,6 +1,24 @@
 package io.github.guidoaltieri.myphotolibrary.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import io.github.guidoaltieri.myphotolibrary.core.Clouds
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +29,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MotionPhotosOn
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MotionPhotosOn
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,52 +100,109 @@ fun ThumbImage(item: Item, modifier: Modifier = Modifier, size: Int = 256, crop:
 @Composable
 fun ThumbBadges(item: Item, compact: Boolean = false) {
     Box(Modifier.fillMaxSize()) {
-        if (item.favorite) Icon(Icons.Filled.Favorite, null, tint = Color.White,
+        if (item.favorite) Icon(Icons.Rounded.Favorite, null, tint = Color.White,
             modifier = Modifier.align(Alignment.BottomStart).padding(4.dp).size(if (compact) 12.dp else 16.dp))
         Row(Modifier.align(Alignment.BottomEnd).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (item.edits != null && !compact) Icon(Icons.Filled.Edit, null, tint = Color.White, modifier = Modifier.size(12.dp))
+            if (item.edits != null && !compact) Icon(Icons.Rounded.Edit, null, tint = Color.White, modifier = Modifier.size(12.dp))
             if (item.isVideo) {
-                if (!compact) Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                if (!compact) Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(14.dp))
                 Text(Fmt.duration(item.duration), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        if (item.isLive && !compact) Icon(Icons.Filled.MotionPhotosOn, null, tint = Color.White,
+        if (item.isLive && !compact) Icon(Icons.Rounded.MotionPhotosOn, null, tint = Color.White,
             modifier = Modifier.align(Alignment.TopStart).padding(4.dp).size(14.dp))
     }
 }
 
+/** Barra in alto: titolo grande e, sotto, una riga di dettaglio. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Bar(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+fun Bar(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, big: Boolean = false, actions: @Composable () -> Unit = {}) {
     TopAppBar(
         title = {
             Column {
-                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge)
+                if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         navigationIcon = {
-            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Indietro") }
+            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Indietro") }
         },
         actions = { actions() },
+        expandedHeight = if (big) 76.dp else 64.dp,
+        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.background),
     )
 }
 
 @Composable
-fun Empty(title: String, text: String = "", modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+fun Empty(title: String, text: String = "", modifier: Modifier = Modifier, icon: ImageVector = Icons.Rounded.PhotoLibrary) {
+    Column(modifier.fillMaxSize().padding(40.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(88.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 20.dp))
         if (text.isNotEmpty()) Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp))
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
-    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         trailing()
+    }
+}
+
+/** Scheda: un gradino sopra lo sfondo, senza ombre. */
+@Composable
+fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) { Column(content = content) }
+}
+
+/** Gruppo di righe in una scheda, con i margini della pagina. */
+@Composable
+fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Card(modifier.fillMaxWidth().padding(horizontal = 16.dp)) { Column(Modifier.padding(vertical = 6.dp), content = content) }
+
+/** Riga di un elenco: trasparente, così prende il colore della scheda o della finestra che la contiene. */
+@Composable
+fun ListItem(headlineContent: @Composable () -> Unit, modifier: Modifier = Modifier, supportingContent: (@Composable () -> Unit)? = null,
+             leadingContent: (@Composable () -> Unit)? = null, trailingContent: (@Composable () -> Unit)? = null) =
+    androidx.compose.material3.ListItem(headlineContent, modifier, supportingContent = supportingContent, leadingContent = leadingContent,
+        trailingContent = trailingContent, colors = ListItemDefaults.colors(containerColor = Color.Transparent))
+
+/** Simbolo bianco su un quadrato colorato. */
+@Composable
+fun Badge(icon: ImageVector, color: Color, size: Dp = 38.dp) {
+    Box(Modifier.size(size).background(color, RoundedCornerShape(size * 0.32f)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(size * 0.56f), tint = Color.White)
+    }
+}
+
+/** Simbolo di un servizio cloud: colore e iniziali (i loghi sono marchi dei rispettivi proprietari). */
+@Composable
+fun CloudBadge(p: Clouds.Provider, size: Dp = 38.dp) {
+    Box(Modifier.size(size).background(Color(p.color), RoundedCornerShape(size * 0.32f)), contentAlignment = Alignment.Center) {
+        Text(p.initials, color = if (Color(p.color).luminance() > 0.45f) Color(0xFF181A26) else Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.38f).sp)
+    }
+}
+
+/** Scelta tra poche opzioni, a pillola. */
+@Composable
+fun <T> Pills(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+    Surface(modifier, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shadowElevation = 6.dp) {
+        Row(Modifier.padding(4.dp).selectableGroup()) {
+            options.forEach { (k, l) ->
+                val on = k == selected
+                val bg by animateColorAsState(if (on) MaterialTheme.colorScheme.primary else Color.Transparent, label = "pillola")
+                Text(l, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clip(CircleShape).background(bg).selectable(on, role = Role.Tab) { onSelect(k) }.padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+        }
     }
 }
 
@@ -157,6 +231,6 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () ->
     )
 }
 
-val Rounded = RoundedCornerShape(12.dp)
+val Rounded = RoundedCornerShape(20.dp)
 
 fun Modifier.rounded() = this.clip(Rounded)

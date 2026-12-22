@@ -18,8 +18,22 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Test del motore (Kotlin puro)
-        run: ./gradlew --no-daemon :core:test
+      # rclone, il motore dei cloud: un programma Go incluso nell'app
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache-dependency-path: tools/rclone/go.sum
+      - name: Compila rclone per Android
+        run: tools/build-rclone.sh arm64-v8a
+      - name: rclone per i test
+        run: |
+          (cd tools/rclone && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/rclone-app" .)
+          curl -sSfL -o "$RUNNER_TEMP/r.zip" https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip
+          unzip -jo "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP"
+          echo "RCLONE_BIN=$RUNNER_TEMP/rclone-app" >> "$GITHUB_ENV"
+          echo "RCLONE_SERVE_BIN=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
+      - name: Test del motore (Kotlin puro) e delle schermate
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest
       - name: Compila l'app
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
       # per i push l'APK va nella release; come allegato della compilazione solo per le pull request

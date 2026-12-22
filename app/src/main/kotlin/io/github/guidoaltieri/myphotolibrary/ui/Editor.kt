@@ -27,14 +27,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.RotateLeft
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.Filter
-import androidx.compose.material.icons.filled.Flip
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.RotateLeft
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Crop
+import androidx.compose.material.icons.rounded.Filter
+import androidx.compose.material.icons.rounded.Flip
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -92,7 +92,10 @@ import kotlin.math.min
  * per vedere l'originale; «Ripristina originale» in ogni momento. Per i video: taglio e audio.
  */
 @Composable
-fun EditorScreen(id: Long) {
+fun EditorScreen(id: Long) = io.github.guidoaltieri.myphotolibrary.ui.theme.OnBlack { EditorContent(id) }
+
+@Composable
+private fun EditorContent(id: Long) {
     val repo = repo()
     val nav = nav()
     val item = load(id, initial = null as Item?) { repo.lib.item(id) } ?: return
@@ -168,9 +171,9 @@ private fun PhotoEditor(item: Item) {
             }
         }
         NavigationBar(containerColor = Color.Black, modifier = Modifier.navigationBarsPadding()) {
-            NavigationBarItem(tab == "adjust", { tab = "adjust" }, { Icon(Icons.Filled.Tune, null) }, label = { Text("Regola") })
-            NavigationBarItem(tab == "filters", { tab = "filters" }, { Icon(Icons.Filled.Filter, null) }, label = { Text("Filtri") })
-            NavigationBarItem(tab == "crop", { tab = "crop" }, { Icon(Icons.Filled.Crop, null) }, label = { Text("Ritaglia") })
+            NavigationBarItem(tab == "adjust", { tab = "adjust" }, { Icon(Icons.Rounded.Tune, null) }, label = { Text("Regola") })
+            NavigationBarItem(tab == "filters", { tab = "filters" }, { Icon(Icons.Rounded.Filter, null) }, label = { Text("Filtri") })
+            NavigationBarItem(tab == "crop", { tab = "crop" }, { Icon(Icons.Rounded.Crop, null) }, label = { Text("Ritaglia") })
         }
     }
     if (confirmExit) ConfirmDialog("Annullare le modifiche?", "Le modifiche non salvate andranno perse.", "Annulla le modifiche",
@@ -185,7 +188,7 @@ private fun AdjustPanel(recipe: Recipe, selected: String, onSelect: (String) -> 
     Column {
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                FilterChip(false, onAuto, { Text("Migliora") }, leadingIcon = { Icon(Icons.Filled.AutoFixHigh, null, Modifier.size(18.dp)) })
+                FilterChip(false, onAuto, { Text("Migliora") }, leadingIcon = { Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(18.dp)) })
             }
             items(Edit.ADJUSTMENTS) { a ->
                 val v = recipe.adjust[a.key] ?: 0.0
@@ -238,9 +241,9 @@ private fun CropPanel(recipe: Recipe, base: Bitmap?, onChange: (Recipe) -> Unit)
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // il riquadro di ritaglio segue la foto ruotata o riflessa
             IconButton(onClick = { onChange(recipe.copy(rotate = (recipe.rotate + 270) % 360, crop = recipe.crop?.let { Edit.rotateCrop(it, -90) })) }) {
-                Icon(Icons.AutoMirrored.Filled.RotateLeft, "Ruota", tint = Color.White)
+                Icon(Icons.AutoMirrored.Rounded.RotateLeft, "Ruota", tint = Color.White)
             }
-            IconButton(onClick = { onChange(recipe.copy(flipH = !recipe.flipH, crop = recipe.crop?.let { Edit.flipCrop(it, true) })) }) { Icon(Icons.Filled.Flip, "Rifletti", tint = Color.White) }
+            IconButton(onClick = { onChange(recipe.copy(flipH = !recipe.flipH, crop = recipe.crop?.let { Edit.flipCrop(it, true) })) }) { Icon(Icons.Rounded.Flip, "Rifletti", tint = Color.White) }
             Text("Raddrizza ${"%.1f".format(recipe.straighten)}°", color = Color.White, modifier = Modifier.weight(1f))
             TextButton(onClick = { onChange(recipe.copy(crop = null, straighten = 0.0, aspect = null)) }) { Text("Azzera") }
         }
@@ -389,7 +392,7 @@ private fun VideoEditor(item: Item) {
             RangeSlider(range, { range = it }, valueRange = 0f..dur.toFloat())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { recipe = recipe.copy(mute = !recipe.mute) }) {
-                    Icon(if (recipe.mute) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, "Audio", tint = Color.White)
+                    Icon(if (recipe.mute) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Audio", tint = Color.White)
                 }
                 Text(if (recipe.mute) "Audio disattivato" else "Audio attivo", color = Color.White)
             }

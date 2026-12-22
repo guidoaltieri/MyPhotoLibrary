@@ -1,5 +1,8 @@
 package io.github.guidoaltieri.myphotolibrary.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -22,12 +25,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -62,7 +65,7 @@ import kotlinx.coroutines.isActive
 
 /** Ricordi creati da soli (un giorno come oggi, viaggi, giornate speciali, il meglio di…). */
 @Composable
-fun MemoriesTab() {
+fun MemoriesTab(bottom: Dp) {
     val repo = repo()
     val nav = nav()
     var onlyFav by remember { mutableStateOf(false) }
@@ -70,7 +73,7 @@ fun MemoriesTab() {
     when {
         mems == null -> {}
         mems.isEmpty() -> Empty("Nessun ricordo per ora", "I ricordi compaiono quando la fototeca contiene abbastanza foto con data e luogo.")
-        else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        else -> LazyColumn(contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, bottom + 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!onlyFav, { onlyFav = false }, { Text("Tutti") })
@@ -86,14 +89,14 @@ fun MemoriesTab() {
 
 @Composable
 fun MemoryCard(m: Memory, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().aspectRatio(0.95f).rounded().clickable(onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(0.9f).clip(MaterialTheme.shapes.extraLarge).clickable(onClick = onClick)) {
         m.cover?.let { ThumbImage(it, Modifier.fillMaxSize(), size = 1024) }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)), startY = 300f)))
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)), startY = 400f)))
+        Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
+            Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineLarge)
             Text(m.subtitle, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.titleSmall)
         }
-        if (m.favorite) Icon(Icons.Filled.Favorite, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp))
+        if (m.favorite) Icon(Icons.Rounded.Favorite, null, tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp))
     }
 }
 
@@ -112,12 +115,12 @@ fun MemoryScreen(key: String) {
     }
     val ids = if (all) m.allIds else m.ids
     GridScreen("ids:" + ids.joinToString(","), m.title, subtitle = m.subtitle, extraActions = {
-        IconButton(onClick = { nav.go(Screen.Slideshow(m.ids, m.title)) }) { Icon(Icons.Filled.PlayArrow, "Presentazione") }
+        IconButton(onClick = { nav.go(Screen.Slideshow(m.ids, m.title)) }) { Icon(Icons.Rounded.PlayArrow, "Presentazione") }
         IconButton(onClick = { repo.io { repo.lib.setMemoryState(m.key, favorite = !m.favorite) } }) {
-            Icon(if (m.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Preferito")
+            Icon(if (m.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Preferito")
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Altro") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Altro") }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text("Rinomina…") }, { menu = false; rename = true })
                 DropdownMenuItem({ Text(if (all) "Mostra le migliori" else "Mostra tutte (${m.count})") }, { menu = false; all = !all })
@@ -132,11 +135,11 @@ fun MemoryScreen(key: String) {
         Box(Modifier.fillMaxWidth().height(260.dp).clickable { nav.go(Screen.Slideshow(m.ids, m.title)) }) {
             m.cover?.let { ThumbImage(it, Modifier.fillMaxSize(), size = 1024) }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
-            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
+                Text(m.title, color = Color.White, style = MaterialTheme.typography.headlineLarge)
                 Text(m.subtitle, color = Color.White)
             }
-            Icon(Icons.Filled.PlayArrow, "Presentazione", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(64.dp))
+            Icon(Icons.Rounded.PlayArrow, "Presentazione", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(64.dp))
         }
     })
     if (rename) TextDialog("Rinomina ricordo", m.title, onDismiss = { rename = false }) { t -> repo.io { repo.lib.setMemoryState(m.key, title = t) } }
@@ -166,6 +169,7 @@ fun SlideshowScreen(ids: List<Long>, title: String) {
             delay(40)
         }
     }
+    io.github.guidoaltieri.myphotolibrary.ui.theme.OnBlack {
     Box(Modifier.fillMaxSize().background(Color.Black).clickable { playing = !playing }) {
         if (items.isNotEmpty()) {
             AnimatedContent(index, transitionSpec = { fadeIn(tween(900)) togetherWith fadeOut(tween(900)) }, label = "slide") { i ->
@@ -177,13 +181,14 @@ fun SlideshowScreen(ids: List<Long>, title: String) {
                     })
             }
         }
-        Column(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding().padding(16.dp)) {
             LinearProgressIndicator(progress = { (index + progress) / items.size.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Color.White, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(top = 8.dp))
-                IconButton(onClick = { playing = !playing }) { Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, "Pausa", tint = Color.White) }
-                IconButton(onClick = { nav.back() }) { Icon(Icons.Filled.Close, "Chiudi", tint = Color.White) }
+                IconButton(onClick = { playing = !playing }) { Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Pausa", tint = Color.White) }
+                IconButton(onClick = { nav.back() }) { Icon(Icons.Rounded.Close, "Chiudi", tint = Color.White) }
             }
         }
+    }
     }
 }

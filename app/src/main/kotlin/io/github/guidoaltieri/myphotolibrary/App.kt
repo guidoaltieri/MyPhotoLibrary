@@ -19,6 +19,9 @@ class App : Application(), SingletonImageLoader.Factory {
     lateinit var repo: Repo
         private set
 
+    /** Schermate aperte: restano anche se Android ricrea la finestra (rotazione, ritorno dal browser). */
+    val nav by lazy { io.github.guidoaltieri.myphotolibrary.ui.Nav() }
+
     override fun onCreate() {
         super.onCreate()
         repo = Repo(this)

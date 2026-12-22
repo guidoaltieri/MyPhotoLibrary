@@ -16,12 +16,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.MergeType
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MergeType
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -54,7 +53,7 @@ fun PeopleScreen() {
     val ready = repo.faces.modelsReady()
     Scaffold(topBar = {
         Bar("Persone", if (selected.isNotEmpty()) "${selected.size} selezionate" else "", onBack = { nav.back() }) {
-            if (selected.size >= 2) IconButton(onClick = { merge = true }) { Icon(Icons.Filled.MergeType, "Unisci") }
+            if (selected.size >= 2) IconButton(onClick = { merge = true }) { Icon(Icons.Rounded.MergeType, "Unisci") }
         }
     }) { pad ->
         LazyVerticalGrid(GridCells.Adaptive(96.dp), Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(12.dp),
@@ -113,10 +112,10 @@ fun PersonScreen(id: Long) {
     val names = load(initial = emptyList<String>()) { repo.lib.personNames() }
     GridScreen("person:$id", p.name.ifEmpty { "Senza nome" }, extraActions = {
         IconButton(onClick = { repo.io { repo.lib.setPersonFavorite(id, !p.favorite) } }) {
-            Icon(if (p.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Preferita")
+            Icon(if (p.favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Preferita")
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Altro") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Altro") }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(if (p.name.isEmpty()) "Dai un nome…" else "Rinomina…") }, { menu = false; rename = true })
                 DropdownMenuItem({ Text("Nascondi persona") }, { menu = false; repo.io { repo.lib.hidePerson(id) }; nav.back() })
