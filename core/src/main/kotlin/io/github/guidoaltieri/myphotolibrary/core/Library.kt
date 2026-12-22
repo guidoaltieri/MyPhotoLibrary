@@ -896,17 +896,31 @@ class Library(val db: Db) {
     fun markIcloudSynced(record: String, path: String) =
         db.exec("INSERT OR REPLACE INTO icloud_assets(record, path, synced) VALUES (?,?,?)", listOf(record, path, now()))
 
-    fun icloudSyncedCount(): Int = db.scalarLong("SELECT COUNT(*) FROM icloud_assets").toInt()
+    fun icloudSyncedCount(prefix: String = ""): Int = db.scalarLong("SELECT COUNT(*) FROM icloud_assets WHERE ${mine(prefix)}").toInt()
 
-    fun clearIcloudSynced() = db.exec("DELETE FROM icloud_assets")
+    /** [prefix]: "" le foto di iCloud, «google:» quelle di Google Foto (la stessa tabella). */
+    fun clearIcloudSynced(prefix: String = "") = db.exec("DELETE FROM icloud_assets WHERE ${mine(prefix)}")
+
+    private fun mine(prefix: String) = if (prefix.isEmpty()) "record NOT LIKE 'google:%'" else "record LIKE '$prefix%'"
+
+    /** L'elemento della fototeca copiato come [record], e i suoi dati corretti (senza toccare il file). */
+    fun icloudItem(sourceId: Long, record: String): Long? = db.one("SELECT m.id FROM icloud_assets i JOIN media m ON m.relpath = i.path AND m.source_id = ? WHERE i.record = ?",
+        listOf(sourceId, record))?.long("id")
+
+    fun applyRemoteMeta(id: Long, taken: Double, lat: Double?, lon: Double?, caption: String?) {
+        db.exec("UPDATE media SET taken=?, taken_guess=0, lat=COALESCE(?, lat), lon=COALESCE(?, lon), caption=COALESCE(?, caption) WHERE id=?",
+            listOf(taken, lat, lon, caption, id))
+        keepIcloudMeta(id, location = lat != null, caption = caption != null)
+        refold(listOf(id))
+    }
 
     /**
      * Dimentica le foto di iCloud segnate come copiate ma assenti dalla fototeca di [sourceId]
      * (prima i file già presenti nella destinazione venivano saltati senza entrare in libreria):
      * la sincronizzazione successiva le aggiunge. Restituisce quante.
      */
-    fun pruneIcloudSynced(sourceId: Long): Int = db.update(
-        "DELETE FROM icloud_assets WHERE path IS NULL OR path NOT IN (SELECT relpath FROM media WHERE source_id=? AND deleted IS NULL)",
+    fun pruneIcloudSynced(sourceId: Long, prefix: String = ""): Int = db.update(
+        "DELETE FROM icloud_assets WHERE ${mine(prefix)} AND (path IS NULL OR path NOT IN (SELECT relpath FROM media WHERE source_id=? AND deleted IS NULL))",
         listOf(sourceId))
 
     // --- volti ----------------------------------------------------------------------------

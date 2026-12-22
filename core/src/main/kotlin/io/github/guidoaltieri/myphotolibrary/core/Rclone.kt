@@ -240,6 +240,15 @@ class Rclone(private val executable: String, private val config: File, private v
         return c.inputStream
     }
 
+    /** Gli archivi di Google Takeout in una cartella, letti a pezzi da dove sono. */
+    fun archives(remote: String, path: String): List<Takeout.Archive> = list(remote, path).filter { !it.isDir }.map { e ->
+        object : Takeout.Archive {
+            override val name = e.name
+            override val size = e.size
+            override fun open(offset: Long, length: Long) = this@Rclone.open(remote, e.path, offset, length)
+        }
+    }
+
     fun read(remote: String, path: String, offset: Long, length: Int): ByteArray = open(remote, path, offset, length.toLong()).use { input ->
         val buf = ByteArray(length)
         var n = 0

@@ -154,6 +154,8 @@ fun CollectionsTab(bottom: Dp) {
                     modifier = Modifier.clickable { nav.go(Screen.Clouds) })
                 ListItem(headlineContent = { Text("iCloud Foto") }, supportingContent = { Text("Copia le foto di iCloud su un tuo cloud") },
                     leadingContent = { Badge(Icons.Rounded.Cloud, Color(0xFF3B9CF5)) }, modifier = Modifier.clickable { nav.go(Screen.ICloud) })
+                ListItem(headlineContent = { Text("Google Foto") }, supportingContent = { Text("Copia le foto di Google su un tuo cloud") },
+                    leadingContent = { Badge(Icons.Rounded.Cloud, Color(0xFF34A06B)) }, modifier = Modifier.clickable { nav.go(Screen.GooglePhotos) })
             }
         }
         item {

@@ -47,6 +47,9 @@ class Repo(val ctx: Context) {
     val importer = Importer(ctx, reader)
     val faces = FaceAnalyzer(ctx, lib)
     val icloud by lazy { ICloudManager(ctx, this) }
+    val google by lazy { GooglePhotosManager(ctx, this) }
+    /** una copia alla volta (iCloud Foto o Google Foto): scrivono nella stessa fototeca e spesso nella stessa cartella */
+    val copying = kotlinx.coroutines.sync.Mutex()
     val clouds by lazy { CloudManager(ctx) { icloud.log(it) } }
     val cloudLogin by lazy { CloudLogin(ctx, clouds, scope) }
     val updater by lazy { Updater(ctx) }

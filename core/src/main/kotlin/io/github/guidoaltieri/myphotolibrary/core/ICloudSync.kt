@@ -16,6 +16,7 @@ class ICloudSync(
     private val dest: Destination,
     layout: String,
     useExisting: Boolean,
+    private val prefix: String = "",          // «google:» per la copia di Google Foto (GoogleSync)
     private val log: (String) -> Unit = {},
 ) {
     /** L'elenco e gli originali di iCloud (ICloudPhotos, o uno finto nei test). */
@@ -60,7 +61,7 @@ class ICloudSync(
         val messages = mutableListOf<String>()
         val token = "icloud-%.0f".format(java.util.Locale.ROOT, Library.now())
         // foto segnate come copiate ma non in libreria: si rilegge tutto per aggiungerle
-        val missing = lib.pruneIcloudSynced(source.id)
+        val missing = if (prefix.isEmpty()) lib.pruneIcloudSynced(source.id) else 0
         if (missing > 0) log("$missing foto già copiate non erano nella fototeca: si aggiungono")
         val full = full || missing > 0
         while (!cancelled()) {
@@ -69,7 +70,7 @@ class ICloudSync(
                 lib.pairLivePhotos(source.id)
                 return Result(copied, skipped, errors, messages, complete = true)
             }
-            if (offset == 0) log("Le più recenti su iCloud: " + p.assets.take(3).joinToString { a ->
+            if (offset == 0 && prefix.isEmpty()) log("Le più recenti su iCloud: " + p.assets.take(3).joinToString { a ->
                 "${a.filename} (${Fmt.day(a.taken)}${if (lib.icloudSynced(a.id)) ", già copiata" else ""})" })
             offset += p.consumed
             for (a in p.assets) {
@@ -127,7 +128,7 @@ class ICloudSync(
     private fun addToLibrary(a: ICloudAsset, w: Written, rel: String, name: String, video: Boolean, width: Int, height: Int,
                              taken: Double, token: String, importId: Long?, duration: Double? = null) {
         val m = MediaMeta(kind = if (video) "video" else "photo", width = width, height = height, taken = taken,
-            lat = a.lat, lon = a.lon, caption = a.caption, duration = duration)
+            lat = a.lat, lon = a.lon, caption = a.caption, duration = duration, takenGuess = a.taken == null)
         if (!video && a.liveUrl != null) m.flags += "live"
         m.finish(name, w.size, w.mtime)
         val id = lib.upsert(source.id, w.path, name, rel, m, token, importId, merge = true)

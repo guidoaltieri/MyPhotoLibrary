@@ -27,9 +27,10 @@ sealed interface Screen {
     data object Settings : Screen
     data object Import : Screen
     data object ICloud : Screen
+    data object GooglePhotos : Screen
     data object Clouds : Screen
     data class CloudLogin(val provider: String) : Screen
-    data class CloudFolder(val remote: String, val path: String = "") : Screen
+    data class CloudFolder(val remote: String, val path: String = "", val archives: Boolean = false) : Screen
 }
 
 class Nav {

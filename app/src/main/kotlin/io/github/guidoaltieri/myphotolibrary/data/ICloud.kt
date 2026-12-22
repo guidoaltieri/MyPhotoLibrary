@@ -30,6 +30,7 @@ import io.github.guidoaltieri.myphotolibrary.core.ICloudSync
 import io.github.guidoaltieri.myphotolibrary.core.Layouts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.KeyStore
@@ -84,7 +85,7 @@ private class FileStore(private val file: File) : ICloudStore {
  * iCloud Foto → cartella di un cloud collegato: accesso, configurazione e avvio della copia in
  * background (WorkManager), anche a ogni apertura dell'app per le foto nuove.
  */
-class ICloudManager(private val ctx: Context, private val repo: Repo) {
+class ICloudManager(private val ctx: Context, private val repo: Repo) : PhotoCopy {
     private val secrets = Secrets(ctx)
     private val prefs = ctx.getSharedPreferences("icloud", Context.MODE_PRIVATE)
     private var session: ICloudSession? = null
@@ -103,22 +104,22 @@ class ICloudManager(private val ctx: Context, private val repo: Repo) {
         get() = prefs.getString("apple_id", "") ?: ""
         private set(v) = prefs.edit().putString("apple_id", v).apply()
     /** cartella di destinazione e copia automatica, osservabili dall'interfaccia */
-    val destination = MutableStateFlow(prefs.getLong("dest", -1))
+    override val destination = MutableStateFlow(prefs.getLong("dest", -1))
     val autoCopy = MutableStateFlow(prefs.getBoolean("enabled", false))
 
-    var destSource: Long
+    override var destSource: Long
         get() = destination.value
         set(v) {
             destination.value = v
             prefs.edit().putLong("dest", v).apply()
         }
-    var layout: String
+    override var layout: String
         get() = prefs.getString("layout", Layouts.DEFAULT) ?: Layouts.DEFAULT
         set(v) = prefs.edit().putString("layout", v).apply()
-    var useExisting: Boolean
+    override var useExisting: Boolean
         get() = prefs.getBoolean("use_existing", true)
         set(v) = prefs.edit().putBoolean("use_existing", v).apply()
-    var enabled: Boolean
+    override var enabled: Boolean
         get() = autoCopy.value
         set(v) {
             autoCopy.value = v
@@ -255,7 +256,7 @@ class ICloudManager(private val ctx: Context, private val repo: Repo) {
      * corso non viene mai sostituita (prima ripartiva da capo a ogni tocco); [replace] serve solo a
      * cambiare destinazione o a non aspettare un nuovo tentativo programmato.
      */
-    fun schedule(replace: Boolean = false) {
+    override fun schedule(replace: Boolean) {
         if (!enabled || !configured) return
         if (replace && running.value) {
             log("Copia già in corso: prosegue")
@@ -287,8 +288,13 @@ class ICloudManager(private val ctx: Context, private val repo: Repo) {
         if (running.value) setStatus("Copia fermata: riprenderà da dove era arrivata")
     }
 
+    override fun forgetCopied() {
+        repo.lib.clearIcloudSynced()
+        fullDone = false
+    }
+
     /** Nuova destinazione: la copia in corso (verso la vecchia) si ferma e si riparte. */
-    fun restart() {
+    override fun restart() {
         if (!enabled || !configured) return
         log("Nuova destinazione: copia avviata")
         enqueue(ExistingWorkPolicy.REPLACE)
@@ -403,14 +409,16 @@ class ICloudWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         }
         icloud.working(true)
         return try {
-            val ok = icloud.sync({ isStopped }) { text ->
+            val copying = (applicationContext as App).repo.copying
+            if (copying.isLocked) icloud.setStatus("In attesa che finisca la copia di Google Foto…")
+            val ok = copying.withLock { icloud.sync({ isStopped }) { text ->
                 if (!isStopped) try {
                     // l'avanzamento è solo informativo: un errore qui non deve fermare la copia
                     setProgress(workDataOf("text" to text))
                     setForeground(foreground(text))
                 } catch (e: Exception) {
                 }
-            }
+            } }
             if (ok) Result.success() else Result.failure()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException || isStopped) {
@@ -423,7 +431,7 @@ class ICloudWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             }
         } finally {
             icloud.working(false)
-            if (!icloud.running.value) (applicationContext as App).repo.task.value = null
+            if (!icloud.running.value && !(applicationContext as App).repo.google.running.value) (applicationContext as App).repo.task.value = null
         }
     }
 }

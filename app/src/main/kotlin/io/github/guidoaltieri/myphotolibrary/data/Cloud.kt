@@ -194,10 +194,10 @@ class CloudManager(private val ctx: Context, private val log: (String) -> Unit) 
     fun takeOver(s: io.github.guidoaltieri.myphotolibrary.core.Source, remote: String, path: String, name: String) {
         val repo = (ctx.applicationContext as App).repo
         val tree = tree(remote, path)
-        repo.icloud.stop()
+        repo.icloud.stop(); repo.google.stop()
         repo.lib.moveSource(s.id, name, tree.toString(), AUTHORITY) { rel -> file(tree, remote, listOf(path, rel).filter { it.isNotEmpty() }.joinToString("/")).toString() }
         try { ctx.contentResolver.releasePersistableUriPermission(Uri.parse(s.path), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (e: Exception) {}
-        repo.icloud.schedule()
+        repo.icloud.schedule(); repo.google.schedule()
     }
 
     /** Un account come destinazione di importazioni e copie da iCloud: i dati passano senza file sul telefono. */

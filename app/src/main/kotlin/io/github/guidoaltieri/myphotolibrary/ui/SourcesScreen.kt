@@ -183,6 +183,8 @@ fun SourcesScreen() {
                         leadingContent = { Badge(Icons.Rounded.Add, Color(0xFF6B7085)) }, modifier = Modifier.clickable { picker.launch(null) })
                     ListItem(headlineContent = { Text("iCloud Foto") }, supportingContent = { Text("Copia le foto di iCloud in una di queste cartelle") },
                         leadingContent = { Badge(Icons.Rounded.Cloud, Color(0xFF3B9CF5)) }, modifier = Modifier.clickable { nav.go(Screen.ICloud) })
+                    ListItem(headlineContent = { Text("Google Foto") }, supportingContent = { Text("Copia le foto di Google in una di queste cartelle") },
+                        leadingContent = { Badge(Icons.Rounded.Cloud, Color(0xFF34A06B)) }, modifier = Modifier.clickable { nav.go(Screen.GooglePhotos) })
                 }
             }
             item { LogButton(repo.icloud) }
@@ -205,10 +207,14 @@ fun SourcesScreen() {
 
 /** Toglie una sorgente dalla fototeca; i file restano dove sono. */
 private fun forgetSource(repo: io.github.guidoaltieri.myphotolibrary.data.Repo, s: Source) {
-    // era la destinazione di iCloud Foto: la copia si ferma finché non se ne sceglie un'altra
+    // era la destinazione di iCloud Foto o Google Foto: la copia si ferma finché non se ne sceglie un'altra
     if (repo.icloud.destSource == s.id) {
         repo.icloud.stop()
         repo.icloud.destSource = -1
+    }
+    if (repo.google.destSource == s.id) {
+        repo.google.stop()
+        repo.google.destSource = -1
     }
     repo.lib.removeSource(s.id)
     try { repo.ctx.contentResolver.releasePersistableUriPermission(Uri.parse(s.path), Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (e: Exception) {}

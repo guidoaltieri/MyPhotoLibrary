@@ -145,6 +145,7 @@ class ScreenshotTest {
         tap("Giorni"); shot("altre-giorni")
         go(Screen.Sources); shot("altre-sorgenti"); back()
         go(Screen.ICloud); shot("altre-icloud"); back()
+        go(Screen.GooglePhotos); shot("altre-google"); back()
         go(Screen.Import); shot("altre-importa"); back()
         go(Screen.Grid("favorites", "Preferiti")); shot("altre-preferiti"); back()
         go(Screen.Album(1)); shot("altre-album"); back()

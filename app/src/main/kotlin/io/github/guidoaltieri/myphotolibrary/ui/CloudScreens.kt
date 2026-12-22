@@ -226,7 +226,7 @@ private fun QuestionDialog(q: Rclone.Question, onCancel: () -> Unit, onAnswer: (
 
 /** Cartelle di un account: si entra in quella con le foto e la si aggiunge alla fototeca. */
 @Composable
-fun CloudFolderScreen(remote: String, start: String) {
+fun CloudFolderScreen(remote: String, start: String, archives: Boolean = false) {
     val repo = repo()
     val nav = nav()
     val account = remember(remote) { repo.clouds.account(remote) } ?: return
@@ -262,13 +262,18 @@ fun CloudFolderScreen(remote: String, start: String) {
     }
     androidx.activity.compose.BackHandler(path.isNotEmpty()) { path = dirname(path) }
     Scaffold(topBar = {
-        Bar(if (path.isEmpty()) account.label else basename(path), if (path.isEmpty()) "Scegli la cartella delle foto" else "${account.label} / $path",
+        Bar(if (path.isEmpty()) account.label else basename(path), if (path.isEmpty()) if (archives) "Scegli la cartella con gli archivi di Takeout" else "Scegli la cartella delle foto" else "${account.label} / $path",
             onBack = { if (path.isEmpty()) nav.back() else path = dirname(path) }) {
             IconButton(onClick = { create = true }) { Icon(Icons.Rounded.CreateNewFolder, "Nuova cartella") }
         }
     }, bottomBar = {
         Box(Modifier.fillMaxWidth().padding(20.dp, 8.dp)) {
             Button(enabled = listing?.isSuccess == true && !checking, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp), onClick = {
+                if (archives) {
+                    repo.google.chooseArchives(CloudManager.tree(remote, path).toString())
+                    nav.back()
+                    return@Button
+                }
                 checking = true
                 repo.io {
                     val found = repo.clouds.sameFolder(remote, path)
@@ -286,7 +291,8 @@ fun CloudFolderScreen(remote: String, start: String) {
             else -> LazyColumn(Modifier.padding(pad).fillMaxSize()) {
                 val files = listing?.getOrNull().orEmpty().count { !it.isDir && io.github.guidoaltieri.myphotolibrary.core.MediaInfo.isMedia(it.name) }
                 item {
-                    Text(listOfNotNull(if (files > 0) "$files foto e video qui" else null, if (dirs.isEmpty()) "nessuna sottocartella" else null)
+                    val zips = listing?.getOrNull().orEmpty().count { !it.isDir && it.name.lowercase().endsWith(".zip") }
+                    Text(if (archives) (if (zips > 0) "$zips archivi .zip qui" else "Nessun archivio .zip qui (puoi sceglierla anche prima che arrivino)") else listOfNotNull(if (files > 0) "$files foto e video qui" else null, if (dirs.isEmpty()) "nessuna sottocartella" else null)
                         .joinToString(", ").ifEmpty { "Le sottocartelle sono comprese" }.replaceFirstChar(Char::uppercase),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp, 4.dp, 20.dp, 8.dp))
                 }

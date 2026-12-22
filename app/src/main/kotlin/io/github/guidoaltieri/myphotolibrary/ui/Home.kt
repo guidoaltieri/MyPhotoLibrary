@@ -225,8 +225,9 @@ private fun ScreenContent(s: Screen, hasPermission: Boolean, onRequestPermission
         Screen.Settings -> SettingsScreen()
         Screen.Import -> ImportScreen()
         Screen.ICloud -> ICloudScreen()
+        Screen.GooglePhotos -> GooglePhotosScreen()
         Screen.Clouds -> CloudsScreen()
         is Screen.CloudLogin -> CloudLoginScreen(s.provider)
-        is Screen.CloudFolder -> CloudFolderScreen(s.remote, s.path)
+        is Screen.CloudFolder -> CloudFolderScreen(s.remote, s.path, s.archives)
     }
 }

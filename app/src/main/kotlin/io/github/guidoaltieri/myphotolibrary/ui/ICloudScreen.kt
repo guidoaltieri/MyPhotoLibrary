@@ -52,6 +52,7 @@ import io.github.guidoaltieri.myphotolibrary.core.Fmt
 import io.github.guidoaltieri.myphotolibrary.core.Layouts
 import io.github.guidoaltieri.myphotolibrary.core.Source
 import io.github.guidoaltieri.myphotolibrary.data.ICloudManager
+import io.github.guidoaltieri.myphotolibrary.data.PhotoCopy
 import io.github.guidoaltieri.myphotolibrary.data.Storage
 import kotlinx.coroutines.launch
 
@@ -217,7 +218,7 @@ private fun SyncCard(ic: ICloudManager) {
 }
 
 @Composable
-private fun DestinationCard(ic: ICloudManager) {
+fun DestinationCard(ic: PhotoCopy) {
     val repo = repo()
     val nav = nav()
     val ctx = LocalContext.current
@@ -235,7 +236,7 @@ private fun DestinationCard(ic: ICloudManager) {
         val changed = id != ic.destSource
         if (changed) {
             // nuova destinazione: le foto vanno copiate anche lì
-            repo.lib.clearIcloudSynced(); ic.fullDone = false
+            ic.forgetCopied()
         }
         ic.destSource = id; dest = id
         // scelta la cartella, la copia parte subito (si può sempre fermare con l'interruttore)
@@ -260,7 +261,7 @@ private fun DestinationCard(ic: ICloudManager) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Destinazione", style = MaterialTheme.typography.titleMedium)
+            Text(if (ic is ICloudManager) "Destinazione" else "3. Destinazione", style = MaterialTheme.typography.titleMedium)
             Text("Una cartella di un cloud già collegato all'app (Cloud e cartelle): le foto vengono scritte direttamente lì, " +
                     "senza copie sul telefono, e compaiono nella libreria man mano.", style = MaterialTheme.typography.bodySmall)
             val apps = load(folders, initial = emptyMap<Long, String>()) {

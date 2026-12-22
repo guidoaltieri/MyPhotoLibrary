@@ -71,8 +71,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // a ogni apertura, anche tornando all'app dallo sfondo: foto nuove di iCloud da copiare
+        // a ogni apertura, anche tornando all'app dallo sfondo: foto nuove di iCloud e Google da copiare
         repo.icloud.schedule()
+        repo.google.schedule()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

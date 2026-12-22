@@ -74,6 +74,32 @@ class CloudDeviceTest {
         DocumentsContract.deleteDocument(app.contentResolver, Uri.parse(w.path))
         assertNull(clouds.rclone.stat(a.remote, "2024/07 - Luglio/nuova è.jpg"))
 
+        // Google Foto: un archivio di Takeout sullo stesso cloud, letto a pezzi e copiato con i suoi dati
+        val photo = java.io.ByteArrayOutputStream().also {
+            android.graphics.Bitmap.createBitmap(400, 300, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+        }.toByteArray()
+        val zip = java.io.ByteArrayOutputStream().also { out ->
+            java.util.zip.ZipOutputStream(out).use { z ->
+                fun add(n: String, b: ByteArray) { z.putNextEntry(java.util.zip.ZipEntry("Takeout/Google Foto/Foto da 2021/$n")); z.write(b); z.closeEntry() }
+                add("PXL_9.jpg", photo)
+                add("PXL_9.jpg.supplemental-metadata.json", """{"title":"PXL_9.jpg","description":"Al lago","photoTakenTime":{"timestamp":"1621080000"},"geoData":{"latitude":45.9,"longitude":9.2}}""".toByteArray())
+            }
+        }.toByteArray()
+        Storage.target(app, tree).put("Takeout/takeout-20260601T000000Z-1-001.zip", zip.size.toLong()) { it.write(zip) }
+        val google = repo.google
+        google.chooseArchives(CloudManager.tree(a.remote, "Takeout").toString())
+        google.destSource = src
+        assertTrue(google.configured)
+        runBlocking { assertTrue(google.sync({ false }) {}) }
+        assertEquals(google.status.value, 1, repo.lib.icloudSyncedCount(io.github.guidoaltieri.myphotolibrary.core.Takeout.PREFIX))
+        val copied = repo.lib.media("source:$src").single { it.name == "PXL_9.jpg" }
+        assertEquals("Al lago", repo.lib.detail(copied.id)!!.s("caption"))
+        assertEquals(1_621_080_000.0, copied.taken, 1.0)
+        assertEquals(45.9, copied.lat!!, 0.01)
+        assertArrayEquals(photo, app.contentResolver.openInputStream(Uri.parse(copied.path))!!.use { it.readBytes() })
+        runBlocking { google.sync({ false }) {} }
+        assertTrue(google.status.value, "Nessuna foto nuova" in google.status.value)
+
         clouds.disconnect(a.remote)
         assertTrue(clouds.accounts().isEmpty())
     }

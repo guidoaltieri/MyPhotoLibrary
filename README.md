@@ -78,6 +78,21 @@ Lo spazio usato sul telefono dipende anche dall'app del cloud: alcune tengono un
 hanno caricati. Album condivisi e libreria condivisa di iCloud non sono inclusi. Il protocollo è quello di
 [icloudpd](https://github.com/icloud-photos-downloader/icloud_photos_downloader), non un'API ufficiale di Apple.
 
+## Google Foto → cloud
+
+**Raccolte → Google Foto** copia la fototeca di Google Foto nella cartella di un cloud. Dal 31 marzo 2025 Google non lascia più
+leggere alle app tutta la fototeca: l'unica via completa è **Google Takeout**, che può salvarla da sola su Drive, Dropbox, OneDrive o Box
+(la prima volta tutta, poi ogni due mesi le novità, per un anno).
+
+1. **Takeout**: seleziona solo Google Foto, destinazione il cloud, frequenza ogni 2 mesi, tipo di file **.zip**.
+2. **Archivi**: collega quel cloud all'app e scegli la cartella `Takeout` (o una cartella del telefono, se li hai scaricati).
+3. **Destinazione e organizzazione**: come per iCloud Foto.
+4. **Copia in background**: gli archivi si leggono dove sono, a pezzi, senza scaricarli sul telefono. Ogni foto arriva in libreria con data,
+   luogo, didascalia e preferita di Google. Le foto già copiate (stesso contenuto) non si ripetono; se una parte
+   dell'esportazione arriva dopo, si aggiungono i dati che mancavano. Il controllo si ripete all'apertura e ogni 6 ore.
+
+Gli archivi occupano spazio finché non li elimini. Gli album di Google non vengono ricreati, il cestino è escluso.
+
 ## Struttura del codice
 
 ```
@@ -90,6 +105,7 @@ core/      motore in Kotlin puro (porting di archphotos/*.py), verificato con i 
   PlaceNames.kt  luoghi nei nomi di cartelle e file, elenco GeoNames (placenames.py)
   Planner.kt     schemi delle cartelle per le importazioni (uploader.py)
   ICloud.kt Srp.kt ICloudSync.kt   accesso a iCloud Foto (come pyicloud/icloudpd) e copia su un cloud
+  Takeout.kt     archivi di Google Takeout e copia di Google Foto (takeout.py, googlecopy.py)
   Clouds.kt Rclone.kt   servizi cloud collegabili e motore rclone
   HeicThumb.kt   miniatura incorporata negli HEIC, letta senza scaricare la foto
   RawPreview.kt  anteprime JPEG incorporate nei RAW (rawpreview.py)
