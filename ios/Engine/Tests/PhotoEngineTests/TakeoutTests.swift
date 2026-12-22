@@ -212,6 +212,26 @@ final class TakeoutTests: XCTestCase {
             if let t = try? await Takeout([Archive("takeout.zip", d)]) { for i in t.items { _ = try? await i.entry.data() } } }
     }
 
+    /// Foto diverse con lo stesso nome, anche da Google Foto: nessuna copia in più ai giri successivi.
+    func testSameNameIsNotCopiedAgain() async throws {
+        let a = Archive("t.zip", zip((1...3).flatMap { i in [("Takeout/Google Foto/Album \(i)/Outlook.png", photo(UInt64(i) + 60, i * 100)),
+                                                             ("Takeout/Google Foto/Album \(i)/Outlook.png.json", details("2020-01-05T12:00:00Z"))] })), dest = Dest()
+        func sync(_ lib: Library) async throws -> Int {
+            let src = lib.sources().first { $0.kind == "cloud" } ?? lib.source(lib.addSource(kind: "cloud", name: "k", path: "k:"))!
+            return try await GoogleSync(lib, source: src, takeout: Takeout([a]), destination: dest, layout: "{anno}/{mese}", useExisting: true, exifDate: { _ in nil }).run(importId: nil).progress.copied
+        }
+        let lib = Library(try Database(path: ":memory:"))
+        var n = try await sync(lib)
+        XCTAssertEqual(n, 3); XCTAssertEqual(Set(dest.files.keys), ["2020/01/Outlook.png", "2020/01/Outlook (1).png", "2020/01/Outlook (2).png"])
+        n = try await sync(lib)
+        XCTAssertEqual(n, 0)
+        lib.forgetCopied(Takeout.prefix)
+        n = try await sync(lib)
+        XCTAssertEqual(n, 0)
+        n = try await sync(Library(try Database(path: ":memory:")))
+        XCTAssertEqual(n, 0); XCTAssertEqual(dest.files.count, 3)
+    }
+
     func testOfflineStops() async throws {
         let a = Archive("t.zip", zip((0..<12).map { ("\(root)/\($0).jpg", photo(UInt64($0) + 40)) })), lib = Library(try Database(path: ":memory:"))
         let src = lib.source(lib.addSource(kind: "cloud", name: "k", path: "k:"))!, t = try await Takeout([a])

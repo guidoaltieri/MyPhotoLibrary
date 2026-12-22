@@ -67,6 +67,25 @@ final class CopyTests: XCTestCase {
         XCTAssertEqual(r.progress.copied, 1); XCTAssertEqual(d.files.count, 14)
     }
 
+    /// Foto diverse con lo stesso nome (allegati di Outlook): i giri successivi non ne creano altre copie.
+    func testSameNameIsNotCopiedAgain() async throws {
+        let s = Source(0), d = Dest(), lib = Library(try Database(path: ":memory:"))
+        for i in 1...3 { s.ids.append("O\(i)"); s.assets["O\(i)"] = CopyAsset(id: "O\(i)", filename: "Outlook.png", size: Int64(i * 100), taken: Fmt.ts(LocalDateTime(2024, 1, 5, 10))) }
+        func copied(_ l: Library) async throws -> Int { try await engine(l, s, d).run(full: true).progress.copied }
+        var n = try await copied(lib)
+        XCTAssertEqual(n, 3); XCTAssertEqual(d.files.count, 3)
+        // registro perso, o app reinstallata
+        lib.forgetCopied("kdrive:Foto|")
+        n = try await copied(lib)
+        XCTAssertEqual(n, 0)
+        n = try await copied(Library(try Database(path: ":memory:")))
+        XCTAssertEqual(n, 0)
+        // data scritta nel file (pesa di più): resta lo stesso file
+        d.files[d.files.keys.first { $0.contains("(2)") }!] = 350
+        n = try await copied(lib)
+        XCTAssertEqual(n, 0); XCTAssertEqual(d.files.count, 3)
+    }
+
     /// iCloud che non risponde: ci si ferma dopo pochi errori, niente si segna come copiato, e alla ripresa c'è tutto.
     func testICloudOfflineThenResume() async throws {
         let lib = Library(try Database(path: ":memory:")), s = Source(30), d = Dest()

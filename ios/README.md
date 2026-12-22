@@ -51,8 +51,8 @@ sull'App Store.
   l'iPhone in carica.
 - Gli aggiornamenti non arrivano da soli.
 
-- I duplicati con il nome numerato e date diverse non si riconoscono ancora, e le foto senza data prendono quella del file
-  e non della cartella anno/mese (la propone *Suggerimenti*).
+- Tra i duplicati, le foto che stanno solo su un cloud si confrontano per nome, dimensione e data: per confrontare le immagini
+  andrebbero scaricate.
 
 ### Google Foto → cloud
 

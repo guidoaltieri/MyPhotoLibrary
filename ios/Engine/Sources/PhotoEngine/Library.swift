@@ -374,44 +374,59 @@ public final class Library: @unchecked Sendable {
     /// Gruppi di duplicati: stessa immagine (hash percettivo) o stesso file (dimensione + data).
     public func duplicates() -> [[Item]] {
         let v = viewSQL("library")
-        let rows = db.query("SELECT \(Self.listColumns), dhash FROM media\(v.sql) ORDER BY dhash, taken", v.params)
+        let rows = db.query("SELECT \(Self.listColumns), dhash, taken_guess FROM media\(v.sql) ORDER BY taken", v.params).map { r in
+            // 0 e -1: immagini uniformi (nere/bianche), non sono duplicati
+            Shot(item: Item(r), hash: r.int64("dhash").flatMap { $0 != 0 && $0 != -1 ? $0 : nil }, guess: r.bool("taken_guess"))
+        }
+        var root = Array(rows.indices)
+        func find(_ i: Int) -> Int { var x = i; while root[x] != x { root[x] = root[root[x]]; x = root[x] }; return x }
+        func join(_ a: Int, _ b: Int) { root[find(b)] = find(a) }
         struct HashKey: Hashable { let hash: Int64, kind: String }
         struct FileKey: Hashable { let size: Int64, taken: Int64, kind: String }
-        var hashed: [(HashKey, Item)] = []
-        var all: [Item] = []
-        for r in rows {
-            let i = Item(r)
-            all.append(i)
-            // immagini uniformi (nere/bianche): non sono duplicati
-            if let h = r.int64("dhash"), h != 0, h != -1 { hashed.append((HashKey(hash: h, kind: i.kind), i)) }
-        }
-        var candidates: [[Item]] = []
-        for g0 in hashed.grouped(by: \.0) where g0.items.count > 1 {
-            // stesso hash percettivo: duplicati solo se anche proporzioni e data dello scatto coincidono
-            var g = g0.items.map(\.1)
-            while let first = g.first {
-                candidates.append(g.filter { $0.id == first.id || Self.sameShot(first, $0) })
-                g = g.filter { $0.id != first.id && !Self.sameShot(first, $0) }
+        struct NameKey: Hashable { let name: String, kind: String, w: Int, h: Int }
+        // stesso hash percettivo: duplicati solo se anche proporzioni e data dello scatto coincidono
+        for g0 in Dictionary(grouping: rows.indices.filter { rows[$0].hash != nil }, by: { HashKey(hash: rows[$0].hash!, kind: rows[$0].item.kind) }).values where g0.count > 1 {
+            var g = g0
+            while g.count > 1 {
+                let first = g.removeFirst()
+                g = g.filter { if Self.sameShot(rows[first].item, rows[$0].item) { join(first, $0); return false }; return true }
             }
         }
-        // una dimensione ancora sconosciuta (0) non dice niente
-        candidates += all.filter { $0.filesize > 0 }.grouped { FileKey(size: $0.filesize, taken: Int64($0.taken), kind: $0.kind) }.map(\.items)
-        var seen = Set<Int64>()
-        var out: [[Item]] = []
-        for c in candidates where c.count > 1 {
-            let g = c.filter { !seen.contains($0.id) }
-            guard g.count > 1 else { continue }
-            seen.formUnion(g.map(\.id))
-            out.append(g.sorted { ($0.width * $0.height, $0.filesize) > ($1.width * $1.height, $1.filesize) })
+        // stesso file; una dimensione ancora sconosciuta (0) non dice niente
+        for g in Dictionary(grouping: rows.indices.filter { rows[$0].item.filesize > 0 }, by: { FileKey(size: rows[$0].item.filesize, taken: Int64(rows[$0].item.taken), kind: rows[$0].item.kind) }).values {
+            for k in g.dropFirst() { join(g[0], k) }
         }
-        return out.sorted { $0[0].taken > $1[0].taken }
+        // copie numerate («IMG (1).jpg»), anche se in una intanto sono state scritte data e luogo
+        for g in Dictionary(grouping: rows.indices.filter { !rows[$0].item.name.isEmpty }, by: { NameKey(name: copyName(rows[$0].item.name), kind: rows[$0].item.kind, w: rows[$0].item.width, h: rows[$0].item.height) }).values where g.count > 1 {
+            for k in g.indices { for l in g.indices where l > k && find(g[k]) != find(g[l]) && Self.sameCopy(rows[g[k]], rows[g[l]]) { join(g[k], g[l]) } }
+        }
+        return Dictionary(grouping: rows.indices, by: find).values.filter { $0.count > 1 }
+            .map { $0.map { rows[$0] }.sorted(by: Shot.better).map(\.item) }
+            .sorted { $0[0].taken > $1[0].taken }
     }
 
-    /// Tiene la versione migliore (risoluzione e dimensione maggiori), sposta le altre negli
+    struct Shot {
+        let item: Item, hash: Int64?, guess: Bool
+        /// Prima la risoluzione, poi la data vera (non stimata), poi il file più grande.
+        static func better(_ a: Shot, _ b: Shot) -> Bool {
+            (b.item.width * b.item.height, a.guess ? 1 : 0, b.item.filesize, a.item.id) < (a.item.width * a.item.height, b.guess ? 1 : 0, a.item.filesize, b.item.id)
+        }
+    }
+
+    /// Due foto con lo stesso nome (a parte il numero) e le stesse misure sono la stessa? La data conta solo se è
+    /// vera in entrambe: in una può essere stata scritta dopo, e l'altra avere quella stimata.
+    private static func sameCopy(_ a: Shot, _ b: Shot) -> Bool {
+        if a.item.filesize > 0 && a.item.filesize == b.item.filesize { return true }
+        guard let x = a.hash, let y = b.hash else { return false }
+        return (a.guess || b.guess || abs(a.item.taken - b.item.taken) < 2 * 86400) && (x ^ y).nonzeroBitCount <= 4
+    }
+
+    /// Tiene la versione migliore (risoluzione maggiore, data vera, file più grande), sposta le altre negli
     /// eliminati e ne riporta preferito, album e parole chiave sulla versione tenuta.
     @discardableResult
     public func mergeDuplicates(_ ids: [Int64]) -> Int {
-        let sorted = items(ids).sorted { ($0.width * $0.height, $0.filesize) > ($1.width * $1.height, $1.filesize) }
+        let guessed = Set(db.query("SELECT id FROM media WHERE taken_guess = 1 AND id IN \(idList(ids))").compactMap { $0.int64("id") })
+        let sorted = items(ids).map { Shot(item: $0, hash: nil, guess: guessed.contains($0.id)) }.sorted(by: Shot.better).map(\.item)
         guard sorted.count > 1 else { return 0 }
         let keep = sorted[0], others = sorted.dropFirst(), oid = others.map(\.id)
         db.transaction {
@@ -652,6 +667,12 @@ public final class Library: @unchecked Sendable {
             }
         }
     }
+}
+
+/// Nome senza il numero delle copie: «IMG_1 (2).JPG» → «img_1.jpg».
+func copyName(_ name: String) -> String {
+    let st = stem(name)
+    return (st.replacingOccurrences(of: "(\\s*\\(\\d+\\))+$", with: "", options: .regularExpression) + name.dropFirst(st.count)).lowercased()
 }
 
 /// Fino a `n` elementi rappresentativi, in ordine cronologico.

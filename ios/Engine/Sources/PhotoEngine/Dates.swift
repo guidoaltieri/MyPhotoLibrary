@@ -106,6 +106,21 @@ public enum Dates {
         public var id: String { "\(sourceId):\(dir)" }
     }
 
+    /// Foto senza una data propria (la data è quella del file, sul cloud quella di caricamento): se stanno in una
+    /// cartella anno/mese vale quella. Resta una stima; date corrette a mano, di Google o nel nome non si toccano.
+    @discardableResult
+    public static func fixGuesses(_ lib: Library) -> Int {
+        let roots = sourceRoots(lib)
+        let todo = lib.db.query("SELECT id, name, relpath, source_id, taken FROM media WHERE \(Library.base) AND taken_guess = 1 "
+            + "AND instr(COALESCE(user, ','), ',taken,') = 0 AND COALESCE(suggest_ignored, 0) = 0").compactMap { r -> (Int64, Double)? in
+            guard let id = r.int64("id"), let sid = r.int64("source_id"), MediaInfo.dateFromName(r.str("name") ?? "") == nil,
+                  let s = suggest(rootedPath(roots[sid] ?? nil, r.str("relpath") ?? ""), taken: r.double("taken") ?? 0) else { return nil }
+            return (id, s.ts)
+        }
+        if !todo.isEmpty { lib.db.transaction { for (id, ts) in todo { lib.db.exec("UPDATE media SET taken=? WHERE id=?", [ts, id]) } } }
+        return todo.count
+    }
+
     /// Suggerimenti per tutta la fototeca, raggruppati per cartella.
     public static func suggestions(_ lib: Library) -> [SuggestionGroup] {
         let roots = sourceRoots(lib)

@@ -114,7 +114,11 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
         guard running[s.id] == nil else { return }
         problems[s.id] = nil
         running[s.id] = Task {
-            let message = await Task.detached(priority: .utility) { [lib] in s.kind == "cloud" ? await Self.readCloud(lib, s) : await Self.readFolder(lib, s) }.value
+            let message = await Task.detached(priority: .utility) { [lib] in
+                let m = s.kind == "cloud" ? await Self.readCloud(lib, s) : await Self.readFolder(lib, s)
+                Dates.fixGuesses(lib)     // il file non aveva una data: vale la cartella
+                return m
+            }.value
             running[s.id] = nil
             problems[s.id] = message
             if model.task?.label.hasPrefix(s.name) == true { model.task = nil }

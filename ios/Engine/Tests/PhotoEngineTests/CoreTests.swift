@@ -169,6 +169,60 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(lib.item(groups[0][0].id)!.favorite)
     }
 
+    /// Copie numerate, una con la data poi scritta nel file: peso e data non coincidono più, ma sono duplicati.
+    func testNumberedCopiesAreDuplicates() {
+        XCTAssertEqual(copyName("Outlook.J (6).png"), "outlook.j.png")
+        let lib = newLibrary(), sid = lib.addSource(kind: "folder", name: "Copie", path: "x")
+        func add(_ name: String, _ size: Int64, _ taken: Double, _ guess: Bool, _ hash: Int64) {
+            var m = MediaMeta(taken: taken)
+            m.width = 320; m.height = 240
+            m.finish(name: name, size: size, mtime: taken)
+            m.takenGuess = guess
+            lib.setDhash(lib.upsert(source: sid, path: "x/\(name)", name: name, relpath: "2020/01/\(name)", m, token: "t"), hash)
+        }
+        add("Outlook.J.png", 9000, 1.793e9, true, 0b11110000)
+        add("Outlook.J (1).png", 9000, 1.794e9, true, -1)               // mai aperta: vale il peso identico
+        add("Outlook.J (2).png", 8999, 1.578e9, false, 0b11110001)      // data scritta nel file: vince anche se pesa meno
+        add("Outlook.J (3).png", 8000, 1.793e9, true, 0x0F0F0F0F0F0F)   // stesso nome, altra foto
+        let g = lib.duplicates()
+        XCTAssertEqual(g.count, 1)
+        XCTAssertEqual(Set(g[0].map(\.name)), ["Outlook.J (2).png", "Outlook.J (1).png", "Outlook.J.png"])
+        XCTAssertEqual(g[0][0].name, "Outlook.J (2).png")
+        XCTAssertEqual(lib.mergeDuplicates(g[0].map(\.id).reversed()), 2)
+        XCTAssertEqual(Set(lib.media().map(\.name)), ["Outlook.J (2).png", "Outlook.J (3).png"])
+    }
+
+    /// Allegato di Outlook copiato in 2020/01: nel file nessuna data, caricato a novembre 2026.
+    func testFolderBeatsTheUploadDate() {
+        let lib = newLibrary(), sid = lib.addSource(kind: "folder", name: "Foto", path: "x"), late = ts(2026, 11, 13, 18)
+        func guessed(_ rel: String, _ n: Int64) { var m = meta(late, size: n); m.takenGuess = true; add(lib, sid, rel, m) }
+        guessed("2020/01/Outlook-IMG_3194.J (6).png", 1)
+        guessed("Varie/x.png", 2)
+        guessed("2020/01/corretta.png", 3)
+        guessed("2020/01/IMG_20210304_101112.jpg", 5)                                   // la data nel nome vale di più
+        add(lib, sid, "2020/01/vera.jpg", meta(ts(2026, 11, 1), size: 4))               // data vera: resta (la propone Suggerimenti)
+        func row(_ n: String) -> Row { lib.db.one("SELECT * FROM media WHERE name=?", [n])! }
+        lib.setTakenMany([(row("corretta.png").int64("id")!, ts(2019, 5, 6))])
+        XCTAssertEqual(Dates.fixGuesses(lib), 1)
+        XCTAssertEqual(row("Outlook-IMG_3194.J (6).png").double("taken"), ts(2020, 1, 13, 18))
+        XCTAssertTrue(row("Outlook-IMG_3194.J (6).png").bool("taken_guess"))
+        XCTAssertEqual(row("x.png").double("taken"), late)
+        XCTAssertEqual(row("corretta.png").double("taken"), ts(2019, 5, 6))
+        XCTAssertEqual(row("IMG_20210304_101112.jpg").double("taken"), late)
+        XCTAssertEqual(row("vera.jpg").double("taken"), ts(2026, 11, 1))
+        XCTAssertEqual(Dates.fixGuesses(lib), 0)
+        // i dati letti dopo dal file: senza data non cambiano niente, con una data vera vale quella
+        let id = row("Outlook-IMG_3194.J (6).png").int64("id")!
+        var none = MediaMeta(); none.exif["Nome file"] = "x"; lib.enrich(id, none)
+        XCTAssertEqual(lib.item(id)!.taken, ts(2020, 1, 13, 18))
+        XCTAssertFalse(lib.toEnrich(source: sid, limit: 99).contains { $0.id == id })
+        // il file viene riscritto dal computer: si rilegge, e la data scritta dentro vince
+        guessed("2020/01/Outlook-IMG_3194.J (6).png", 99)
+        XCTAssertTrue(lib.toEnrich(source: sid, limit: 99).contains { $0.id == id })
+        lib.enrich(id, MediaMeta(taken: ts(2020, 1, 20)))
+        XCTAssertEqual(Dates.fixGuesses(lib), 0); XCTAssertEqual(lib.item(id)!.taken, ts(2020, 1, 20))
+    }
+
     func testMemories() {
         let lib = newLibrary()
         let sid = lib.addSource(kind: "folder", name: "Mem", path: "x")
