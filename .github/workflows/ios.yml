@@ -1,0 +1,126 @@
+name: iOS
+
+# Compila e prova l'app per iPhone e iPad. Non crea release: il risultato sono solo allegati.
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  motore:
+    name: Motore (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: ios/Rclone/go.mod, cache-dependency-path: ios/Rclone/go.sum }
+      - name: Test dei cloud (rclone)
+        working-directory: ios/Rclone
+        run: go test ./...
+      - name: Test del motore (Swift)
+        run: docker run --rm -v "$PWD:/w" -w /w/ios/Engine -e TZ=Europe/Rome swift:6.1 swift test --scratch-path /tmp/build
+
+  app:
+    name: App (simulatore e .ipa)
+    needs: motore
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      FOTO: /tmp/foto-di-prova
+      CLOUD: /tmp/cloud-di-prova
+      SCHERMATE: /tmp/schermate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versioni
+        run: |
+          mkdir -p "$SCHERMATE" /tmp/log
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install --quiet xcodegen
+      - uses: actions/cache/restore@v4
+        id: rclone
+        with:
+          path: ios/Rclone/build/Rclone.xcframework
+          key: rclone-ios-${{ hashFiles('ios/Rclone/*.go', 'ios/Rclone/go.*', 'ios/scripts/build_rclone.sh') }}
+      - uses: actions/setup-go@v5
+        if: steps.rclone.outputs.cache-hit != 'true'
+        with: { go-version-file: ios/Rclone/go.mod, cache: false }
+      - name: Compila rclone
+        if: steps.rclone.outputs.cache-hit != 'true'
+        run: ios/scripts/build_rclone.sh
+      - uses: actions/cache/save@v4
+        if: steps.rclone.outputs.cache-hit != 'true'
+        with:
+          path: ios/Rclone/build/Rclone.xcframework
+          key: ${{ steps.rclone.outputs.cache-primary-key }}
+
+      - name: Compila l'app e i test
+        id: build
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          defaults write com.apple.dt.XCBuild IDEBuildingContinueBuildingAfterErrors -bool YES
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+          xcodegen generate
+          xcodebuild build-for-testing -project MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY=- > /tmp/log/build.log 2>&1 || { grep -E "error:|warning: unre|Undefined|ld: " /tmp/log/build.log | sort -u | head -150; exit 1; }
+          grep -E "ios/App/.*warning:" /tmp/log/build.log | sort -u | head -40 || true
+
+      - name: Prepara i simulatori e i server di prova
+        run: |
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q pillow numpy imageio-ffmpeg
+          /tmp/py/bin/python ios/scripts/seed_media.py "$FOTO"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          app=/tmp/dd/Build/Products/Debug-iphonesimulator/MyPhotoLibrary.app
+          echo "IPHONE=$(ios/scripts/simulators.sh 'iPhone 17 Pro' "$FOTO" "$app")" >> "$GITHUB_ENV"
+          mkdir -p "$CLOUD/Archivio" "$CLOUD/Copie"
+          for n in 1001 1031 1037 1050; do cp "$FOTO/IMG_$n.JPG" "$CLOUD/Archivio/dal-cloud-$n.jpg"; done
+          cp "$FOTO/VID_2001.MP4" "$CLOUD/Archivio/dal-cloud-video.mp4"
+          curl -fsSL -o /tmp/rclone.zip https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-osx-arm64.zip
+          echo "f8a11796fca19cf93e8f2ea9975c63ce976b48975af3f3ccf734441479eac292  /tmp/rclone.zip" | shasum -a 256 -c
+          mkdir -p /tmp/rclone && unzip -qj /tmp/rclone.zip '*/rclone' -d /tmp/rclone
+          nohup /tmp/rclone/rclone serve webdav "$CLOUD" --addr 127.0.0.1:18080 --user prova --pass segreta > /tmp/log/webdav.log 2>&1 &
+          nohup python3 ios/scripts/fake_oauth.py > /tmp/log/oauth.log 2>&1 &
+
+      - name: Prove su iPhone
+        id: iphone
+        run: |
+          set -o pipefail
+          TEST_RUNNER_SCHERMATE="$SCHERMATE" TEST_RUNNER_SERVER=1 xcodebuild test-without-building -project ios/App/MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary \
+            -destination "id=$IPHONE" -derivedDataPath /tmp/dd -resultBundlePath /tmp/iphone.xcresult -parallel-testing-enabled NO 2>&1 | tee /tmp/log/iphone.log | grep -E "^Test (Case|Suite)|error:|istantanee|Executed" || { exit 1; }
+      - name: Controlla i file copiati sul cloud
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python3 ios/scripts/check_copy.py "$FOTO" "$CLOUD/Copie"
+      - name: Schermate su iPad
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          xcrun simctl shutdown "$IPHONE" || true
+          IPAD=$(ios/scripts/simulators.sh 'iPad Pro 11' "$FOTO" /tmp/dd/Build/Products/Debug-iphonesimulator/MyPhotoLibrary.app)
+          TEST_RUNNER_SCHERMATE="$SCHERMATE" xcodebuild test-without-building -project ios/App/MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary -only-testing:UITests/Screens \
+            -destination "id=$IPAD" -derivedDataPath /tmp/dd -resultBundlePath /tmp/ipad.xcresult -parallel-testing-enabled NO 2>&1 | tee /tmp/log/ipad.log | grep -E "^Test Case|error:|Executed"
+
+      - name: Crea il file .ipa senza firma
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ios/App
+        run: |
+          xcodebuild build -project MyPhotoLibrary.xcodeproj -scheme MyPhotoLibrary -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd-ipa \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} > /tmp/log/ipa.log 2>&1 || { grep -E "error:|Undefined|ld: " /tmp/log/ipa.log | sort -u | head -80; exit 1; }
+          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dd-ipa/Build/Products/Release-iphoneos/MyPhotoLibrary.app /tmp/ipa/Payload/
+          cd /tmp/ipa && zip -qry MyPhotoLibrary.ipa Payload && ls -lh MyPhotoLibrary.ipa
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        with: { name: MyPhotoLibrary-ipa-senza-firma, path: /tmp/ipa/MyPhotoLibrary.ipa, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: schermate, path: /tmp/schermate, retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: registri, path: /tmp/log, retention-days: 5 }
