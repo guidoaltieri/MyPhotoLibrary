@@ -58,7 +58,10 @@ struct CopyView: View {
                 if copier.root.isEmpty { Text("Nessuna cartella scelta").foregroundStyle(.secondary) } else { HStack(spacing: 12) { CloudIcon(name: Remote.split(copier.root).fs.dropLast().description); Text(RemoteRoot.label(copier.root)) } }
                 if let remotes {
                     if remotes.isEmpty { NavigationLink(value: Route.addCloud) { Label("Collega un cloud…", systemImage: "cloud") } } else {
-                        Menu(copier.root.isEmpty ? "Scegli…" : "Cambia…") { ForEach(remotes, id: \.self) { r in Button(RemoteRoot.label(r)) { choose = RemoteRoot(name: r) } } }.disabled(running)
+                        // righe e non un menu: si chiuderebbe da solo quando la libreria si aggiorna
+                        ForEach(remotes, id: \.self) { r in
+                            Button { choose = RemoteRoot(name: r) } label: { HStack(spacing: 12) { CloudIcon(name: r); Text("Scegli su \(RemoteRoot.label(r))…") } }
+                        }.disabled(running)
                     }
                 }
             }.cardRow()

@@ -63,7 +63,8 @@ final class AppTests: XCTestCase {
         let n = PHAsset.fetchAssets(with: nil).count
         let c = await AppModel.shared.read { l in (l.viewCounts(), l.media()) }
         XCTAssertGreaterThan(n, 0)
-        XCTAssertEqual(c.1.count + (c.0["hidden"] ?? 0) + (c.0["deleted"] ?? 0), n)
+        let device = c.1.filter { $0.path.hasPrefix("ph://") }
+        XCTAssertEqual(device.count + (c.0["hidden"] ?? 0) + (c.0["deleted"] ?? 0), n)
         // i dati di scatto si leggono poco a poco
         for _ in 0..<60 {
             if await AppModel.shared.read({ $0.media().allSatisfy { !$0.name.isEmpty } }) { break }
@@ -71,6 +72,7 @@ final class AppTests: XCTestCase {
         }
         let places = await AppModel.shared.read { $0.placesSummary().map(\.place) }
         XCTAssertTrue(places.contains { $0.contains("Cefal") }, "\(places)")
+        for _ in 0..<60 { if await AppModel.shared.read({ l in l.sources().filter { $0.kind == "device" }.allSatisfy { l.toEnrich(source: $0.id, limit: 1).isEmpty } }) { break }; try await Task.sleep(for: .seconds(1)) }
         let phones = await AppModel.shared.read { l in (try? Search.compile("camera:\"iPhone 15 Pro\"")).map { l.media("library", $0).count } ?? 0 }
         XCTAssertGreaterThan(phones, 50)
         let shots = await AppModel.shared.read { $0.media("screenshots").count }

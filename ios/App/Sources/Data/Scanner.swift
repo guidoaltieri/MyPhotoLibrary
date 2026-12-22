@@ -244,11 +244,16 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
         enriching = Task {
             let sources = await model.read { $0.sources().filter(\.enabled) }
             for s in sources {
-                var skip = Set<Int64>()   // file che non rispondono: si riprovano al prossimo avvio
+                var skip = Set<Int64>(), rounds = 0   // file che non rispondono: si riprovano poco dopo, poi al prossimo avvio
                 while !Task.isCancelled {
                     if s.kind == "cloud" && !NetworkState.shared.allowsBulk { break }
                     let batch = await model.read { $0.toEnrich(source: s.id, limit: 60 + skip.count) }.filter { !skip.contains($0.id) }
-                    if batch.isEmpty { break }
+                    if batch.isEmpty {
+                        if skip.isEmpty || rounds == 3 { break }
+                        rounds += 1; skip = []
+                        try? await Task.sleep(for: .seconds(6))
+                        continue
+                    }
                     let failed = await Task.detached(priority: .utility) { [lib] in await Self.enrich(lib, batch, s) }.value
                     skip.formUnion(failed)
                     if skip.count > 200 { break }
