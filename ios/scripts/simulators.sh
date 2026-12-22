@@ -12,7 +12,26 @@ print(max(f)[2] if f else "")' "$name")
   xcrun simctl boot "$udid" || true
   xcrun simctl bootstatus "$udid" -b
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
-  find "$seed" -type f -print0 | sort -z | xargs -0 -n 25 xcrun simctl addmedia "$udid"
+  # appena acceso, il simulatore a volte rifiuta qualche foto: si riprova solo con quelle
+  python3 - "$udid" "$seed" <<'PY'
+import pathlib, re, subprocess, sys, time
+udid, seed = sys.argv[1:]
+todo = sorted(str(p) for p in pathlib.Path(seed).rglob("*") if p.is_file())
+for turn in range(6):
+    failed = []
+    for i in range(0, len(todo), 25):
+        part = todo[i:i + 25]
+        r = subprocess.run(["xcrun", "simctl", "addmedia", udid, *part], capture_output=True, text=True)
+        if r.returncode:
+            names = set(re.findall(r"Failed to import '([^']+)'", r.stderr))
+            failed += [f for f in part if f in names] or part
+    if not failed:
+        sys.exit(0)
+    print("da riprovare:", len(failed), file=sys.stderr)
+    todo = failed
+    time.sleep(10)
+sys.exit("alcune foto non sono entrate nel simulatore")
+PY
   xcrun simctl install "$udid" "$app"
   xcrun simctl privacy "$udid" grant photos "$id"
 } >&2

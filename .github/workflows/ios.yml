@@ -82,7 +82,8 @@ jobs:
           /tmp/py/bin/python ios/scripts/seed_media.py "$FOTO"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           app=/tmp/dd/Build/Products/Debug-iphonesimulator/MyPhotoLibrary.app
-          echo "IPHONE=$(ios/scripts/simulators.sh 'iPhone 17 Pro' "$FOTO" "$app")" >> "$GITHUB_ENV"
+          IPHONE=$(ios/scripts/simulators.sh 'iPhone 17 Pro' "$FOTO" "$app")
+          echo "IPHONE=$IPHONE" >> "$GITHUB_ENV"
           mkdir -p "$CLOUD/Archivio" "$CLOUD/Copie"
           for n in 1001 1031 1037 1050; do cp "$FOTO/IMG_$n.JPG" "$CLOUD/Archivio/dal-cloud-$n.jpg"; done
           cp "$FOTO/VID_2001.MP4" "$CLOUD/Archivio/dal-cloud-video.mp4"
