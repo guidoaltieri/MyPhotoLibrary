@@ -298,7 +298,7 @@ struct RemoteBrowser: View {
                     ForEach(dirs) { d in Button { path = d.path } label: { HStack { Label(d.name, systemImage: "folder"); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary) } }.foregroundStyle(.primary) }
                     if dirs.isEmpty { Text("Nessuna sottocartella").foregroundStyle(.secondary) }
                 } else { ProgressView().frame(maxWidth: .infinity) }
-            } header: { Text(RemoteRoot.label(Remote.join(root, path))).textCase(nil) } footer: { if archives { Text(zips > 0 ? "\(zips) archivi .zip qui" : "Nessun archivio .zip qui (puoi sceglierla anche prima che arrivino)") } else if photos > 0 { Text("\(Fmt.count(photos, "foto o video", "foto e video")) in questa cartella, più quelli delle sottocartelle.") } }.cardRow()
+            } header: { Text(RemoteRoot.label(Remote.join(root, path))).textCase(nil) } footer: { if archives { Text(zips > 0 ? "\(Fmt.count(zips, "archivio", "archivi")) .zip qui" : "Nessun archivio .zip qui (puoi sceglierla anche prima che arrivino)") } else if photos > 0 { Text("\(Fmt.count(photos, "foto o video", "foto e video")) in questa cartella, più quelli delle sottocartelle.") } }.cardRow()
         }
         .page()
         .safeAreaInset(edge: .bottom) { Button { done(Remote.join(root, path)) } label: { Text(action).bold().frame(maxWidth: .infinity).padding(.vertical, 6) }.buttonStyle(.borderedProminent).padding(14).background(.bar) }

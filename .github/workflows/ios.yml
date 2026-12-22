@@ -86,7 +86,7 @@ jobs:
           mkdir -p "$CLOUD/Archivio" "$CLOUD/Copie"
           for n in 1001 1031 1037 1050; do cp "$FOTO/IMG_$n.JPG" "$CLOUD/Archivio/dal-cloud-$n.jpg"; done
           cp "$FOTO/VID_2001.MP4" "$CLOUD/Archivio/dal-cloud-video.mp4"
-          mkdir -p "$CLOUD/Takeout" "$CLOUD/Google"
+          mkdir -p "$CLOUD/Takeout" "$CLOUD/Da Google"
           python3 ios/scripts/make_takeout.py "$FOTO" "$CLOUD/Takeout/takeout-20260601T000000Z-1-001.zip" /tmp/google-attese
           curl -fsSL -o /tmp/rclone.zip https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-osx-arm64.zip
           echo "f8a11796fca19cf93e8f2ea9975c63ce976b48975af3f3ccf734441479eac292  /tmp/rclone.zip" | shasum -a 256 -c
@@ -115,7 +115,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 ios/scripts/check_copy.py "$FOTO" "$CLOUD/Copie"
-          python3 ios/scripts/check_copy.py /tmp/google-attese "$CLOUD/Google"
+          python3 ios/scripts/check_copy.py /tmp/google-attese "$CLOUD/Da Google"
       - name: Schermate su iPad
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
