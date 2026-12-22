@@ -22,4 +22,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    environment("LC_ALL", "C.UTF-8")        // nomi di file accentati
+    inputs.property("rclone", System.getenv("RCLONE_BIN") ?: "")
 }
