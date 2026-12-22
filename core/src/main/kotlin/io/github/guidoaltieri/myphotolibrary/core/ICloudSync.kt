@@ -130,7 +130,7 @@ class ICloudSync(
             lat = a.lat, lon = a.lon, caption = a.caption, duration = duration)
         if (!video && a.liveUrl != null) m.flags += "live"
         m.finish(name, w.size, w.mtime)
-        val id = lib.upsert(source.id, w.path, name, rel, m, token, importId)
+        val id = lib.upsert(source.id, w.path, name, rel, m, token, importId, merge = true)
         if (a.taken != null) lib.keepIcloudMeta(id, location = m.lat != null, caption = m.caption != null)
         if (a.favorite && !video) lib.setFavorite(listOf(id), true)
     }

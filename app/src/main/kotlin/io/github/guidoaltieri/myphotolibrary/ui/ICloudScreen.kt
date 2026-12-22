@@ -261,7 +261,7 @@ private fun DestinationCard(ic: ICloudManager) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Destinazione", style = MaterialTheme.typography.titleMedium)
-            Text("Una cartella di un cloud già collegato all'app (Sorgenti): le foto vengono scritte direttamente lì, " +
+            Text("Una cartella di un cloud già collegato all'app (Cloud e cartelle): le foto vengono scritte direttamente lì, " +
                     "senza copie sul telefono, e compaiono nella libreria man mano.", style = MaterialTheme.typography.bodySmall)
             val apps = load(folders, initial = emptyMap<Long, String>()) {
                 folders.mapNotNull { s -> (s.cloud()?.name ?: providerName(ctx, s.provider.ifEmpty { android.net.Uri.parse(s.path).authority ?: "" }))?.let { s.id to it } }.toMap()

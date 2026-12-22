@@ -29,7 +29,7 @@ import java.net.URL
  * scarica e la si installa con PackageInstaller: Android chiede conferma, salvo dalla seconda
  * volta in poi (Android 12+), quando l'app è già lei a installare i propri aggiornamenti.
  *
- * Il repository è privato: serve un token di GitHub in sola lettura, salvato cifrato.
+ * Il repository è pubblico: non serve altro. Se tornasse privato si può salvare (cifrato) un token di GitHub in sola lettura.
  */
 class Updater(private val ctx: Context) {
     data class Release(val code: Int, val name: String, val notes: String, val assetUrl: String, val size: Long)
@@ -60,8 +60,11 @@ class Updater(private val ctx: Context) {
     companion object {
         const val REPO = "guidoaltieri/MyPhotoLibrary"
         const val ACTION_STATUS = "io.github.guidoaltieri.myphotolibrary.UPDATE_STATUS"
+        private val REFUSED = setOf(401, 403, 404)
         private const val CHECK_EVERY_MS = 6 * 3600_000L
     }
+
+    @Volatile private var useToken = true
 
     private fun open(url: String, accept: String, auth: Boolean): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
@@ -84,11 +87,19 @@ class Updater(private val ctx: Context) {
 
     /** L'ultima release, se più nuova di questa versione. */
     suspend fun check(): Release? = withContext(Dispatchers.IO) {
-        val c = open("https://api.github.com/repos/$REPO/releases/latest", "application/vnd.github+json", auth = true)
-        val code = c.responseCode
-        if (code == 404 || code == 401 || code == 403) {
+        val url = "https://api.github.com/repos/$REPO/releases/latest"
+        useToken = token != null
+        var c = open(url, "application/vnd.github+json", auth = useToken)
+        var code = c.responseCode
+        if (useToken && code in REFUSED) {                     // token scaduto o revocato: il repository è pubblico, si fa senza
             c.disconnect()
-            throw IOException(if (token == null) "serve il token di GitHub (il repository è privato)" else "token di GitHub non valido o senza accesso al repository")
+            useToken = false
+            c = open(url, "application/vnd.github+json", auth = false)
+            code = c.responseCode
+        }
+        if (code in REFUSED) {
+            c.disconnect()
+            throw IOException(if (code == 403) "GitHub ha ricevuto troppe richieste da questa rete: riprova tra un'ora" else "versioni non raggiungibili su GitHub")
         }
         if (code >= 400) throw IOException("GitHub ha risposto $code")
         val o = Json.parseToJsonElement(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).jsonObject
@@ -118,7 +129,7 @@ class Updater(private val ctx: Context) {
         val out = File(ctx.cacheDir, "update.apk")
         downloading.value = 0f
         try {
-            var c = open(r.assetUrl, "application/octet-stream", auth = true)
+            var c = open(r.assetUrl, "application/octet-stream", auth = useToken)
             var hops = 0
             while (c.responseCode in 300..399 && hops++ < 5) {
                 val next = c.getHeaderField("Location") ?: break

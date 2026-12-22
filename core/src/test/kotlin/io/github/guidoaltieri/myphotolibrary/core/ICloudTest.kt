@@ -222,8 +222,12 @@ class ICloudTest {
         assertEquals(first.double("taken"), after.double("taken")); assertEquals(first.double("lat"), after.double("lat"))
         // persi prima della correzione (riga senza protezione, data stimata): il controllo completo li riapplica senza ricopiare
         lib.db.exec("UPDATE media SET user=',', taken_guess=1, taken=1.0, lat=NULL WHERE name='IMG_0001.HEIC'")
+        // …anche se nel frattempo il file è stato letto dal cloud; e ciò che si è letto (la fotocamera) resta
+        lib.setDetails(lib.media("library").first { it.name == "IMG_0001.HEIC" },
+            MediaMeta(taken = 7.0, make = "Apple", model = "iPhone 15 Pro", width = 40, height = 30).apply { finish("IMG_0001.HEIC", 1000, 7.0) })
         val fix = ICloudSync(lib, src, FakeRemote(assets), dest, "{anno}/{mese}", true).run(full = true, importId = null)
         assertEquals(0, fix.copied)
+        assertEquals("iPhone 15 Pro", lib.db.one("SELECT model FROM media WHERE name='IMG_0001.HEIC'")!!.str("model"))
         assertEquals(first.double("taken"), lib.db.one("SELECT taken FROM media WHERE name='IMG_0001.HEIC'")!!.double("taken"))
         assertEquals(first.double("lat"), lib.db.one("SELECT lat FROM media WHERE name='IMG_0001.HEIC'")!!.double("lat"))
         // sincronizzazione successiva: nessuna copia, e la lettura dell'elenco si ferma presto

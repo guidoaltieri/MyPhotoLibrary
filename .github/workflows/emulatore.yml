@@ -34,16 +34,17 @@ jobs:
           exiftool -q -overwrite_original -DateTimeOriginal='2019:07:14 10:00:00' -GPSLatitude=41.9 -GPSLatitudeRef=N -GPSLongitude=12.5 -GPSLongitudeRef=E "$RUNNER_TEMP/foto/b.jpg"
           curl -sSfL -o "$RUNNER_TEMP/r.zip" https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip
           unzip -jo "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP"
-          nohup "$RUNNER_TEMP/rclone" serve webdav "$RUNNER_TEMP/foto" --addr :8085 --user prova --pass segreta > dav.log 2>&1 &
+          nohup "$RUNNER_TEMP/rclone" serve webdav "$RUNNER_TEMP/foto" --addr :8085 --user prova --pass segreta -vv > dav.log 2>&1 &
       - run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      - name: Avvia e prova
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.dav=http://10.0.2.2:8085/ || (adb logcat -d | grep -iE "AndroidRuntime|rclone|myphotolibrary|TestRunner" | tail -120; tail -20 dav.log; exit 1)
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.dav=http://10.0.2.2:8085/ && grep -ho "<testsuite [^>]*>" $(find app/build/outputs/androidTest-results -name "*.xml") && ! grep -rq "<skipped" app/build/outputs/androidTest-results --include=*.xml && grep -E "PROPFIND|PUT" dav.log | tail -5 || (adb logcat -d | grep -iE "AndroidRuntime|rclone|myphotolibrary|TestRunner" | tail -120; tail -20 dav.log; exit 1)

@@ -105,8 +105,8 @@ fun LazyListScope.updateSettings(repo: Repo) {
         var token by remember { mutableStateOf("") }
         var saved by remember { mutableStateOf(repo.updater.token != null) }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Token di GitHub", style = MaterialTheme.typography.titleSmall)
-            Text("Il repository è privato: serve un token in sola lettura (github.com → Settings → Developer settings → " +
+            Text("Token di GitHub (facoltativo)", style = MaterialTheme.typography.titleSmall)
+            Text("Non serve: le versioni sono pubbliche. Solo se il repository tornasse privato, serve un token in sola lettura (github.com → Settings → Developer settings → " +
                     "Fine-grained tokens: solo il repository MyPhotoLibrary, permesso «Contents: Read-only»). Resta cifrato sul telefono." +
                     if (saved) "\nToken salvato." else "", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)

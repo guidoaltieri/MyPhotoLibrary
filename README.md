@@ -57,7 +57,7 @@ in un file cifrato la cui chiave è custodita dal Keystore del telefono.
 
 ## iCloud Foto → cloud
 
-**Raccolte → iCloud Foto** (o Sorgenti → iCloud Foto) copia tutta la fototeca di iCloud in una cartella di un cloud già
+**Raccolte → iCloud Foto** (o Cloud e cartelle → iCloud Foto) copia tutta la fototeca di iCloud in una cartella di un cloud già
 collegato all'app, organizzata per data, e la tiene aggiornata:
 
 1. **Accesso**: Apple ID e password, poi il codice a sei cifre che compare sui dispositivi Apple. L'accesso è quello del

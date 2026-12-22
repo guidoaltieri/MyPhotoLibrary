@@ -60,7 +60,7 @@ object Storage {
             } catch (e: SecurityException) {
                 // solo un rifiuto vero di Android: il permesso salvato non c'è più
                 trace("rifiuto di Android: ${e.message}")
-                return ChildQuery(null, "Android non concede più l'accesso alla cartella: ricollegala da Sorgenti")
+                return ChildQuery(null, "Android non concede più l'accesso alla cartella: ricollegala da «Cloud e cartelle»")
             } catch (e: Exception) {
                 lastError = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
                 trace("errore: ${e.javaClass.simpleName}: ${e.message}")

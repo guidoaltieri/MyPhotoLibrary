@@ -82,6 +82,7 @@ class Library(val db: Db) {
             "make", "model", "lens", "software", "iso", "exposure", "fnumber", "focal", "focal35", "flash",
             "lat", "lon", "alt", "duration", "fps", "codec", "flags", "caption", "title", "keywords", "rating",
             "motion_offset", "exif")
+        private val EMPTY_VALUES = setOf<Any>("", "[]", "{}")
         /** campi modificati dall'utente (non sovrascritti dalla scansione) */
         val USER_COLUMNS = setOf("taken", "taken_guess", "lat", "lon", "alt", "caption", "title", "keywords", "rating")
         const val LIST_COLUMNS = "id, source_id, path, name, relpath, kind, mtime, taken, added, width, height, duration, flags, " +
@@ -740,8 +741,9 @@ class Library(val db: Db) {
      * Inserisce o aggiorna un file letto dalla scansione. I campi modificati dall'utente
      * (data, posizione, didascalia…) non vengono sovrascritti.
      */
+    /** [merge]: i dati che [m] non ha (es. la fotocamera, che iCloud non dice) restano quelli già in libreria. */
     fun upsert(sourceId: Long, path: String, name: String, relpath: String, m: MediaMeta, token: String,
-               importId: Long? = null): Long {
+               importId: Long? = null, merge: Boolean = false): Long {
         val values: Map<String, Any?> = mapOf(
             "kind" to m.kind, "mime" to m.mime, "filesize" to m.filesize, "mtime" to m.mtime, "width" to m.width,
             "height" to m.height, "orientation" to m.orientation, "taken" to m.taken, "taken_guess" to if (m.takenGuess) 1 else 0,
@@ -767,10 +769,11 @@ class Library(val db: Db) {
             val args = mutableListOf<Any?>(sourceId, name, relpath, ext, token)
             for (c in MEDIA_COLUMNS) {
                 if (c in USER_COLUMNS && ",$c," in user) continue
+                if (merge && values[c].let { it == null || it in EMPTY_VALUES }) continue
                 sets += "$c=?"; args += values[c]
             }
             // testi modificati dall'utente: le colonne di ricerca si ricalcolano dai valori salvati
-            val userText = listOf("caption", "title", "keywords").any { ",$it," in user }
+            val userText = merge || listOf("caption", "title", "keywords").any { ",$it," in user }
             if (!userText) {
                 sets += FOLDED_SET
                 args.addAll(folded(name, relpath, m.caption, m.title, keywords, existing.str("place"), m.make, m.model, m.lens, m.software))
@@ -790,7 +793,11 @@ class Library(val db: Db) {
     fun setDetails(i: Item, m: MediaMeta?) {
         if (m != null && (m.taken != null || (m.width ?: 0) > 0)) {
             val token = db.one("SELECT scan_seen FROM media WHERE id=?", listOf(i.id))?.str("scan_seen") ?: ""
+            // dati di iCloud persi e non ancora riapplicati: la data resta «stimata», così il controllo completo li rimette
+            val lost = db.one("SELECT 1 x FROM media m WHERE m.id=? AND m.taken_guess = 1 AND instr(COALESCE(m.user, ','), ',taken,') = 0 " +
+                "AND EXISTS (SELECT 1 FROM icloud_assets a WHERE a.path = m.relpath)", listOf(i.id)) != null
             upsert(i.sourceId, i.path, i.name, i.relpath, m, token)
+            if (lost) db.exec("UPDATE media SET taken_guess=1 WHERE id=?", listOf(i.id))
         }
         if ((m?.width ?: 0) <= 0) db.exec("INSERT OR IGNORE INTO unreadable(path) VALUES (?)", listOf(i.path))
     }
