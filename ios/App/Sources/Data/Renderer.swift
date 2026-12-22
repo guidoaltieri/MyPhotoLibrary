@@ -117,7 +117,11 @@ enum Renderer {
     static func dhash(_ u: UIImage) -> Int64? {
         guard let cg = ci(u).flatMap({ context.createCGImage($0, from: $0.extent) }) else { return nil }
         let p = pixels(cg, 9, 8)
-        return Edit.dhash(gray9x8: (0..<72).map { UInt8((299 * Int(p[$0 * 4]) + 587 * Int(p[$0 * 4 + 1]) + 114 * Int(p[$0 * 4 + 2])) / 1000) })
+        let gray: [UInt8] = (0..<72).map { n -> UInt8 in
+            let r = Int(p[n * 4]), g = Int(p[n * 4 + 1]), b = Int(p[n * 4 + 2])
+            return UInt8((299 * r + 587 * g + 114 * b) / 1000)
+        }
+        return Edit.dhash(gray9x8: gray)
     }
 
     /// Miniatura di un file immagine, già raddrizzata.
