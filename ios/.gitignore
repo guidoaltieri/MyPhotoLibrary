@@ -1,0 +1,8 @@
+# generati
+App/*.xcodeproj
+App/Generated/
+Rclone/build/
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
