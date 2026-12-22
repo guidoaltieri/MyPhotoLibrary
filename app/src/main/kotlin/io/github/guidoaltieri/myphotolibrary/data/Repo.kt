@@ -119,6 +119,7 @@ class Repo(val ctx: Context) {
             task.value = Task("Lettura della fototeca")
             try {
                 val res = scanner.scan(srcs, full, locationAllowed(), { p -> task.value = Task("Lettura: ${p.source}", p.done, p.total) }, ::changed)
+                io.github.guidoaltieri.myphotolibrary.core.Dates.fixGuesses(lib)
                 res.messages.forEach { say(it) }
                 if (res.errors > 0) say("${res.errors} file non leggibili")
             } catch (e: Exception) {
@@ -175,6 +176,7 @@ class Repo(val ctx: Context) {
             failures = if (metas.all { (_, m) -> m == null || (m.width ?: 0) <= 0 }) failures + 1 else 0
             if (failures >= 2) break
             if (failures == 0) lib.db.transaction { metas.forEach { (i, m) -> lib.setDetails(i, m) } }
+            io.github.guidoaltieri.myphotolibrary.core.Dates.fixGuesses(lib)     // il file non aveva una data: vale la cartella
             done += chunk.size
             task.value = Task("Data e luogo delle foto sul cloud", done, todo.size)
             if (done % 96 == 0) changed()

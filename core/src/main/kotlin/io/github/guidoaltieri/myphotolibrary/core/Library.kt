@@ -414,8 +414,11 @@ class Library(val db: Db) {
             "WHERE i.record = ? AND m.taken_guess = 1 AND instr(m.user, ',taken,') = 0", listOf(sourceId, record)) != null
 
     /** Il file è cambiato solo per dimensione o data (es. un'app cloud che lo ricarica): i dati restano. */
-    fun touchFile(path: String, size: Long, mtime: Double, token: String) =
-        db.exec("UPDATE media SET filesize=?, mtime=?, scan_seen=? WHERE path=?", listOf(size, mtime, token, path))
+    /** [reread]: il contenuto è cambiato (es. data scritta da ArchPhotos), i dati si rileggono dal file. */
+    fun touchFile(path: String, size: Long, mtime: Double, token: String, reread: Boolean = false) {
+        db.exec("UPDATE media SET filesize=?, mtime=?, scan_seen=?${if (reread) ", width=0" else ""} WHERE path=?", listOf(size, mtime, token, path))
+        if (reread) db.exec("DELETE FROM unreadable WHERE path=?", listOf(path))
+    }
 
     private fun userMark(ids: Collection<Long>, vararg cols: String) {
         val q = idList(ids)

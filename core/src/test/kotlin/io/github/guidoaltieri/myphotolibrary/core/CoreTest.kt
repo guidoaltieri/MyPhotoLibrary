@@ -165,6 +165,32 @@ class CoreTest {
         assertTrue(Memories.generate(lib, LocalDate.of(2025, 7, 3)).none { it.kind == "trip" })
     }
 
+    /** Allegato di Outlook copiato da iCloud in 2020/01: nel file nessuna data, caricato a novembre 2026. */
+    @Test
+    fun folderBeatsTheUploadDate() {
+        val lib = Library(JdbcDb())
+        val sid = lib.addSource("folder", "Foto", "content://tree/Foto")
+        fun guessed(rel: String, n: Long) = add(lib, sid, rel, meta(ts(2026, 11, 13, 18), size = n).also { it.takenGuess = true })
+        guessed("2020/01/Outlook-IMG_3194.J (6).png", 1)
+        guessed("Varie/x.png", 2)
+        guessed("2020/01/corretta.png", 3)
+        add(lib, sid, "2020/01/vera.jpg", meta(ts(2026, 11, 1), size = 4))              // data vera: resta (la propone Suggerimenti)
+        fun row(n: String) = lib.db.one("SELECT * FROM media WHERE name=?", listOf(n))!!
+        lib.setTaken(listOf(row("corretta.png").long("id")!!), ts(2019, 5, 6))
+        assertEquals(1, Dates.fixGuesses(lib))
+        assertEquals(ts(2020, 1, 13, 18), row("Outlook-IMG_3194.J (6).png").double("taken"))
+        assertEquals(1L, row("Outlook-IMG_3194.J (6).png").long("taken_guess"))
+        assertEquals(ts(2026, 11, 13, 18), row("x.png").double("taken"))
+        assertEquals(ts(2019, 5, 6), row("corretta.png").double("taken"))
+        assertEquals(ts(2026, 11, 1), row("vera.jpg").double("taken"))
+        assertEquals(0, Dates.fixGuesses(lib))
+        // il file viene riscritto dal computer: il telefono lo rilegge
+        val i = lib.media("source:$sid").first { it.name == "x.png" }
+        assertTrue(lib.withoutDetails(listOf(sid)).none { it.id == i.id })
+        lib.touchFile(i.path, 99, 1.0, token, reread = true)
+        assertTrue(lib.withoutDetails(listOf(sid)).any { it.id == i.id })
+    }
+
     @Test
     fun dateSuggestions() {
         val lib = Library(JdbcDb())

@@ -115,6 +115,21 @@ object Dates {
     data class SuggestedItem(val item: Item, val suggested: Double, val level: String, val fromName: Boolean)
     data class SuggestionGroup(val folder: String, val dir: String, val sourceId: Long, val items: List<SuggestedItem>)
 
+    /**
+     * Foto senza una data propria (la data è quella del file, sul cloud quella di caricamento): se stanno in una
+     * cartella anno/mese vale quella. Resta una stima; date corrette a mano, di iCloud o nel nome non si toccano.
+     */
+    fun fixGuesses(lib: Library): Int {
+        val roots = lib.sources().associate { it.id to (if (it.kind == "device") null else it.name) }
+        val todo = lib.db.query("SELECT id, name, relpath, source_id, taken FROM media WHERE ${Library.BASE} AND taken_guess = 1 " +
+            "AND instr(COALESCE(user, ','), ',taken,') = 0 AND COALESCE(suggest_ignored, 0) = 0").mapNotNull { r ->
+            if (MediaInfo.dateFromName(r.str("name")!!) != null) return@mapNotNull null
+            suggest(rootedPath(roots[r.long("source_id")], r.str("relpath")!!), r.double("taken"))?.let { r.long("id") to it.ts }
+        }
+        if (todo.isNotEmpty()) lib.db.transaction { for ((id, ts) in todo) lib.db.exec("UPDATE media SET taken = ? WHERE id = ?", listOf(ts, id)) }
+        return todo.size
+    }
+
     /** Suggerimenti per tutta la fototeca, raggruppati per cartella. */
     fun suggestions(lib: Library): List<SuggestionGroup> {
         val roots = lib.sources().associate { it.id to (if (it.kind == "device") null else it.name) }
