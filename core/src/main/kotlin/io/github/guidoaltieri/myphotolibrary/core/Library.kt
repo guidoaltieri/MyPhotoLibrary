@@ -579,41 +579,28 @@ class Library(val db: Db) {
     /** Gruppi di duplicati: stessa immagine (hash percettivo) o stesso file (dimensione + data). */
     fun duplicates(): List<List<Item>> {
         val v = viewSql("library")
-        val rows = db.query("SELECT $LIST_COLUMNS, dhash FROM media${v.where} AND (dhash IS NOT NULL) ORDER BY dhash, taken", v.params)
-        val byHash = LinkedHashMap<Pair<Long, String>, MutableList<Item>>()
-        for (r in rows) {
-            val h = r.long("dhash")!!
-            if (h == 0L || h == -1L) continue   // immagini uniformi (nere/bianche): non sono duplicati
-            val it = toItem(r)
-            byHash.getOrPut(h to it.kind) { mutableListOf() } += it
-        }
+        val rows = db.query("SELECT $LIST_COLUMNS, dhash, taken_guess FROM media${v.where} ORDER BY taken", v.params)
+            .map { Shot(toItem(it), it.long("dhash")?.takeIf { h -> h != 0L && h != -1L }, it.bool("taken_guess")) }   // 0 e -1: immagini uniformi
+        val root = IntArray(rows.size) { it }
+        fun find(i: Int): Int { var x = i; while (root[x] != x) { root[x] = root[root[x]]; x = root[x] }; return x }
         // stesso hash percettivo: duplicati solo se anche proporzioni e data dello scatto coincidono
-        val refined = mutableListOf<List<Item>>()
-        for (g0 in byHash.values) {
-            var g: List<Item> = g0
-            while (g.isNotEmpty()) {
-                val first = g[0]
-                val same = listOf(first) + g.drop(1).filter { sameShot(first, it) }
-                refined += same
-                val ids = same.map { it.id }.toSet()
-                g = g.drop(1).filter { it.id !in ids }
+        for (g0 in rows.indices.filter { rows[it].hash != null }.groupBy { rows[it].hash to rows[it].item.kind }.values) {
+            var g = g0
+            while (g.size > 1) {
+                val same = g.drop(1).filter { sameShot(rows[g[0]].item, rows[it].item) }.toSet()
+                same.forEach { root[find(it)] = find(g[0]) }
+                g = g.drop(1).filter { it !in same }
             }
         }
-        val sameFile = LinkedHashMap<Triple<Long, Long, String>, MutableList<Item>>()
-        for (r in db.query("SELECT $LIST_COLUMNS FROM media${v.where}", v.params)) {
-            val it = toItem(r)
-            sameFile.getOrPut(Triple(it.filesize, it.taken.toLong(), it.kind)) { mutableListOf() } += it
-        }
-        val seen = mutableSetOf<Long>()
-        val out = mutableListOf<List<Item>>()
-        for (g0 in refined + sameFile.values) {
-            val g = g0.filter { it.id !in seen }
-            if (g.size > 1) {
-                seen += g.map { it.id }
-                out += g.sortedByDescending { it.width.toLong() * it.height }
-            }
-        }
-        return out.sortedByDescending { it[0].taken }
+        for (g in rows.indices.groupBy { rows[it].item.let { m -> Triple(m.filesize, m.taken.toLong(), m.kind) } }.values)
+            g.drop(1).forEach { root[find(it)] = find(g[0]) }
+        // copie numerate («IMG (1).jpg»), anche se in una intanto sono state scritte data e luogo
+        for (g in rows.indices.groupBy { rows[it].item.let { m -> listOf(copyName(m.name), m.kind, m.width, m.height) } }.values)
+            for (k in g.indices) for (l in k + 1 until g.size)
+                if (find(g[k]) != find(g[l]) && sameCopy(rows[g[k]], rows[g[l]])) root[find(g[l])] = find(g[k])
+        return rows.indices.groupBy { find(it) }.values.filter { it.size > 1 }
+            .map { g -> g.map { rows[it] }.sortedWith(compareBy({ -it.item.width.toLong() * it.item.height }, { it.guess }, { -it.item.filesize })).map { it.item } }
+            .sortedByDescending { it[0].taken }
     }
 
     /**
@@ -624,7 +611,7 @@ class Library(val db: Db) {
         val q = idList(groupIds)
         val rows = db.query("SELECT * FROM media WHERE id IN $q")
         if (rows.size < 2) return 0
-        val sorted = rows.sortedWith(compareBy({ -(it.long("width") ?: 0) * (it.long("height") ?: 0) }, { -(it.long("filesize") ?: 0) }))
+        val sorted = rows.sortedWith(compareBy({ -(it.long("width") ?: 0) * (it.long("height") ?: 0) }, { it.bool("taken_guess") }, { -(it.long("filesize") ?: 0) }))
         val keep = sorted[0]
         val keepId = keep.long("id")!!
         val others = sorted.drop(1)
@@ -945,6 +932,22 @@ class Library(val db: Db) {
             listOf(mediaId, x, y, w, h, score, Faces.toBytes(emb), personId))
 
     fun setFacesDone(mediaId: Long) = db.exec("UPDATE media SET faces_done = 1 WHERE id = ?", listOf(mediaId))
+}
+
+private class Shot(val item: Item, val hash: Long?, val guess: Boolean)
+
+/** Nome senza il numero delle copie: «IMG_1 (2).JPG» → «img_1.jpg». */
+fun copyName(name: String): String = stem(name).let { it.replace(Regex("(\\s*\\(\\d+\\))+$"), "") + basename(name).substring(it.length) }.lowercase()
+
+/**
+ * Due foto con lo stesso nome (a parte il numero) e le stesse misure sono la stessa? La data conta solo se è
+ * vera in entrambe: in una può essere stata scritta dopo, e l'altra avere quella stimata.
+ */
+private fun sameCopy(a: Shot, b: Shot): Boolean {
+    if (a.item.filesize > 0 && a.item.filesize == b.item.filesize) return true
+    if (a.hash == null || b.hash == null) return false
+    val near = a.guess || b.guess || kotlin.math.abs(a.item.taken - b.item.taken) < 2 * 86400
+    return near && java.lang.Long.bitCount(a.hash xor b.hash) <= 4
 }
 
 private fun sameShot(a: Item, b: Item): Boolean {

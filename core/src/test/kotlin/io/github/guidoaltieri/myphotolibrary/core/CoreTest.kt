@@ -145,6 +145,28 @@ class CoreTest {
         assertEquals(1, lib.count("deleted").first)
     }
 
+    /** Copie numerate, una con la data poi scritta nel file: peso e data non coincidono più, ma sono duplicati. */
+    @Test
+    fun numberedCopiesAreDuplicates() {
+        assertEquals("outlook.j.png", copyName("Outlook.J (6).png"))
+        val lib = Library(JdbcDb())
+        val sid = lib.addSource("folder", "Copie", "content://tree/Copie")
+        fun add(name: String, size: Long, taken: Double, guess: Boolean, hash: Long) {
+            lib.upsert(sid, "content://$name", name, "2020/01/$name", MediaMeta(taken = taken, width = 320, height = 240).apply { finish(name, size, taken) }, "t")
+            val id = lib.db.one("SELECT id FROM media WHERE name=?", listOf(name))!!.long("id")!!
+            lib.db.exec("UPDATE media SET taken_guess=?, taken=? WHERE id=?", listOf(if (guess) 1 else 0, taken, id)); lib.setDhash(id, hash)
+        }
+        add("Outlook.J.png", 9000, 1.793e9, true, 0b11110000L)
+        add("Outlook.J (1).png", 9000, 1.794e9, true, -1L)               // mai aperta: vale il peso identico
+        add("Outlook.J (2).png", 9999, 1.578e9, false, 0b11110001L)      // data scritta nel file
+        add("Outlook.J (3).png", 8000, 1.793e9, true, 0x0F0F0F0F0F0FL)   // stesso nome, altra foto
+        val g = lib.duplicates().single()
+        assertEquals(listOf("Outlook.J (2).png", "Outlook.J (1).png", "Outlook.J.png").toSet(), g.map { it.name }.toSet())
+        assertEquals("Outlook.J (2).png", g[0].name)
+        assertEquals(2, lib.mergeDuplicates(g.map { it.id }))
+        assertEquals(setOf("Outlook.J (2).png", "Outlook.J (3).png"), lib.media("library").map { it.name }.toSet())
+    }
+
     @Test
     fun memories() {
         val lib = Library(JdbcDb())
