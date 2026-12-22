@@ -71,17 +71,22 @@ enum Files {
         try await PHAssetResourceManager.default().writeData(for: r, toFile: file, options: o)
     }
 
-    /// I primi byte di una risorsa, solo se è già sul dispositivo.
-    static func head(_ r: PHAssetResource, bytes: Int) async -> Data {
+    /// I primi byte di una risorsa, solo se è già sul dispositivo (vuoto se è rimasta su iCloud). nil: lettura fallita, da ritentare.
+    static func head(_ r: PHAssetResource, bytes: Int) async -> Data? {
         await withCheckedContinuation { c in
             let o = PHAssetResourceRequestOptions(), m = PHAssetResourceManager.default(), lock = NSLock()
             o.isNetworkAccessAllowed = false
             var data = Data(), done = false, id: PHAssetResourceDataRequestID?
-            func finish() { lock.lock(); let first = !done; done = true; let d = data; lock.unlock(); if first { c.resume(returning: d) } }
+            func finish(_ e: Error? = nil) {
+                lock.lock(); let first = !done; done = true; let d = data; lock.unlock()
+                guard first else { return }
+                let away = (e as? PHPhotosError)?.code == .networkAccessRequired
+                c.resume(returning: away ? Data() : e != nil || d.isEmpty ? nil : d)
+            }
             id = m.requestData(for: r, options: o) { chunk in
                 lock.lock(); if !done { data.append(chunk) }; let full = data.count >= bytes; lock.unlock()
                 if full { finish(); if let id { m.cancelDataRequest(id) } }
-            } completionHandler: { _ in finish() }
+            } completionHandler: { finish($0) }
         }
     }
 

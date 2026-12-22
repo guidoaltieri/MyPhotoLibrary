@@ -69,5 +69,14 @@ class UICase: XCTestCase {
         need(app.buttons["Chiudi"], 1)
     }
 
+    /// iOS propone di salvare la password appena usata: il pannello copre l'app.
+    func dismissSavePassword() {
+        let p = NSPredicate(format: "label IN {'Non ora', 'Not Now', 'Non adesso', 'Mai per questa app'}")
+        for x in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+            let b = x.buttons.matching(p).firstMatch
+            if b.waitForExistence(timeout: 3) { b.tap(); return }
+        }
+    }
+
     func reveal(_ e: XCUIElement, _ times: Int = 8) { for _ in 0..<times where !(e.exists && e.isHittable) { app.swipeUp(velocity: .slow) } }
 }

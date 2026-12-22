@@ -269,7 +269,11 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
             func add() { if let i = it.next() { g.addTask(priority: .utility) { let (n, m) = await details(i, s); return (i, n, m) } } }
             for _ in 0..<4 { add() }
             while let (i, n, m) = await g.next() {
-                if let m { out.append((i.id, n, m)) } else { failed.insert(i.id) }
+                if let m { out.append((i.id, n, m)) } else {
+                    failed.insert(i.id)
+                    // il nome si sa comunque; il resto si rilegge più avanti
+                    if i.name.isEmpty, !n.isEmpty { out.append((i.id, n, MediaMeta(kind: i.kind))) }
+                }
                 add()
             }
         }
@@ -284,7 +288,10 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
             guard let a = ImageStore.shared.phAsset(id), let r = Files.resources(a).main else { return (i.name, nil) }
             let name = r.originalFilename
             var m = MediaMeta(kind: i.kind)
-            if !i.isVideo { m = Exif.read(await Files.head(r, bytes: Exif.headerSize), name: name) ?? m }
+            if !i.isVideo {
+                guard let d = await Files.head(r, bytes: Exif.headerSize) else { return (name, nil) }
+                m = Exif.read(d, name: name) ?? m
+            }
             m.filesize = Files.size(r)
             m.mime = MediaInfo.mimeType(name)
             // data, dimensioni e posizione sono quelle della libreria Foto

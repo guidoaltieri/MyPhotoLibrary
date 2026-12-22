@@ -67,8 +67,12 @@ final class Flows: UICase {
         need(app.buttons["Salva come album smart"])
         shot("cerca-risultati")
         f.buttons.firstMatch.tap()
-        f.typeText("(aperta")
+        f.typeText("iso:tanto")
         need(text("Ricerca non valida"))
+        // i dati di scatto si leggono dai file, un po' alla volta
+        f.buttons.firstMatch.tap()
+        f.typeText("camera:15")
+        need(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[67][0-9] foto.*'")).firstMatch, 60)
     }
 
     func test6SelectAndCreateAlbum() throws {
@@ -142,7 +146,9 @@ final class Flows: UICase {
         type("pass", String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "segreta")
         need(app.buttons["Collega"]).tap()
         need(button("Archivio"), 30)
+        dismissSavePassword()
         shot("cloud-cartelle")
+        if !button("Archivio").isHittable { dumpTree() }
         button("Archivio").tap()
         need(text("in questa cartella"), 20)
         need(app.buttons["Aggiungi alla fototeca"]).tap()
@@ -181,7 +187,7 @@ final class Flows: UICase {
     }
 
     /// Archivio di Takeout sul cloud → cartella dello stesso cloud (il cloud è quello collegato da test8WebDAV…).
-    func test8bGooglePhotos() throws {
+    func test8xGooglePhotos() throws {
         try XCTSkipIf(!servers || pad)
         launch()
         need(app.buttons["menu-principale"]).tap()
