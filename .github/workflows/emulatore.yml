@@ -47,4 +47,4 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.dav=http://10.0.2.2:8085/ && grep -ho "<testsuite [^>]*>" $(find app/build/outputs/androidTest-results -name "*.xml") && ! grep -rq "<skipped" app/build/outputs/androidTest-results --include=*.xml && grep -E "PROPFIND|PUT" dav.log | tail -5 || (adb logcat -d | grep -iE "AndroidRuntime|rclone|myphotolibrary|TestRunner" | tail -120; tail -20 dav.log; exit 1)
+          script: tools/prova-emulatore.sh
