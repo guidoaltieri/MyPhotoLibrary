@@ -223,6 +223,20 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Dates.fixGuesses(lib), 0); XCTAssertEqual(lib.item(id)!.taken, ts(2020, 1, 20))
     }
 
+    /// Un preferito messo in Foto fa rileggere la foto: i dati di scatto già letti dal file restano.
+    func testRereadKeepsCamera() {
+        let lib = newLibrary(), sid = lib.addSource(kind: "device", name: "Foto", path: "")
+        func seen(_ lat: Double?) -> MediaMeta { var m = MediaMeta(taken: ts(2024, 5, 1)); m.lat = lat; m.lon = lat; m.finish(name: "", size: 0, mtime: 9); return m }
+        let id = lib.upsert(source: sid, path: "ph://1", name: "", relpath: "", seen(45), token: "t")
+        var file = MediaMeta(); file.model = "iPhone 15 Pro"; file.exif["Nome file"] = "a"
+        lib.enrich(id, name: "a.jpg", relpath: "a.jpg", file)
+        lib.upsert(source: sid, path: "ph://1", name: "a.jpg", relpath: "a.jpg", seen(nil), token: "t", merge: true)
+        XCTAssertEqual(lib.detail(id)?.s("model"), "iPhone 15 Pro")
+        XCTAssertTrue(lib.toEnrich(source: sid, limit: 9).isEmpty)
+        lib.locationRemoved(id)
+        XCTAssertNil(lib.item(id)!.lat)
+    }
+
     func testMemories() {
         let lib = newLibrary()
         let sid = lib.addSource(kind: "folder", name: "Mem", path: "x")

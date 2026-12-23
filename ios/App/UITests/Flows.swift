@@ -181,8 +181,9 @@ final class Flows: UICase {
         shot("copia-in-corso", wait: 1.5)
         need(text("elementi copiati"), 180)
         shot("copia-finita")
+        reveal(button("Copia le nuove foto"))
         need(button("Copia le nuove foto")).tap()
-        need(text("già copiate"), 60)
+        need(text("Tutte le foto sono già copiate"), 60)
     }
 
     /// Archivio di Takeout sul cloud → cartella dello stesso cloud (il cloud è quello collegato da test8WebDAV…).

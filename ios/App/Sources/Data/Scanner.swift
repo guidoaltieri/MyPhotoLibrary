@@ -11,7 +11,7 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
     private var model: AppModel { .shared }
     private var lib: Library { model.lib }
     private var scanningDevice = false, deviceAgain = false, observing = false
-    private var enriching: Task<Void, Never>?
+    private var enriching: Task<Void, Never>?, enrichAgain = false
     private var running: [Int64: Task<Void, Never>] = [:]
     private(set) var problems: [Int64: String] = [:]
 
@@ -88,7 +88,11 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
                             if abs((old.mtime ?? 0) - mtime) < 1 { seen.append(path); continue }
                         }
                         let old = lib.item(path: path)
-                        let id = lib.upsert(source: sid, path: path, name: old?.name ?? "", relpath: old?.relpath ?? "", meta(a), token: token)
+                        var m = meta(a)
+                        // cambiata in Foto (basta un preferito): fotocamera e scatto, già letti dal file, restano
+                        if let old { m.filesize = old.filesize; if old.flags.contains("raw") { m.flags.insert("raw") } }
+                        let id = lib.upsert(source: sid, path: path, name: old?.name ?? "", relpath: old?.relpath ?? "", m, token: token, merge: old != nil)
+                        if old?.lat != nil, m.lat == nil { lib.locationRemoved(id) }
                         if a.isFavorite { lib.setFavorite([id], true) }
                         changed = true
                     }
@@ -240,7 +244,9 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
 
     /// Completa nome, fotocamera, scatto e luogo, dal più recente; sui cloud legge solo l'inizio di ogni file.
     func enrich() {
-        guard enriching == nil else { return }
+        // chiesto mentre finisce il giro di prima (es. un preferito appena messo): se ne fa un altro
+        guard enriching == nil else { enrichAgain = true; return }
+        enrichAgain = false
         enriching = Task {
             let sources = await model.read { $0.sources().filter(\.enabled) }
             for s in sources {
@@ -263,6 +269,7 @@ final class Scanner: NSObject, PHPhotoLibraryChangeObserver {
             if Settings.placeNames, await model.read({ lib in lib.namePlaces { PlaceNames.nearest(lat: $0, lon: $1)?.name } }) > 0 { model.changed(now: true) }
             await hash()
             enriching = nil
+            if enrichAgain { enrich() }
         }
     }
 

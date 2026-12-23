@@ -527,6 +527,11 @@ public final class Library: @unchecked Sendable {
         return id
     }
 
+    /// Il luogo è stato tolto nell'app Foto (se qui era stato scelto a mano, resta).
+    public func locationRemoved(_ id: Int64) {
+        db.exec("UPDATE media SET lat=NULL, lon=NULL, alt=NULL, place=NULL, f_place='' WHERE id=? AND instr(COALESCE(user, ','), ',lat,') = 0", [id])
+    }
+
     /// Completa un elemento con i dati letti dal file (nome, fotocamera, scatto…): si scrivono solo i valori
     /// trovati, e la data solo se finora era una stima.
     public func enrich(_ id: Int64, name: String? = nil, relpath: String? = nil, _ m: MediaMeta) {
