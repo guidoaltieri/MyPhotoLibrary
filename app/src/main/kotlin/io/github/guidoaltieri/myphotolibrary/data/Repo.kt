@@ -133,6 +133,14 @@ class Repo(val ctx: Context) {
         background()
     }
 
+    /** All'avvio: telefono e cartelle locali sempre, i cloud al massimo ogni sei ore («Aggiorna» li rilegge subito). */
+    fun scanAtStart() = io { scan(lib.sourcesForStartup({ it.kind == "folder" && Storage.isCloud(Uri.parse(it.path)) })) }
+
+    private fun deviceIds() = lib.sources().filter { it.kind == "device" }.map { it.id }
+
+    /** Permesso alle foto appena dato: le altre sorgenti sono già state guardate all'avvio. */
+    fun scanDevice() = io { scan(deviceIds()) }
+
     private var bgJob: Job? = null
 
     /** Lavori di sottofondo dopo la scansione: hash percettivi, nomi dei luoghi, volti. */
@@ -212,7 +220,7 @@ class Repo(val ctx: Context) {
                 pendingScan?.cancel()
                 pendingScan = scope.launch {
                     delay(3000)
-                    scan(lib.sources().filter { it.kind == "device" }.map { it.id })
+                    scan(deviceIds())
                 }
             }
         }.also {

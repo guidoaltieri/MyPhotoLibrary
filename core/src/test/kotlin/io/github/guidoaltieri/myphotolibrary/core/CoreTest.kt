@@ -145,6 +145,29 @@ class CoreTest {
         assertEquals(1, lib.count("deleted").first)
     }
 
+    /** All'avvio il cloud si rilegge solo dopo sei ore, o se la lettura precedente non era finita. */
+    @Test
+    fun cloudIsNotReadAtEveryStart() {
+        val lib = Library(JdbcDb())
+        val phone = lib.addSource("device", "Questo dispositivo", "")
+        val card = lib.addSource("folder", "Scheda SD", "content://locale/1")
+        val cloud = lib.addSource("folder", "kDrive", "content://cloud/1")
+        val t = Library.now()
+        fun due(now: Double = t) = lib.sourcesForStartup({ "cloud" in it.path }, now = now).toSet()
+        assertEquals(setOf(phone, card, cloud), due())                 // mai letto
+        lib.beginScan(cloud, "1")
+        lib.finishScan(cloud, "1", 0, true)
+        assertEquals(setOf(phone, card), due(t + 3600))
+        assertEquals(setOf(phone, card, cloud), due(t + 7 * 3600))
+        assertEquals(setOf(phone, card, cloud), due(t - 86400))        // orologio spostato indietro
+        lib.beginScan(cloud, "2")                                      // app chiusa a metà lettura
+        assertTrue(cloud in due(t + 3600))
+        lib.finishScan(cloud, "2", 0, true, complete = false)          // alcune cartelle non hanno risposto
+        assertTrue(cloud in due(t + 3600))
+        lib.finishScan(cloud, "2", 0, true)
+        assertTrue(cloud !in due(t + 3600))
+    }
+
     /** Copie numerate, una con la data poi scritta nel file: peso e data non coincidono più, ma sono duplicati. */
     @Test
     fun numberedCopiesAreDuplicates() {

@@ -38,6 +38,7 @@ class Scanner(private val ctx: Context, private val lib: Library, private val re
         val messages = mutableListOf<String>()
         for (src in sources.filter { it.enabled }) {
             ensureActive()
+            if (src.kind != "device") lib.beginScan(src.id, "%.6f".format(java.util.Locale.ROOT, Library.now()))
             var complete = true
             val entries = try {
                 if (src.kind == "device") listMediaStore() else {

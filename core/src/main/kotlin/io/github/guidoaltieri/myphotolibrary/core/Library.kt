@@ -178,6 +178,22 @@ class Library(val db: Db) {
     fun sources(): List<Source> = db.query("SELECT * FROM sources ORDER BY kind, name").map(::toSource)
     fun source(id: Long): Source? = db.one("SELECT * FROM sources WHERE id=?", listOf(id))?.let(::toSource)
 
+    /**
+     * Sorgenti da rileggere all'avvio: dispositivo e cartelle locali sempre; quelle sul cloud, dove l'elenco costa
+     * molte richieste, solo dopo [maxAge] secondi o se la lettura precedente non è arrivata in fondo.
+     */
+    fun sourcesForStartup(isCloud: (Source) -> Boolean, maxAge: Double = 6 * 3600.0, now: Double = now()): List<Long> {
+        val unfinished = db.query("SELECT id FROM sources WHERE scan_token IS NOT NULL").mapTo(HashSet()) { it.long("id")!! }
+        return sources().filter { s ->
+            val last = s.lastScan
+            // «last > now»: orologio del telefono spostato indietro
+            s.enabled && (!isCloud(s) || s.id in unfinished || last == null || last > now || now - last > maxAge)
+        }.map { it.id }
+    }
+
+    /** Lettura iniziata: il segno resta finché [finishScan] non la dà per completa. */
+    fun beginScan(sourceId: Long, token: String) = db.exec("UPDATE sources SET scan_token=? WHERE id=?", listOf(token, sourceId))
+
     fun addSource(kind: String, name: String, path: String, provider: String = ""): Long =
         db.insert("INSERT INTO sources(kind, provider, name, fname, path) VALUES (?,?,?,?,?)", listOf(kind, provider, name, fold(name), path))
 
@@ -827,7 +843,7 @@ class Library(val db: Db) {
         }
         for (p in toRemove) db.exec("DELETE FROM media WHERE path=?", listOf(p))
         pairLivePhotos(sourceId)
-        db.exec("UPDATE sources SET last_scan=?, scan_token=NULL WHERE id=?", listOf(now(), sourceId))
+        db.exec("UPDATE sources SET last_scan=?, scan_token=? WHERE id=?", listOf(now(), if (complete) null else token, sourceId))
         toRemove.size to msg
     }
 

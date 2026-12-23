@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         hasPermission = repo.hasMediaPermission()
         if (hasPermission) {
             repo.watchMediaStore()
-            repo.scan()
+            repo.scanDevice()
         }
     }
 
@@ -82,10 +82,10 @@ class MainActivity : ComponentActivity() {
         hasPermission = repo.hasMediaPermission()
         if (hasPermission) {
             repo.watchMediaStore()
-            repo.scan()
+            repo.scanAtStart()
         } else {
             requestPermissions()
-            repo.scan(repo.lib.sources().filter { it.kind != "device" }.map { it.id })
+            repo.scanAtStart()
         }
         lifecycleScope.launch {
             repo.pending.collect { p ->
@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity() {
         if (now && !hasPermission) {
             hasPermission = true
             repo.watchMediaStore()
-            repo.scan()
+            repo.scanDevice()
         }
     }
 }
