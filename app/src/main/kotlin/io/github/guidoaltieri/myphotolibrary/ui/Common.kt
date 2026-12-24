@@ -99,6 +99,12 @@ fun ThumbImage(item: Item, modifier: Modifier = Modifier, size: Int = 256, crop:
 fun RetryImage(model: Any, description: String?, modifier: Modifier, scale: ContentScale) {
     var attempt by remember(model) { mutableIntStateOf(0) }
     var failed by remember(model) { mutableStateOf(false) }
+    val awake by repo().awake.collectAsState()
+    var seen by remember(model) { mutableIntStateOf(awake) }
+    if (awake != seen) LaunchedEffect(model, awake) {
+        seen = awake
+        if (failed) { failed = false; attempt++ }
+    }
     if (failed && attempt < 5) LaunchedEffect(model, attempt) {
         delay(2_000L shl attempt)
         failed = false

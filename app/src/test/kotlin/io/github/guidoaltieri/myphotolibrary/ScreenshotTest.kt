@@ -76,10 +76,11 @@ class ScreenshotTest {
 
     private inner class Fake<T : Any>(val n: (T) -> Int) : Fetcher.Factory<T> {
         override fun create(data: T, options: Options, imageLoader: ImageLoader) = object : Fetcher {
-            override suspend fun fetch(): FetchResult = ImageFetchResult(picture(n(data)).asImage(), false, DataSource.MEMORY)
+            override suspend fun fetch(): FetchResult = if (asleep) throw java.io.IOException("l'app del cloud dorme") else ImageFetchResult(picture(n(data)).asImage(), false, DataSource.MEMORY)
         }
     }
 
+    @Volatile private var asleep = false
     private val nav = Nav()
 
     @Before
@@ -159,13 +160,13 @@ class ScreenshotTest {
     }
 
     /** Quanta parte dello schermo non è nera. */
-    private fun lit(name: String): Double {
+    private fun lit(name: String, over: Int = 90): Double {
         shot(name)
         val b = BitmapFactory.decodeFile("build/schermate/$name.png")
         var n = 0; var on = 0
         for (y in b.height / 4 until b.height * 3 / 4 step 12) for (x in 0 until b.width step 12) {
             val p = b.getPixel(x, y); n++
-            if (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p) > 90) on++
+            if (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p) > over) on++
         }
         return on.toDouble() / n
     }
@@ -185,6 +186,40 @@ class ScreenshotTest {
         compose.onRoot().performTouchInput { doubleClick() }
         compose.onRoot().performTouchInput { swipe(center, center + Offset(60f, 0f)) }
         assertTrue("dopo due tocchi", lit("zoom-5-due-tocchi") > before + 0.1)
+    }
+
+    /** App di un cloud (come kDrive) che appena avviata non risponde: la prima richiesta va persa. */
+    class SleepyCloud : android.content.ContentProvider() {
+        var calls = 0
+        override fun onCreate() = true
+        override fun query(uri: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor? =
+            if (++calls < 2) null else android.database.MatrixCursor(p)
+        override fun getType(uri: android.net.Uri): String? = null
+        override fun insert(uri: android.net.Uri, v: android.content.ContentValues?): android.net.Uri? = null
+        override fun delete(uri: android.net.Uri, s: String?, a: Array<String>?) = 0
+        override fun update(uri: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
+    }
+
+    /** Le miniature non arrivate perché l'app del cloud dormiva compaiono quando si sveglia, anche dopo aver finito i tentativi. */
+    @Test fun missedThumbsComeBackWhenTheCloudWakes() {
+        val cloud = org.robolectric.Robolectric.setupContentProvider(SleepyCloud::class.java, "prova.cloud.documents")
+        val tree = android.provider.DocumentsContract.buildTreeDocumentUri("prova.cloud.documents", "radice")
+        val lib = app.repo.lib
+        val id = lib.addSource("folder", "kDrive", tree.toString())
+        lib.db.exec("UPDATE sources SET last_scan=? WHERE id=?", listOf(io.github.guidoaltieri.myphotolibrary.core.Library.now(), id))
+        app.repo.settings.libraryLevel.value = "all"
+        asleep = true
+        show("black")
+        val before = lit("sveglia-1-prima", 180)
+        repeat(5) { org.robolectric.shadows.ShadowLooper.idleMainLooper(70, java.util.concurrent.TimeUnit.SECONDS); compose.mainClock.advanceTimeBy(70_000); settle() }
+        assertEquals("tentativi finiti", before, lit("sveglia-2-dorme", 180), 0.05)
+        asleep = false
+        app.repo.scanAtStart()
+        val until = System.currentTimeMillis() + 20_000
+        while (app.repo.awake.value == 0 && System.currentTimeMillis() < until) { Thread.sleep(100); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        assertTrue("l'app del cloud è stata svegliata", app.repo.awake.value > 0 && cloud.calls >= 2)
+        settle()
+        assertTrue("miniature visibili", lit("sveglia-3-dopo", 180) > before + 0.3)
     }
 
     /** Da una vista all'altra e tornando da una foto si resta sullo stesso periodo. */

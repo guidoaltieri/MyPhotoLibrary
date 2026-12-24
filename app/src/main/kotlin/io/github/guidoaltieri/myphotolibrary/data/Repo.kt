@@ -17,6 +17,7 @@ import io.github.guidoaltieri.myphotolibrary.core.Library
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -134,7 +135,19 @@ class Repo(val ctx: Context) {
     }
 
     /** All'avvio: telefono e cartelle locali sempre, i cloud al massimo ogni sei ore («Aggiorna» li rilegge subito). */
-    fun scanAtStart() = io { scan(lib.sourcesForStartup({ it.kind == "folder" && Storage.isCloud(Uri.parse(it.path)) })) }
+    fun scanAtStart() = io {
+        val ids = lib.sourcesForStartup({ it.kind == "folder" && Storage.isCloud(Uri.parse(it.path)) })
+        scan(ids)
+        // le cartelle date dall'app di un cloud che non si rileggono: l'app va comunque svegliata, poi si richiedono le foto mancate
+        val asleep = lib.sources().filter { it.enabled && it.kind == "folder" && it.id !in ids }.map { Uri.parse(it.path) }
+            .filter { Storage.isCloud(it) && !CloudManager.isOurs(it) }.distinctBy { it.authority }
+        for (tree in asleep) withContext(Dispatchers.IO) {
+            if (Storage.wake(ctx, tree)) awake.value++ else say("${lib.sources().firstOrNull { it.path == tree.toString() }?.name ?: "Cloud"}: ${Storage.NOT_RESPONDING}")
+        }
+    }
+
+    /** Cresce quando l'app di un cloud ha risposto: le immagini non arrivate si richiedono. */
+    val awake = kotlinx.coroutines.flow.MutableStateFlow(0)
 
     private fun deviceIds() = lib.sources().filter { it.kind == "device" }.map { it.id }
 

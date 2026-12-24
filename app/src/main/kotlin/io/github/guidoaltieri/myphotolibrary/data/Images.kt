@@ -34,8 +34,17 @@ object Images {
         try {
             if (uri.authority == MediaStore.AUTHORITY) return ctx.contentResolver.loadThumbnail(uri, Size(size, size), null)
             if (DocumentsContract.isDocumentUri(ctx, uri)) {
-                DocumentsContract.getDocumentThumbnail(ctx.contentResolver, uri, android.graphics.Point(size, size), null)?.let { return it }
+                // un'app che non risponde non deve occupare per sempre il posto delle altre miniature
+                val signal = android.os.CancellationSignal()
+                val timer = java.util.Timer(true).apply { schedule(object : java.util.TimerTask() { override fun run() = signal.cancel() }, 30_000) }
+                try {
+                    DocumentsContract.getDocumentThumbnail(ctx.contentResolver, uri, android.graphics.Point(size, size), signal)?.let { return it }
+                } finally {
+                    timer.cancel()
+                }
             }
+        } catch (e: android.os.OperationCanceledException) {
+            return null                                        // non ha risposto in tempo: chiedere il file intero sarebbe peggio
         } catch (e: Exception) {
             // nessuna miniatura di sistema: si decodifica il file
         }

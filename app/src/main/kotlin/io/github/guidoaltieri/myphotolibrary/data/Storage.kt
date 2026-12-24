@@ -189,6 +189,17 @@ object Storage {
     fun isCloud(tree: Uri): Boolean = tree.authority !in LOCAL_PROVIDERS
 
     /**
+     * Sveglia l'app che fornisce la cartella (kDrive e simili): appena avviata può non rispondere, e le miniature
+     * chieste in quel momento andrebbero perse. Falso se non risponde nemmeno dopo i tentativi.
+     */
+    fun wake(ctx: Context, tree: Uri, log: (String) -> Unit = {}): Boolean = try {
+        val dir = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        queryChildren(ctx, dir, { false }, log).cursor?.close() != null
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
      * [onFolder]: i file di ogni cartella appena letta (per mostrarli subito con le cartelle cloud,
      * dove leggere tutto l'albero può richiedere molto); in quel caso [Listing.files] resta vuoto.
      */
