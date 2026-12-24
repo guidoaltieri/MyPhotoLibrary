@@ -25,7 +25,7 @@ for s in 5 10 20 35; do
         tot=$((tot + 1)); [ "${d%.*}" -ge 8 ] && n=$((n + 1))
     done; done
     [ -z "${CI:-}" ] || echo "SCHERMATA $s $(convert avvio/$s.png -resize 540x -quality 60 jpg:- | base64 -w0)"
-    echo "AVVIO dopo ${s} s: $n celle su $tot con la foto, $(grep -c GET lento.log) letture dal cloud"
+    echo "AVVIO dopo ${s} s: $n celle su $tot con la foto, $(grep -c GET lento.log) letture dal cloud, $(grep -c '" 429' lento.log) rifiutate"
 done
 [ "$n" -ge 11 ] && exit 0
 adb logcat -d | grep -iE "AndroidRuntime|rclone" | tail -40
