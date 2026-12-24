@@ -329,7 +329,8 @@ class CloudManager(private val ctx: Context, private val log: (String) -> Unit) 
             if (f.exists()) BitmapFactory.decodeFile(f.path)?.let { return it }
         }
         val uri = Uri.parse(item.path)
-        val b = (if (bucket == 256 && !item.isVideo) embedded(uri, item.name) else null)
+        // per le celle grandi vale solo un'incorporata abbastanza nitida (iPhone: 320 px), non i 160 px di molte fotocamere
+        val b = (if (bucket <= 512 && !item.isVideo) embedded(uri, item.name)?.takeIf { bucket == 256 || max(it.width, it.height) >= 300 } else null)
             ?: (if (!download) null else if (item.isVideo) Images.videoFrame(ctx, uri, item.duration, bucket) else Images.decode(ctx, uri, item.name, bucket))
             ?: return null
         try {
@@ -346,24 +347,28 @@ class CloudManager(private val ctx: Context, private val log: (String) -> Unit) 
         return b
     }
 
-    private fun embedded(uri: Uri, name: String): Bitmap? = try {
+    /** Null se il file non ha una miniatura; se è la rete a non rispondere l'errore passa (inutile chiedere il file intero). */
+    private fun embedded(uri: Uri, name: String): Bitmap? {
         val (remote, path) = parse(uri)
-        when (extension(name)) {
-            "heic", "heif", "hif" -> HeicThumb.extract { p, n -> rclone.read(remote, path, p, n) }?.let { bytes ->
+        var offline: IOException? = null
+        fun read(p: Long, n: Int): ByteArray = try { rclone.read(remote, path, p, n) } catch (e: IOException) { offline = e; throw e }
+        return try { when (extension(name)) {
+            "heic", "heif", "hif" -> HeicThumb.extract (::read)?.let { bytes ->
                 ImageDecoder.decodeBitmap(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { d, _, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
             }
             "jpg", "jpeg", "jpe" -> {
                 // l'EXIF sta nei primi 64 KB
-                val ex = ExifInterface(rclone.read(remote, path, 0, 68 * 1024).inputStream())
+                val ex = ExifInterface(read(0, 68 * 1024).inputStream())
                 ex.thumbnailBitmap?.takeIf { max(it.width, it.height) >= 150 }?.let { t ->
                     val w = ex.getAttributeInt(ExifInterface.TAG_PIXEL_X_DIMENSION, 0); val h = ex.getAttributeInt(ExifInterface.TAG_PIXEL_Y_DIMENSION, 0)
                     Images.orient(unletterbox(t, w, h), ex.getAttributeInt(ExifInterface.TAG_ORIENTATION, 1))
                 }
             }
             else -> null
+        } } catch (e: Exception) {
+            offline?.let { throw it }
+            null
         }
-    } catch (e: Exception) {
-        null
     }
 
     /** Le miniature delle fotocamere sono 160×120 anche per foto 3:2 o 16:9, con bande nere da togliere. */

@@ -16,7 +16,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import androidx.test.core.app.ApplicationProvider
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
@@ -151,6 +156,35 @@ class ScreenshotTest {
         go(Screen.Album(1)); shot("altre-album"); back()
         go(Screen.Editor(20)); shot("altre-editor"); back()
         go(Screen.CloudLogin("gdrive")); shot("altre-gdrive"); back()
+    }
+
+    /** Quanta parte dello schermo non è nera. */
+    private fun lit(name: String): Double {
+        shot(name)
+        val b = BitmapFactory.decodeFile("build/schermate/$name.png")
+        var n = 0; var on = 0
+        for (y in b.height / 4 until b.height * 3 / 4 step 12) for (x in 0 until b.width step 12) {
+            val p = b.getPixel(x, y); n++
+            if (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p) > 90) on++
+        }
+        return on.toDouble() / n
+    }
+
+    /** Ingrandendo con le dita (o con due tocchi) la foto resta visibile anche dopo averle alzate. */
+    @Test fun zoomedPhotoStaysVisible() {
+        show("black")
+        go(Screen.Viewer((1L..360L).toList(), 352))
+        val before = lit("zoom-1-prima")
+        compose.onRoot().performTouchInput { pinch(center - Offset(40f, 0f), center - Offset(300f, 0f), center + Offset(40f, 0f), center + Offset(300f, 0f)) }
+        val pinched = lit("zoom-2-pizzico")
+        assertTrue("dopo il pizzico: $before -> $pinched", pinched > before + 0.1)
+        compose.onRoot().performTouchInput { swipe(center, center + Offset(120f, 60f)) }
+        assertTrue("dopo lo spostamento", lit("zoom-3-spostata") > before)
+        compose.onRoot().performTouchInput { doubleClick() }
+        assertEquals("dimensione normale", before, lit("zoom-4-normale"), 0.05)
+        compose.onRoot().performTouchInput { doubleClick() }
+        compose.onRoot().performTouchInput { swipe(center, center + Offset(60f, 0f)) }
+        assertTrue("dopo due tocchi", lit("zoom-5-due-tocchi") > before + 0.1)
     }
 
     /** Da una vista all'altra e tornando da una foto si resta sullo stesso periodo. */

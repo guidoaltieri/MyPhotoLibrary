@@ -3,7 +3,7 @@
 set -uo pipefail
 esiti=app/build/outputs/androidTest-results
 rm -rf "$esiti"
-timeout 600 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.dav=http://10.0.2.2:8085/
+timeout 600 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.guidoaltieri.myphotolibrary.CloudDeviceTest -Pandroid.testInstrumentationRunnerArguments.dav=http://10.0.2.2:8085/
 ok=$?
 riepilogo=$(grep -rhoE '<testsuite [^>]*>' "$esiti" --include='*.xml')
 echo "Esito: ${riepilogo:-nessun risultato}"

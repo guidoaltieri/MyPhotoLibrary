@@ -35,6 +35,18 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/r.zip" https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip
           unzip -jo "$RUNNER_TEMP/r.zip" '*/rclone' -d "$RUNNER_TEMP"
           nohup "$RUNNER_TEMP/rclone" serve webdav "$RUNNER_TEMP/foto" --addr :8085 --user prova --pass segreta -vv > dav.log 2>&1 &
+          # 600 foto dietro un cloud lento: metà con la miniatura incorporata, metà senza (vanno scaricate intere)
+          mkdir -p "$RUNNER_TEMP/lente"; cd "$RUNNER_TEMP/lente"
+          convert -size 2400x1800 plasma:fractal -quality 88 /tmp/x.jpg
+          convert /tmp/x.jpg -resize 160x120 /tmp/m.jpg; cp /tmp/x.jpg /tmp/y.jpg
+          exiftool -q -overwrite_original -Make=Prova '-ThumbnailImage<=/tmp/m.jpg' /tmp/y.jpg
+          for i in $(seq 1 300); do
+            d=$(printf '2024/%02d' $((i % 12 + 1))); mkdir -p $d
+            cp /tmp/y.jpg $d/IMG_$i.jpg; ln /tmp/x.jpg $d/FOTO_$i.jpg 2>/dev/null || cp /tmp/x.jpg $d/FOTO_$i.jpg
+          done
+          cd "$GITHUB_WORKSPACE"
+          nohup "$RUNNER_TEMP/rclone" serve webdav "$RUNNER_TEMP/lente" --addr :8087 --user prova --pass segreta > dav2.log 2>&1 &
+          nohup python3 tools/cloud-lento.py 8086 8087 > /dev/null 2> lento.log &
       - run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: KVM
         run: |
@@ -47,4 +59,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: tools/prova-emulatore.sh
+          script: tools/prova-emulatore.sh && tools/prova-avvio.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: avvio, path: avvio, if-no-files-found: ignore, retention-days: 5 }

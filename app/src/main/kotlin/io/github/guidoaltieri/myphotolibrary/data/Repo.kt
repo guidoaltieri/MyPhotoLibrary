@@ -178,7 +178,7 @@ class Repo(val ctx: Context) {
         var done = 0; var failures = 0
         for (chunk in todo.chunked(24)) {
             val metas = kotlinx.coroutines.coroutineScope {
-                chunk.map { i -> async(Dispatchers.IO) { gate.withPermit { i to reader.read(Uri.parse(i.path), i.name, i.relpath, i.filesize ?: 0, i.mtime ?: 0.0) } } }.awaitAll()
+                chunk.map { i -> async(Dispatchers.IO) { gate.withPermit { OnScreen.idle(); i to reader.read(Uri.parse(i.path), i.name, i.relpath, i.filesize ?: 0, i.mtime ?: 0.0) } } }.awaitAll()
             }
             // tutto illeggibile: è caduta la rete, non sono i file. Si riprova alla prossima lettura
             failures = if (metas.all { (_, m) -> m == null || (m.width ?: 0) <= 0 }) failures + 1 else 0

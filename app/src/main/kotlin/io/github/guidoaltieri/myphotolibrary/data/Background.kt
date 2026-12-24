@@ -61,8 +61,9 @@ suspend fun computeHashes(ctx: Context, lib: Library, updated: () -> Unit): Int 
         currentCoroutineContext().ensureActive()
         val hashes = chunk.mapNotNull { item ->
             // cartelle cloud: solo la miniatura dell'app, senza scaricare le foto per cercare i doppioni
-            val uri = android.net.Uri.parse(item.path)
-            val b = Images.thumbnail(ctx, item, 96, download = uri.authority == android.provider.MediaStore.AUTHORITY || !Storage.isCloud(uri))
+            val remote = item.isRemote()
+            if (remote) OnScreen.idle()
+            val b = Images.thumbnail(ctx, item, 96, download = !remote)
                 ?: return@mapNotNull item.id to -1L
             item.id to Images.dhash(b)
         }
@@ -117,6 +118,7 @@ class FaceAnalyzer(private val ctx: Context, private val lib: Library) {
         var found = 0
         todo.forEachIndexed { n, item ->
             currentCoroutineContext().ensureActive()
+            if (item.isRemote()) OnScreen.idle()
             val bmp: Bitmap? = try { Images.open(ctx, item, 1024) } catch (e: Exception) { null }
             if (bmp == null) {
                 lib.setFacesDone(item.id)

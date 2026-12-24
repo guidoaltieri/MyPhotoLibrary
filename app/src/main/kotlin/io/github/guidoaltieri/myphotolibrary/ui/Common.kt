@@ -46,6 +46,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -66,6 +68,7 @@ import io.github.guidoaltieri.myphotolibrary.core.Fmt
 import io.github.guidoaltieri.myphotolibrary.core.Item
 import io.github.guidoaltieri.myphotolibrary.data.Thumb
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Dati letti dalla fototeca in background, ricaricati a ogni modifica (repo.version). */
@@ -88,12 +91,20 @@ fun <T> load(vararg keys: Any?, initial: T, block: suspend () -> T): T {
 
 @Composable
 fun ThumbImage(item: Item, modifier: Modifier = Modifier, size: Int = 256, crop: Boolean = true) {
-    AsyncImage(
-        model = Thumb(item, size),
-        contentDescription = item.name,
-        contentScale = if (crop) ContentScale.Crop else ContentScale.Fit,
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
-    )
+    RetryImage(Thumb(item, size), item.name, modifier.background(MaterialTheme.colorScheme.surfaceVariant), if (crop) ContentScale.Crop else ContentScale.Fit)
+}
+
+/** Immagine che, se non arriva (rete assente, cloud occupato), si richiede da sola finché è sullo schermo. */
+@Composable
+fun RetryImage(model: Any, description: String?, modifier: Modifier, scale: ContentScale) {
+    var attempt by remember(model) { mutableIntStateOf(0) }
+    var failed by remember(model) { mutableStateOf(false) }
+    if (failed && attempt < 5) LaunchedEffect(model, attempt) {
+        delay(2_000L shl attempt)
+        failed = false
+        attempt++
+    }
+    key(attempt) { AsyncImage(model = model, contentDescription = description, contentScale = scale, modifier = modifier, onError = { failed = true }) }
 }
 
 /** Simboli sulle miniature: preferito, video con durata, Live Photo, modificata. */

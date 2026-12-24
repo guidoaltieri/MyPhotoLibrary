@@ -81,6 +81,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -243,7 +244,9 @@ private fun PhotoPage(item: Item, active: Boolean, onTap: () -> Unit) {
                         if (pressed >= 2 || scale > 1.01f) {
                             val zoom = event.calculateZoom()
                             val pan = event.calculatePan()
+                            // alzando le dita il centro non è più definito: usarlo faceva sparire la foto
                             val c = event.calculateCentroid(useCurrent = true)
+                            if (!c.isSpecified) continue
                             val newScale = (scale * zoom).coerceIn(1f, 8f)
                             // lo zoom resta centrato sul punto tra le dita
                             val center = Offset(size.width / 2f, size.height / 2f)
@@ -266,8 +269,8 @@ private fun PhotoPage(item: Item, active: Boolean, onTap: () -> Unit) {
             }
     ) {
         val layer = Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y }
-        AsyncImage(model = Thumb(item), contentDescription = null, contentScale = ContentScale.Fit, modifier = layer)
-        AsyncImage(model = Full(item, 2048), contentDescription = item.name, contentScale = ContentScale.Fit, modifier = layer)
+        RetryImage(Thumb(item), null, layer, ContentScale.Fit)
+        RetryImage(Full(item, 2048), item.name, layer, ContentScale.Fit)
         if (scale > 1.6f) AsyncImage(model = Full(item, 4096), contentDescription = null, contentScale = ContentScale.Fit, modifier = layer)
     }
 }
