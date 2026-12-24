@@ -54,16 +54,18 @@ suspend fun resolvePlaces(lib: Library, enabled: () -> Boolean, updated: () -> U
     return done
 }
 
-/** Hash percettivi delle foto che non ce l'hanno ancora (per i duplicati). */
+/**
+ * Hash percettivi delle foto del telefono che non ce l'hanno ancora (per i duplicati). Per quelle sul cloud
+ * lo si calcola quando la miniatura arriva sullo schermo: chiederle tutte qui vorrebbe dire migliaia di
+ * richieste a ogni avvio, che rallentano o fanno rifiutare quelle delle foto che si stanno guardando.
+ */
 suspend fun computeHashes(ctx: Context, lib: Library, updated: () -> Unit): Int {
     var n = 0
-    for (chunk in lib.missingHashes().chunked(50)) {
+    for (chunk in lib.missingHashes().filter { !it.isRemote() }.chunked(50)) {
         currentCoroutineContext().ensureActive()
         val hashes = chunk.mapNotNull { item ->
             // cartelle cloud: solo la miniatura dell'app, senza scaricare le foto per cercare i doppioni
-            val remote = item.isRemote()
-            if (remote) OnScreen.idle()
-            val b = Images.thumbnail(ctx, item, 96, download = !remote)
+            val b = Images.thumbnail(ctx, item, 96)
                 ?: return@mapNotNull item.id to -1L
             item.id to Images.dhash(b)
         }

@@ -174,7 +174,7 @@ class Repo(val ctx: Context) {
         val ids = lib.sources().filter { it.enabled && it.provider == CloudManager.AUTHORITY }.map { it.id }
         val todo = lib.withoutDetails(ids)
         if (todo.isEmpty()) return
-        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        val gate = kotlinx.coroutines.sync.Semaphore(2)      // con calma: molti servizi limitano le richieste al minuto
         var done = 0; var failures = 0
         for (chunk in todo.chunked(24)) {
             val metas = kotlinx.coroutines.coroutineScope {

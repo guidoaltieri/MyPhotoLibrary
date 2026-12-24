@@ -145,6 +145,18 @@ class CoreTest {
         assertEquals(1, lib.count("deleted").first)
     }
 
+    @Test
+    fun hashIsFilledOnlyWhenMissing() {
+        val lib = Library(JdbcDb())
+        val sid = lib.addSource("folder", "kDrive", "content://cloud/1")
+        lib.upsert(sid, "content://a", "a.jpg", "a.jpg", MediaMeta(taken = 1e9).apply { finish("a.jpg", 1, 1e9) }, "t")
+        val id = lib.db.one("SELECT id FROM media")!!.long("id")!!
+        fun hash() = lib.db.one("SELECT dhash FROM media")!!.long("dhash")
+        lib.fillDhash(id) { 7 }; assertEquals(7L, hash())
+        lib.fillDhash(id) { error("già calcolato") }
+        lib.setDhash(id, -1); lib.fillDhash(id) { 9 }; assertEquals(9L, hash())
+    }
+
     /** All'avvio il cloud si rilegge solo dopo sei ore, o se la lettura precedente non era finita. */
     @Test
     fun cloudIsNotReadAtEveryStart() {

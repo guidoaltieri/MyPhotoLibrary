@@ -516,6 +516,11 @@ class Library(val db: Db) {
 
     fun setDhash(id: Long, h: Long) = db.exec("UPDATE media SET dhash=? WHERE id=?", listOf(h, id))
 
+    /** Hash di una foto che non ne ha ancora uno vero (-1: miniatura non disponibile a suo tempo). */
+    fun fillDhash(id: Long, hash: () -> Long) {
+        if (db.scalarLong("SELECT COUNT(*) FROM media WHERE id=? AND COALESCE(dhash, -1) = -1", listOf(id)) > 0) setDhash(id, hash())
+    }
+
     fun missingHashes(limit: Int = 100000): List<Item> {
         val v = viewSql("library")
         return db.query("SELECT $LIST_COLUMNS FROM media${v.where} AND dhash IS NULL ORDER BY taken DESC LIMIT ?", v.params + limit).map(::toItem)

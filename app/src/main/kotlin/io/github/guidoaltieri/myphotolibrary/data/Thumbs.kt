@@ -79,6 +79,7 @@ class MediaFetcher(private val limiter: Semaphore, private val load: () -> Bitma
     class ThumbFactory(private val ctx: Context) : Fetcher.Factory<Thumb> {
         override fun create(data: Thumb, options: Options, imageLoader: ImageLoader): Fetcher = MediaFetcher(thumbs(data.item)) {
             val b = Images.thumbnail(ctx, data.item, data.size)
+            if (b != null && data.item.isRemote()) (ctx.applicationContext as io.github.guidoaltieri.myphotolibrary.App).repo.lib.fillDhash(data.item.id) { Images.dhash(b) }
             if (b != null && !data.item.edits.isNullOrEmpty()) Images.render(b, data.item.edits) else b
         }
     }
