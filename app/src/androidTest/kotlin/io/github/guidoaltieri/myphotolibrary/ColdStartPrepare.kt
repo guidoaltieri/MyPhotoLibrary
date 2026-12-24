@@ -24,6 +24,7 @@ class ColdStartPrepare {
         val until = System.currentTimeMillis() + 90_000
         while (System.currentTimeMillis() < until && repo.lib.source(src)?.lastScan == null) Thread.sleep(200)
         assertTrue(repo.lib.media("source:$src").size >= 600)
+        repo.updater.auto = false                              // l'avviso di una nuova versione coprirebbe le foto
         repo.settings.libraryLevel.value = "all"
         repo.settings.theme.value = "black"
         repo.settings.columns.value = 4

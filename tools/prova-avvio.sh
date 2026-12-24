@@ -11,7 +11,7 @@ timeout 150 adb shell am instrument -w -e class $P.ColdStartPrepare -e davlento 
 grep -q "^OK (1 test)" prepara.txt || { echo "preparazione fallita"; exit 1; }
 adb shell am force-stop "$APP"
 adb shell run-as "$APP" rm -rf cache/cloud-thumbs
-mkdir -p avvio; : > lento.log
+adb shell logcat -c; mkdir -p avvio; : > lento.log
 adb shell am start -W -n "$APP/$P.MainActivity"
 T0=$SECONDS
 for s in 5 10 20 35; do
@@ -28,6 +28,6 @@ for s in 5 10 20 35; do
     echo "AVVIO dopo ${s} s: $n celle su $tot con la foto, $(grep -c GET lento.log) letture dal cloud"
 done
 [ "$n" -ge 11 ] && exit 0
-adb logcat -d | grep -iE "$P|AndroidRuntime|rclone" | tail -80
+adb logcat -d | grep -iE "AndroidRuntime|rclone" | tail -40
 tail -30 lento.log; adb shell run-as "$APP" cat files/icloud.log | tail -40
 exit 1
