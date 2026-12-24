@@ -24,6 +24,10 @@ for s in 5 10 20 35; do
         d=$(convert avvio/$s.png -crop "$((c / 2))x$((c / 3))+$((k * c + c / 4))+$((H / 3 + r * c))" +repage -colorspace Gray -format '%[fx:standard_deviation*1000]' info:)
         tot=$((tot + 1)); [ "${d%.*}" -ge 8 ] && n=$((n + 1))
     done; done
+    [ -z "${CI:-}" ] || echo "SCHERMATA $s $(convert avvio/$s.png -resize 540x -quality 60 jpg:- | base64 -w0)"
     echo "AVVIO dopo ${s} s: $n celle su $tot con la foto, $(grep -c GET lento.log) letture dal cloud"
 done
-[ "$n" -ge 11 ]
+[ "$n" -ge 11 ] && exit 0
+adb logcat -d | grep -iE "$P|AndroidRuntime|rclone" | tail -80
+tail -30 lento.log; adb shell run-as "$APP" cat files/icloud.log | tail -40
+exit 1
