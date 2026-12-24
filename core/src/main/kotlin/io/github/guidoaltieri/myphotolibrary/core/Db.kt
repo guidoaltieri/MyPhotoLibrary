@@ -8,6 +8,8 @@ typealias Row = Map<String, Any?>
  * Così tutto il motore della fototeca resta in Kotlin puro e si verifica senza dispositivo.
  */
 interface Db {
+    /** Lettura di molte righe: [map] riceve le colonne per posizione, senza creare una mappa per riga. */
+    fun <T> list(sql: String, args: List<Any?> = emptyList(), map: (Cells) -> T): List<T>
     fun query(sql: String, args: List<Any?> = emptyList()): List<Row>
     fun exec(sql: String, args: List<Any?> = emptyList())
     /** INSERT: restituisce il rowid della riga inserita. */
@@ -15,6 +17,13 @@ interface Db {
     /** UPDATE/DELETE: restituisce il numero di righe toccate. */
     fun update(sql: String, args: List<Any?> = emptyList()): Int
     fun <T> transaction(block: () -> T): T
+}
+
+/** Colonne della riga corrente, per posizione (da 0). */
+interface Cells {
+    fun long(i: Int): Long?
+    fun double(i: Int): Double?
+    fun str(i: Int): String?
 }
 
 fun Db.one(sql: String, args: List<Any?> = emptyList()): Row? = query(sql, args).firstOrNull()

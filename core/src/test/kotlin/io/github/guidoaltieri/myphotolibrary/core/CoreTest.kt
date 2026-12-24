@@ -145,6 +145,31 @@ class CoreTest {
         assertEquals(1, lib.count("deleted").first)
     }
 
+    /** Fototeca grande come quella vera: gruppi uguali a quelli di SQLite, ordine, foto più recenti, tempi. */
+    @Test
+    fun largeLibrary() {
+        val lib = Library(JdbcDb())
+        val sid = lib.addSource("folder", "kDrive", "content://cloud/1")
+        val n = 60_000
+        lib.db.transaction {
+            for (i in 0 until n) lib.db.exec("INSERT INTO media(source_id, path, name, relpath, kind, taken, place, favorite, filesize) VALUES (?,?,?,?,?,?,?,?,?)",
+                listOf(sid, "content://cloud/document/$i", "IMG_$i.jpg", "2014/04/IMG_$i.jpg", if (i % 11 == 0) "video" else "photo",
+                    -200_000_000.0 + (i * 7919L % n) * 31_000.5, if (i % 3 == 0) "Roma" else null, if (i % 50 == 0) 1 else 0, 1000L + i))
+        }
+        val t = System.currentTimeMillis()
+        val all = lib.all()
+        val read = System.currentTimeMillis() - t
+        assertEquals(n, all.size)
+        assertEquals(lib.db.query("SELECT ${Library.LIST_COLUMNS} FROM media ORDER BY taken, id").map(Library::toItem), all)
+        assertEquals(all.takeLast(600), lib.latest(600))
+        val g = System.currentTimeMillis()
+        val groups = listOf("year", "month", "day").associateWith { Library.group(all, it) }
+        println("60.000 foto: lettura $read ms, gruppi ${System.currentTimeMillis() - g} ms")
+        for ((level, fmt) in listOf("year" to "%Y", "month" to "%Y-%m", "day" to "%Y-%m-%d"))
+            assertEquals(lib.db.query("SELECT strftime('$fmt', taken, 'unixepoch', 'localtime') g, COUNT(*) c FROM media GROUP BY g ORDER BY MIN(taken)")
+                .map { it.str("g") to it.int("c") }, groups.getValue(level).map { it.key to it.count })
+    }
+
     @Test
     fun hashIsFilledOnlyWhenMissing() {
         val lib = Library(JdbcDb())

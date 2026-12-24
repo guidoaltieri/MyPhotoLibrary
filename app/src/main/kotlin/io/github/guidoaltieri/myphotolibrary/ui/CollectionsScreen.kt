@@ -105,7 +105,7 @@ fun CollectionsTab(bottom: Dp) {
     val nav = nav()
     data class Data(val counts: Map<String, Int>, val albums: List<Album>, val persons: List<Person>, val sources: List<Source>,
                     val sourceCounts: Map<Long, Int>, val imports: Int)
-    val d = load(initial = null as Data?) {
+    val d = load(initial = null as Data?, cache = "collections") {
         Data(repo.lib.viewCounts(), repo.lib.albums(), repo.lib.persons().take(12), repo.lib.sources(), repo.lib.sourceCounts(),
             repo.lib.imports().size)
     } ?: return

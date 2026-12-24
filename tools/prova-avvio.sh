@@ -7,6 +7,8 @@ timeout 120 adb install -r -g "$APK" || exit 1
 timeout 60 adb install -r app/build/outputs/apk/androidTest/debug/*.apk || exit 1
 ID=$(adb shell pm list instrumentation | grep "$P" | sed 's/instrumentation:\([^ ]*\).*/\1/' | tr -d '\r' | head -1)
 APP=$(adb shell pm list instrumentation | grep "$P" | sed 's/.*target=\([^)]*\)).*/\1/' | tr -d '\r' | head -1)
+timeout 200 adb shell am instrument -w -e class $P.LargeLibraryTest "$ID" | tee grande.txt
+grep -q "^OK (1 test)" grande.txt || { echo "prova con 62.000 foto fallita"; exit 1; }
 timeout 150 adb shell am instrument -w -e class $P.ColdStartPrepare -e davlento http://10.0.2.2:8086/ "$ID" | tee prepara.txt
 grep -q "^OK (1 test)" prepara.txt || { echo "preparazione fallita"; exit 1; }
 adb shell am force-stop "$APP"

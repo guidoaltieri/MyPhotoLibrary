@@ -80,7 +80,7 @@ fun HomeScreen(hasPermission: Boolean, onRequestPermission: () -> Unit) {
     val actions = rememberActions()
     var menu by remember { mutableStateOf(false) }
     val task by repo.task.collectAsState()
-    val counts = load(initial = 0 to 0) { repo.lib.count("library") }
+    val counts = load(initial = 0 to 0, cache = "counts") { repo.lib.count("library") }
     val expired = load(initial = emptyList<Long>()) { repo.expired() }
     val tabs = rememberSaveableStateHolder()
     fun open(i: Int) { sel.clear(); tab = i }

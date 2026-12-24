@@ -112,7 +112,7 @@ fun GridScreen(view: String, title: String, query: String = "", subtitle: String
     val repo = repo()
     val nav = nav()
     val compiled = remember(query) { try { Search.compile(query) } catch (e: Exception) { null } }
-    val items = load(view, query, initial = null as List<Item>?) { repo.lib.media(view, compiled) }
+    val items = load(view, query, initial = null as List<Item>?, cache = "grid:$view:$query") { repo.lib.media(view, compiled) }
     val sel = rememberSelection()
     val actions = rememberActions()
     val cols by repo.settings.columns.flow.collectAsState()

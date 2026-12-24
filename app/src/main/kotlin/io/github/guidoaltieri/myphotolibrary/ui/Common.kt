@@ -67,26 +67,51 @@ import coil3.compose.AsyncImage
 import io.github.guidoaltieri.myphotolibrary.core.Fmt
 import io.github.guidoaltieri.myphotolibrary.core.Item
 import io.github.guidoaltieri.myphotolibrary.data.Thumb
+import io.github.guidoaltieri.myphotolibrary.data.refresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** Dati letti dalla fototeca in background, ricaricati a ogni modifica (repo.version). */
+/**
+ * Dati letti dalla fototeca in background, ricaricati a ogni modifica (repo.version). Con [cache] tornando alla
+ * schermata si rivedono subito gli ultimi dati, mentre si rileggono.
+ */
 @Composable
-fun <T> load(vararg keys: Any?, initial: T, block: suspend () -> T): T {
+fun <T> load(vararg keys: Any?, initial: T, cache: String? = null, block: suspend () -> T): T {
     val repo = repo()
-    val v by repo.version.collectAsState()
-    val state = produceState(initial, v, *keys) {
-        value = withContext(Dispatchers.IO) {
-            try {
-                block()
-            } catch (e: Exception) {
-                repo.say(e.message ?: e.javaClass.simpleName)
-                value
+    @Suppress("UNCHECKED_CAST")
+    val state = produceState(cache?.let { repo.lastShown.get(it) as T? } ?: initial, *keys, cache) {
+        repo.version.refresh {
+            value = withContext(Dispatchers.IO) {
+                try {
+                    block().also { v -> if (cache != null && v != null) repo.lastShown.put(cache, v) }
+                } catch (e: Exception) {
+                    repo.say(e.message ?: e.javaClass.simpleName)
+                    value
+                }
             }
         }
     }
     return state.value
+}
+
+/**
+ * Quando a un elenco si aggiungono elementi prima di quelli sullo schermo, la vista resta sullo stesso elemento.
+ * [first]: indice e scostamento del primo elemento visibile.
+ */
+@Composable
+fun <T> KeepPlace(list: List<T>, id: (T) -> Any, first: () -> Pair<Int, Int>, jump: (Int, Int) -> Unit) {
+    val before = remember { arrayOf(list) }
+    remember(list) {
+        val old = before[0]
+        before[0] = list
+        if (old !== list) androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+            val (i, offset) = first()
+            old.getOrNull(i)?.let(id)?.let { key ->
+                if (list.getOrNull(i)?.let(id) != key) list.indexOfFirst { id(it) == key }.let { if (it >= 0) jump(it, offset) }
+            }
+        }
+    }
 }
 
 @Composable

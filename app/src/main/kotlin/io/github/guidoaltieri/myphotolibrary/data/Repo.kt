@@ -62,6 +62,10 @@ class Repo(val ctx: Context) {
         version.value = version.value + 1
     }
 
+    val timeline by lazy { Timeline(lib, version, scope) { say(it.message ?: it.javaClass.simpleName) } }
+    /** Ultimi dati mostrati dalle schermate pesanti: tornandoci compaiono subito, mentre si rileggono. */
+    val lastShown = android.util.LruCache<String, Any>(12)
+
     val task = MutableStateFlow<Task?>(null)
     /** Messaggio breve per l'utente, con un'azione facoltativa (es. «Annulla»). */
     class Message(val text: String, val action: String? = null, val onAction: (suspend () -> Unit)? = null)

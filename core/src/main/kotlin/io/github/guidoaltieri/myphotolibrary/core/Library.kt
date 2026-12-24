@@ -121,6 +121,8 @@ class Library(val db: Db) {
         val MEDIA_TYPES = listOf("videos", "selfies", "live", "portrait", "panorama", "slomo", "burst", "animated",
             "screenshots", "screenrec", "raw")
 
+        private val BY_DATE = compareBy<Item>({ it.taken }, { it.id })
+
         const val DELETED_KEEP_DAYS = 30
 
         val json = Json { ignoreUnknownKeys = true }
@@ -137,6 +139,42 @@ class Library(val db: Db) {
             liveVideo = r.str("live_video"), motionOffset = r.long("motion_offset"), filesize = r.long("filesize") ?: 0,
             orientation = r.int("orientation"), lat = r.double("lat"), lon = r.double("lon"), place = r.str("place"),
         )
+
+        /** Come [toItem], per posizione: l'ordine è quello di [LIST_COLUMNS]. */
+        fun toItem(c: Cells): Item {
+            val path = c.str(2)!!
+            return Item(c.long(0)!!, c.long(1) ?: 0, path, c.str(3) ?: basename(path), c.str(4) ?: "", if (c.str(5) == "video") "video" else c.str(5) ?: "photo",
+                c.double(6), c.double(7) ?: 0.0, c.double(8), c.long(9)?.toInt() ?: 0, c.long(10)?.toInt() ?: 0, c.double(11), c.str(12) ?: "",
+                c.long(13) == 1L, c.long(14) == 1L, c.double(15), c.str(16), c.str(17), c.long(18), c.long(19) ?: 0, c.long(20)?.toInt(),
+                c.double(21), c.double(22), c.str(23))
+        }
+
+        /**
+         * Gruppi per 'year', 'month' o 'day' di elementi in ordine di data, con conteggi e foto rappresentative: le
+         * rappresentative privilegiano preferite e foto modificate, poi la distribuzione nel periodo.
+         */
+        fun group(items: List<Item>, level: String, perGroup: Int = 9): List<Group> {
+            val out = ArrayList<Group>()
+            var from = 0
+            while (from < items.size) {
+                val day = Fmt.date(items[from].taken)
+                val (key, next) = when (level) {
+                    "year" -> "%04d".format(day.year) to java.time.LocalDate.of(day.year + 1, 1, 1)
+                    "month" -> "%04d-%02d".format(day.year, day.monthValue) to day.withDayOfMonth(1).plusMonths(1)
+                    else -> day.toString() to day.plusDays(1)
+                }
+                val until = Fmt.ts(next.atStartOfDay())
+                var to = from + 1
+                while (to < items.size && items[to].taken < until) to++
+                val part = items.subList(from, to).toList()
+                val places = part.mapNotNull { it.place?.takeIf { p -> p.isNotEmpty() } }.groupingBy { it }.eachCount()
+                    .entries.sortedByDescending { it.value }.take(3).map { it.key }
+                val videos = part.count { it.isVideo }
+                out += Group(key, part.first().taken, part.last().taken, part.size - videos, videos, part.map { it.id }, places, best(part, perGroup))
+                from = to
+            }
+            return out
+        }
 
         fun keywordsJson(k: Collection<String>): String =
             JsonArray(k.map { it.trim() }.filter { it.isNotEmpty() }.toSortedSet().map { JsonPrimitive(it) }).toString()
@@ -288,7 +326,7 @@ class Library(val db: Db) {
               order: String? = null, limit: Int? = null): List<Item> {
         val v = viewSql(view, c, extra, extraParams)
         val lim = if (limit != null) " LIMIT $limit" else ""
-        return db.query("SELECT $LIST_COLUMNS FROM media${v.where} ORDER BY ${order ?: v.order}, id$lim", v.params).map(::toItem)
+        return db.list("SELECT $LIST_COLUMNS FROM media${v.where} ORDER BY ${order ?: v.order}, id$lim", v.params, ::toItem)
     }
 
     fun count(view: String = "library", c: Compiled? = null): Pair<Int, Int> {
@@ -309,7 +347,7 @@ class Library(val db: Db) {
 
     /** Più elementi in una sola lettura, nell'ordine degli id (eliminati e nascosti compresi). */
     fun items(ids: Collection<Long>): List<Item> {
-        val byId = ids.chunked(5000).flatMap { db.query("SELECT $LIST_COLUMNS FROM media WHERE id IN ${idList(it)}").map(::toItem) }
+        val byId = ids.chunked(5000).flatMap { db.list("SELECT $LIST_COLUMNS FROM media WHERE id IN ${idList(it)}", map = ::toItem) }
             .associateBy { it.id }
         return ids.mapNotNull { byId[it] }
     }
@@ -337,22 +375,23 @@ class Library(val db: Db) {
     }
 
     // --- raggruppamenti per Anni / Mesi / Giorni ----------------------------------------
+    /** Gruppi per 'year', 'month' o 'day' di una vista. */
+    fun groups(level: String, view: String = "library", c: Compiled? = null, perGroup: Int = 9): List<Group> =
+        group(media(view, c, order = "taken"), level, perGroup)
+
     /**
-     * Gruppi per 'year', 'month' o 'day' con conteggi e foto rappresentative: le rappresentative
-     * privilegiano preferite e foto modificate, poi la distribuzione nel periodo.
+     * Tutta la libreria in ordine di data. La tabella si legge di seguito e si ordina in memoria: passando
+     * dall'indice delle date ogni riga sarebbe un salto nel file, lento a telefono appena acceso.
      */
-    fun groups(level: String, view: String = "library", c: Compiled? = null, perGroup: Int = 9): List<Group> {
-        val fmt = mapOf("year" to "%Y", "month" to "%Y-%m", "day" to "%Y-%m-%d").getValue(level)
-        val v = viewSql(view, c)
-        val rows = db.query("SELECT strftime('$fmt', taken, 'unixepoch', 'localtime') AS g, $LIST_COLUMNS FROM media${v.where} ORDER BY taken, id", v.params)
-        val groups = LinkedHashMap<String, MutableList<Item>>()
-        for (r in rows) groups.getOrPut(r.str("g") ?: "") { mutableListOf() } += toItem(r)
-        return groups.map { (key, items) ->
-            val places = items.mapNotNull { it.place?.takeIf { p -> p.isNotEmpty() } }.groupingBy { it }.eachCount()
-                .entries.sortedByDescending { it.value }.take(3).map { it.key }
-            Group(key, items.first().taken, items.last().taken, items.count { !it.isVideo }, items.count { it.isVideo },
-                items.map { it.id }, places, best(items, perGroup))
-        }
+    fun all(): List<Item> {
+        val v = viewSql("library")
+        return db.list("SELECT $LIST_COLUMNS FROM media NOT INDEXED${v.where}", v.params, ::toItem).sortedWith(BY_DATE)
+    }
+
+    /** Le [n] foto più recenti, in ordine di data: si leggono subito anche con una fototeca enorme. */
+    fun latest(n: Int): List<Item> {
+        val v = viewSql("library")
+        return db.list("SELECT $LIST_COLUMNS FROM media INDEXED BY idx_media_taken${v.where} ORDER BY taken DESC LIMIT $n", v.params, ::toItem).sortedWith(BY_DATE)
     }
 
     // --- azioni sugli elementi ------------------------------------------------------------
@@ -523,7 +562,7 @@ class Library(val db: Db) {
 
     fun missingHashes(limit: Int = 100000): List<Item> {
         val v = viewSql("library")
-        return db.query("SELECT $LIST_COLUMNS FROM media${v.where} AND dhash IS NULL ORDER BY taken DESC LIMIT ?", v.params + limit).map(::toItem)
+        return db.list("SELECT $LIST_COLUMNS FROM media${v.where} AND dhash IS NULL ORDER BY taken DESC LIMIT ?", v.params + limit, ::toItem)
     }
 
     // --- album ---------------------------------------------------------------------------
@@ -650,7 +689,7 @@ class Library(val db: Db) {
     // --- luoghi -------------------------------------------------------------------------------
     fun geotagged(view: String = "library", c: Compiled? = null): List<Item> {
         val v = viewSql(view, c)
-        return db.query("SELECT $LIST_COLUMNS FROM media${v.where} AND lat IS NOT NULL ORDER BY taken DESC", v.params).map(::toItem)
+        return db.list("SELECT $LIST_COLUMNS FROM media${v.where} AND lat IS NOT NULL ORDER BY taken DESC", v.params, ::toItem)
     }
 
     /**
@@ -940,7 +979,7 @@ class Library(val db: Db) {
     // --- volti ----------------------------------------------------------------------------
     fun faceTodo(): List<Item> {
         val v = viewSql("library")
-        return db.query("SELECT $LIST_COLUMNS FROM media${v.where} AND kind = 'photo' AND faces_done = 0 ORDER BY taken DESC", v.params).map(::toItem)
+        return db.list("SELECT $LIST_COLUMNS FROM media${v.where} AND kind = 'photo' AND faces_done = 0 ORDER BY taken DESC", v.params, ::toItem)
     }
 
     fun faceEmbeddings(): List<Pair<Long, FloatArray>> = db.query("SELECT person_id, embedding FROM faces WHERE person_id IS NOT NULL AND embedding IS NOT NULL")

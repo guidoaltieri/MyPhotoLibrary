@@ -48,8 +48,8 @@ fun PlacesScreen() {
     val repo = repo()
     val nav = nav()
     var tab by remember { mutableIntStateOf(0) }
-    val points = load(initial = null as List<Item>?) { repo.lib.geotagged() }
-    val places = load(initial = emptyList<PlaceSummary>()) { repo.lib.placesSummary() }
+    val points = load(initial = null as List<Item>?, cache = "points") { repo.lib.geotagged() }
+    val places = load(initial = emptyList<PlaceSummary>(), cache = "places") { repo.lib.placesSummary() }
     Scaffold(topBar = { Bar("Luoghi", points?.let { Fmt.count(it.size.toLong(), "elemento con posizione", "elementi con posizione") } ?: "", onBack = { nav.back() }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             TabRow(tab) {

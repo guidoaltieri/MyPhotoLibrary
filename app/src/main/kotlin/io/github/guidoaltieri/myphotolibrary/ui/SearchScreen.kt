@@ -71,7 +71,7 @@ fun SearchTab(sel: Selection, bottom: Dp) {
         }
     }
     data class Sugg(val persons: List<String>, val places: List<String>, val years: List<String>, val keywords: List<String>, val counts: Map<String, Int>)
-    val sugg = load(initial = Sugg(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap())) {
+    val sugg = load(initial = Sugg(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap()), cache = "sugg") {
         Sugg(repo.lib.personNames().take(12), repo.lib.placesSummary().take(12).map { it.place.substringBefore(",") }.distinct(),
             repo.lib.years(), repo.lib.allKeywords().take(20), repo.lib.viewCounts())
     }

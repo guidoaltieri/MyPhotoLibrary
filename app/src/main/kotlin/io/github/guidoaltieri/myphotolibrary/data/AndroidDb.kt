@@ -6,6 +6,7 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import io.github.guidoaltieri.myphotolibrary.core.Cells
 import io.github.guidoaltieri.myphotolibrary.core.Db
 import io.github.guidoaltieri.myphotolibrary.core.Row
 import io.github.guidoaltieri.myphotolibrary.core.Schema
@@ -34,6 +35,25 @@ class AndroidDb(context: Context, name: String = "library.db") : Db {
 
     override fun query(sql: String, args: List<Any?>): List<Row> =
         db.query(SimpleSQLiteQuery(sql, args(args))).use { c -> readAll(c) }
+
+    override fun <T> list(sql: String, args: List<Any?>, map: (Cells) -> T): List<T> =
+        db.query(SimpleSQLiteQuery(sql, args(args))).use { c ->
+            // con la finestra normale (2 MB) decine di migliaia di righe si leggono a pezzi, e per ogni pezzo SQLite
+            // rifà la lettura dall'inizio: con una finestra grande basta una volta. Se la memoria manca si va a pezzi
+            if (c is android.database.AbstractWindowedCursor) try {
+                c.window = android.database.CursorWindow("elenco", 48L * 1024 * 1024)
+            } catch (e: RuntimeException) {
+                // finestra normale
+            }
+            val cells = object : Cells {
+                override fun long(i: Int) = if (c.isNull(i)) null else c.getLong(i)
+                override fun double(i: Int) = if (c.isNull(i)) null else c.getDouble(i)
+                override fun str(i: Int): String? = c.getString(i)
+            }
+            val out = ArrayList<T>(c.count)
+            while (c.moveToNext()) out += map(cells)
+            out
+        }
 
     private fun readAll(c: Cursor): List<Row> {
         val out = ArrayList<Row>(c.count)

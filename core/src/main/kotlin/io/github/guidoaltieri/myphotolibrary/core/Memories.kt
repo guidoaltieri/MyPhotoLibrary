@@ -54,8 +54,8 @@ object Memories {
 
     fun generate(lib: Library, today: LocalDate = LocalDate.now(Fmt.zone)): List<Memory> {
         val state = lib.memoryState()
-        val items = lib.db.query("SELECT ${Library.LIST_COLUMNS} FROM media WHERE ${Library.BASE} AND ${Library.ENABLED} AND taken_guess = 0 ORDER BY taken")
-            .map(Library::toItem)
+        val items = lib.db.list("SELECT ${Library.LIST_COLUMNS} FROM media WHERE ${Library.BASE} AND ${Library.ENABLED} AND taken_guess = 0 ORDER BY taken",
+            map = Library::toItem)
         if (items.isEmpty()) return emptyList()
         val out = mutableListOf<Memory>()
         val byDay = LinkedHashMap<LocalDate, MutableList<Item>>()

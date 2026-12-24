@@ -69,7 +69,7 @@ fun MemoriesTab(bottom: Dp) {
     val repo = repo()
     val nav = nav()
     var onlyFav by remember { mutableStateOf(false) }
-    val mems = load(initial = null as List<Memory>?) { Memories.generate(repo.lib) }
+    val mems = load(initial = null as List<Memory>?, cache = "memories") { Memories.generate(repo.lib) }
     when {
         mems == null -> {}
         mems.isEmpty() -> Empty("Nessun ricordo per ora", "I ricordi compaiono quando la fototeca contiene abbastanza foto con data e luogo.")
@@ -105,7 +105,7 @@ fun MemoryCard(m: Memory, onClick: () -> Unit) {
 fun MemoryScreen(key: String) {
     val repo = repo()
     val nav = nav()
-    val m = load(key, initial = null as Memory?) { Memories.generate(repo.lib).firstOrNull { it.key == key } }
+    val m = load(key, initial = null as Memory?, cache = "memory:$key") { Memories.generate(repo.lib).firstOrNull { it.key == key } }
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
     var all by remember { mutableStateOf(false) }

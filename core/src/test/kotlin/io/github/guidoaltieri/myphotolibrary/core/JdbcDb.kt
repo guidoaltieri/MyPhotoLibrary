@@ -45,6 +45,20 @@ class JdbcDb(url: String = "jdbc:sqlite::memory:") : Db {
         }
     }
 
+    override fun <T> list(sql: String, args: List<Any?>, map: (Cells) -> T): List<T> = con.prepareStatement(sql).use { st ->
+        bind(st, args)
+        st.executeQuery().use { rs ->
+            val cells = object : Cells {
+                override fun long(i: Int) = rs.getLong(i + 1).takeIf { !rs.wasNull() }
+                override fun double(i: Int) = rs.getDouble(i + 1).takeIf { !rs.wasNull() }
+                override fun str(i: Int): String? = rs.getString(i + 1)
+            }
+            val out = ArrayList<T>()
+            while (rs.next()) out += map(cells)
+            out
+        }
+    }
+
     override fun exec(sql: String, args: List<Any?>) {
         con.prepareStatement(sql).use { bind(it, args); it.execute() }
     }

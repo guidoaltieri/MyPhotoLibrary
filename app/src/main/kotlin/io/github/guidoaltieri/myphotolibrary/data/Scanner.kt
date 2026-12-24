@@ -115,7 +115,7 @@ class Scanner(private val ctx: Context, private val lib: Library, private val re
                           cancelled: () -> Boolean): Triple<Int, Int, String?> {
         val token = "%.6f".format(java.util.Locale.ROOT, Library.now())
         val known = lib.known(src.id)
-        var changed = 0; var seen = 0; var folders = 0
+        var changed = 0; var seen = 0; var folders = 0; var shown = 0
         var lastCommit = System.currentTimeMillis()
         val listing = Storage.walkTree(ctx, tree, cancelled, { log("  $it") }) { rel, files ->
             folders++
@@ -137,8 +137,9 @@ class Scanner(private val ctx: Context, private val lib: Library, private val re
             }
             seen += files.size
             progress(Progress("${src.name} · ${rel.ifEmpty { "/" }} · $folders cartelle, $seen foto", seen, 0))
-            if (System.currentTimeMillis() - lastCommit > 1500) {
+            if (changed > shown && System.currentTimeMillis() - lastCommit > 1500) {
                 lastCommit = System.currentTimeMillis()
+                shown = changed
                 committed()
             }
         }

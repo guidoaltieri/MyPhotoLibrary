@@ -160,8 +160,10 @@ class ScreenshotTest {
     }
 
     /** Quanta parte dello schermo non è nera. */
-    private fun lit(name: String, over: Int = 90): Double {
-        shot(name)
+    private fun lit(name: String, over: Int = 90): Double { settle(); return litNow(name, over) }
+
+    private fun litNow(name: String, over: Int): Double {
+        compose.onRoot().captureRoboImage("build/schermate/$name.png")
         val b = BitmapFactory.decodeFile("build/schermate/$name.png")
         var n = 0; var on = 0
         for (y in b.height / 4 until b.height * 3 / 4 step 12) for (x in 0 until b.width step 12) {
@@ -220,6 +222,44 @@ class ScreenshotTest {
         assertTrue("l'app del cloud è stata svegliata", app.repo.awake.value > 0 && cloud.calls >= 2)
         settle()
         assertTrue("miniature visibili", lit("sveglia-3-dopo", 180) > before + 0.3)
+    }
+
+    /**
+     * Con 60.000 foto e una scansione in corso (la fototeca cambia di continuo) l'elenco compare e, tornando da una
+     * foto o cambiando vista, c'è subito: niente schermo vuoto mentre si rilegge.
+     */
+    @Test fun largeLibraryIsNeverBlank() {
+        val lib = app.repo.lib
+        lib.db.transaction {
+            lib.db.exec("WITH RECURSIVE n(i) AS (SELECT 1000 UNION ALL SELECT i + 1 FROM n WHERE i < 61000) " +
+                "INSERT INTO media(source_id, path, name, relpath, kind, taken, flags) " +
+                "SELECT 1, 'content://grande/' || i, 'IMG_' || i || '.JPG', 'DCIM/IMG_' || i || '.JPG', 'photo', 1000000000 + i * 9000.0, '' FROM n")
+        }
+        app.repo.settings.libraryLevel.value = "all"
+        val storm = Thread { try { while (true) { app.repo.changed(); Thread.sleep(100) } } catch (e: InterruptedException) {} }.apply { start() }
+        try {
+            val t = System.currentTimeMillis()
+            show("black")
+            fun wait(what: String, ok: () -> Boolean) {
+                while (!ok() && System.currentTimeMillis() - t < 40_000) { Thread.sleep(50); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+                assertTrue(what, ok()); println("$what: ${System.currentTimeMillis() - t} ms")
+            }
+            wait("prime foto") { app.repo.timeline.shown.value != null }
+            assertTrue("prime foto visibili", lit("grande-1-prime", 180) > 0.5)
+            wait("tutte le foto") { app.repo.timeline.shown.value?.complete == true }
+            settle()
+            val last = app.repo.timeline.shown.value!!.items
+            assertEquals(60_361, last.size)
+            assertTrue("tutte visibili", lit("grande-2-tutte", 180) > 0.5)
+            go(Screen.Viewer(listOf(352L), 0))
+            compose.runOnUiThread { nav.back() }
+            fun now(name: String): Double { repeat(3) { compose.waitForIdle(); org.robolectric.shadows.ShadowLooper.idleMainLooper() }; return litNow(name, 180) }
+            assertTrue("tornando da una foto", now("grande-3-ritorno") > 0.5)
+            for (v in listOf("Giorni", "Mesi", "Anni", "Tutte")) {
+                compose.onNodeWithText(v).performClick(); compose.mainClock.advanceTimeBy(400)
+                assertTrue("vista $v", now("grande-4-$v") > 0.4)
+            }
+        } finally { storm.interrupt(); storm.join() }
     }
 
     /** Da una vista all'altra e tornando da una foto si resta sullo stesso periodo. */

@@ -87,7 +87,8 @@ private fun NoPhotos() = Empty("Nessuna foto", "Compaiono qui le foto e i video 
 private fun AllPhotos(sel: Selection, focus: String?, here: Array<() -> String?>, bottom: Dp) {
     val repo = repo()
     val nav = nav()
-    val items = load(initial = null as List<Item>?) { repo.lib.media("library") }
+    val shown = repo.timeline.shown.collectAsState().value
+    val items = shown?.items
     val cols by repo.settings.columns.flow.collectAsState()
     val state = rememberLazyGridState()
     var placed by rememberSaveable { mutableStateOf(false) }
@@ -95,9 +96,12 @@ private fun AllPhotos(sel: Selection, focus: String?, here: Array<() -> String?>
     if (items.isEmpty()) return NoPhotos()
     fun day(i: Item) = Fmt.dt(i.taken).toLocalDate().toString()
     here[0] = { state.layoutInfo.visibleItemsInfo.let { v -> v.getOrNull(v.size / 2) }?.let { items.getOrNull(it.index) }?.let(::day) }
-    LaunchedEffect(Unit) {
+    KeepPlace(items, { it.id }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }, state::requestScrollToItem)
+    LaunchedEffect(shown.complete) {
         if (placed) return@LaunchedEffect
         val i = focus?.let { f -> items.indexOfFirst { day(it) >= f } } ?: -1
+        // tra le foto più recenti il periodo cercato può non esserci ancora
+        if (focus != null && i <= 0 && !shown.complete) return@LaunchedEffect
         state.scrollToItem(if (i >= 0) i else items.size - 1)
         placed = true
     }
@@ -110,7 +114,8 @@ private fun AllPhotos(sel: Selection, focus: String?, here: Array<() -> String?>
 private fun Groups(level: String, focus: String?, here: Array<() -> String?>, bottom: Dp, show: (String, String?) -> Unit) {
     val repo = repo()
     val nav = nav()
-    val groups = load(level, initial = null as List<Group>?) { repo.lib.groups(level.removeSuffix("s"), perGroup = if (level == "days") 9 else 6) } ?: return
+    val shown = repo.timeline.shown.collectAsState().value ?: return
+    val groups = shown.groups(level)
     if (groups.isEmpty()) return NoPhotos()
     val state = rememberLazyListState()
     var placed by rememberSaveable { mutableStateOf(false) }
@@ -118,10 +123,12 @@ private fun Groups(level: String, focus: String?, here: Array<() -> String?>, bo
         val mid = (state.layoutInfo.viewportStartOffset + state.layoutInfo.viewportEndOffset) / 2
         state.layoutInfo.visibleItemsInfo.firstOrNull { it.offset + it.size >= mid }?.let { groups.getOrNull(it.index) }?.key
     }
-    LaunchedEffect(Unit) {
+    KeepPlace(groups, { it.key }, { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }, state::requestScrollToItem)
+    LaunchedEffect(shown.complete) {
         if (placed) return@LaunchedEffect
         // il periodo può essere più ampio (dai giorni al mese) o più stretto (dall'anno al suo primo mese)
         val i = focus?.let { f -> groups.indexOfFirst { it.key.startsWith(f) || f.startsWith(it.key) } } ?: -1
+        if (focus != null && i <= 0 && !shown.complete) return@LaunchedEffect
         state.scrollToItem(if (i >= 0) i else groups.size - 1)
         placed = true
     }
